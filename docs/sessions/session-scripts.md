@@ -39,7 +39,7 @@ uv run nigym play --subject $SUBJECT --ses $SES --run 2 --rig "$RIG" --duration 
 | Part | What it does |
 |---|---|
 | `#!/bin/sh` and the `# neuroimagym session:` comment | the shell that plays the script, and what the file is |
-| `set -e` | stops the script at the first command that fails: a run that crashes, or one quit with CTRL+ESCAPE, which exits with status 3 |
+| `set -e` | stops the script at the first command that fails: a run that crashes, or one quit with CTRL+ESCAPE, which exits with status 3. A run ended with CTRL+RETURN exits with status 0, so the script goes on |
 | `SUBJECT=`, `RIG=`, `SES=` | who plays, on which rig, in which session; set once in the script's head and used by every line |
 | other variables, such as `RUN_DURATION=` | settings that several runs share |
 | the recording lines | start the [session recording](recording.md) before the first run and stop it when the script ends, however it ends; keep them as they are |

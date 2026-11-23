@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- CTRL+RETURN ends a run early and lets the session go on: the run keeps its data as for CTRL+ESCAPE, its log says `run_end` `how: ended`, and it exits with status 0, so a session script starts its next line. CTRL+ESCAPE still stops the run and the session.
 - A new calibration is also copied to `~/.config/fmri-gym/pads/`, the folder of versions before 0.2.0, so that a program that reads a controller's calibration there (DBP_MEG's tasks) reads the newest one.
 - The commands of before 0.2.0 run again, so that a session script written before 0.2.0 still plays. Each runs the subcommand it became, with the same options, and names the new command on the console. A later version will remove them.
 

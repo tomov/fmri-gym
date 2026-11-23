@@ -116,7 +116,7 @@ uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/l
 uv run nigym play --subject sub-01 --ses 1 --run 2 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/rushhour/all.json
 ```
 
-A run stopped with CTRL+ESCAPE keeps its place in the same way. The curriculum may change between runs, as long as each game phase still plays the same game. A block's length, its episodes, its instructions, its controls and its pop-ups may change; any other change to the last game phase played stops the run, which names the fields that changed.
+A run stopped with CTRL+ESCAPE, or ended with CTRL+RETURN, keeps its place in the same way. The curriculum may change between runs, as long as each game phase still plays the same game. A block's length, its episodes, its instructions, its controls and its pop-ups may change; any other change to the last game phase played stops the run, which names the fields that changed.
 
 If there is no earlier run, `--resume` starts at the beginning. The run refuses a curriculum already played to its end, unless `--loop` starts it again. On a backend that keeps no savestates ([Replay and savestates](../data/replay.md) lists those that do), the run cannot carry on a stopped episode, and it says so before its window opens.
 
