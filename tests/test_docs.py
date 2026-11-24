@@ -1,0 +1,104 @@
+"""The documentation: its links lead somewhere, every page is in the site's menu, it names no
+command or project name of the past, its generated parts are current, and every
+``neuroimagym`` command it shows parses.
+
+Engine-free: nothing is built and no game is imported; the commands are parsed by each tool's
+own parser, which builds nothing else.
+"""
+
+from __future__ import annotations
+
+import importlib
+import re
+import shlex
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+from humans.standalone.cli import SUBCOMMANDS
+
+REPO = Path(__file__).resolve().parent.parent
+DOCS = REPO / "docs"
+PAGES = sorted(DOCS.rglob("*.md"))
+#: The Markdown a reader meets: the site's pages and the repository's front door.
+DOCUMENTS = [*PAGES, REPO / "README.md"]
+#: Names from before 0.2.0, which a document mentions only to say what they became.
+FORMER_NAMES = re.compile(r"fmri-play|fmri-ses|rig-setup|gamepad-calibration|session-logger|"
+                          r"bids-from-logs|session-editor|fmri-gym|fmri_gym")
+#: How a line that mentions a former name says it is about the rename.
+ABOUT_THE_RENAME = re.compile(r"[Rr]enamed from|before 0\.2\.0|before version 0\.2\.0")
+_LINK = re.compile(r"\]\(([^)\s]+)\)")
+_FENCE = re.compile(r"^```(\w*)\n(.*?)^```", re.MULTILINE | re.DOTALL)
+
+
+def _relative_links(document: Path) -> list[str]:
+    """The targets of the document's Markdown links, outside its code blocks, that point at
+    another file of the repo."""
+    targets = []
+    for target in _LINK.findall(_FENCE.sub("", document.read_text())):
+        path = target.split("#")[0]
+        if path and not re.match(r"[a-z]+:", path):
+            targets.append(path)
+    return targets
+
+
+@pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
+def test_every_relative_link_leads_to_a_file(document):
+    missing = [link for link in _relative_links(document)
+               if not (document.parent / link).exists()]
+    assert not missing, f"{document.relative_to(REPO)} links to files that do not exist: {missing}"
+
+
+def test_every_page_is_in_the_site_menu():
+    menu = set(re.findall(r"([\w./-]+\.md)\s*$", (REPO / "mkdocs.yml").read_text(), re.MULTILINE))
+    pages = {str(page.relative_to(DOCS)) for page in PAGES}
+    assert pages - menu == set(), "pages missing from mkdocs.yml's nav"
+    assert menu - pages == set(), "mkdocs.yml's nav names pages that do not exist"
+
+
+@pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
+def test_a_former_name_is_mentioned_only_to_say_what_it_became(document):
+    stale = [line for line in document.read_text().splitlines()
+             if FORMER_NAMES.search(line) and not ABOUT_THE_RENAME.search(line)]
+    assert not stale, f"{document.relative_to(REPO)}: {stale}"
+
+
+def test_the_generated_parts_are_what_the_code_gives():
+    checked = subprocess.run([sys.executable, str(REPO / "tools" / "docs_tables.py"), "--check"],
+                             capture_output=True, text=True, cwd=REPO)
+    assert checked.returncode == 0, checked.stderr
+
+
+def _commands_shown(document: Path) -> list[list[str]]:
+    """Every ``neuroimagym`` command in the document's shell code blocks, as words, with
+    placeholders (``<team>``) and variables (``$SES``) given values a parser accepts."""
+    commands = []
+    for language, block in _FENCE.findall(document.read_text()):
+        if language not in ("bash", "sh", "shell", ""):
+            continue
+        for line in block.replace("\\\n", " ").splitlines():
+            if "neuroimagym " not in line or "..." in line or "…" in line:
+                continue
+            line = re.sub(r"<[^>]+>", "1", line)  # a value any option takes, a number included
+            line = re.sub(r"\$\{?\w+\}?|\$\$", "1", line)
+            line = re.sub(r"\$\(|[()}]", " ", line)  # a command substituted in a script's head
+            words = shlex.split(line, comments=True)
+            if "neuroimagym" in words:
+                commands.append(words[words.index("neuroimagym") + 1:])
+    return commands
+
+
+@pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
+def test_every_neuroimagym_command_shown_parses(document):
+    for words in _commands_shown(document):
+        if not words or words[0].startswith("-"):
+            continue
+        name, *rest = words
+        assert name in SUBCOMMANDS, f"{document.relative_to(REPO)}: no subcommand {name!r}"
+        tool = importlib.import_module(SUBCOMMANDS[name].module)
+        try:
+            tool.build_parser(f"neuroimagym {name}").parse_args(rest)
+        except SystemExit as exit_:
+            assert exit_.code == 0, f"{document.relative_to(REPO)}: neuroimagym {name} {rest}"
