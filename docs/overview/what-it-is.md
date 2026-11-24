@@ -10,6 +10,10 @@ It does three things around the environment.
 - **It records everything.** Every frame and the moment it reached the screen, every press, every code sent to the recording, every line printed on the console, with the configuration, the software versions and the machine. A run can be replayed bit for bit afterwards, so the analysis can recover any state of the game at any frame.
 - **It plays the same environment to an artificial agent.** The same curriculum, the same seeds, the same record: a model can be scored on the episodes a participant played, or fed the participant's own frames and actions.
 
+One run, drawn: the three things it reads, what passes between it, the participant and the acquisition, and the folder it writes.
+
+![A run reads the curriculum, the rig file and its own numbers; it shows frames and sound to the participant and reads their presses; it waits for the scanner's trigger or sends codes to the MEG or EEG; it writes the run's data folder.](../images/run.svg)
+
 The environment advances in **steps**, and each step is stamped with the moment its frame was shown. That one record translates between the environment's time, counted in steps, and the participant's time, counted in seconds from the trigger: it is what places a game event, a decision or a model's internal state on the brain recording.
 
 Around a run, it provides the tools a session needs: a form to describe each acquisition setup in a **rig file**, a measurement of the setup's display, sound and trigger timing, the calibration of controllers, a recording of every input device for the whole session, and the conversion of the logs to [BIDS](https://bids.neuroimaging.io).

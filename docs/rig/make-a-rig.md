@@ -28,10 +28,18 @@ Each step must be complete before **Next**, and says in red what it still needs.
 
 1. **About this rig.** The rig's notes: the PI's initials, the modality, the monitor or projector, the photodiode, the sound path to the ear and the trigger hardware, and anything else under notes. Say what is actually plugged in, and write "none" for a part the rig does not have.
 2. **Screen, sound, fixation and data.** Pick the participant's screen: monitors are numbered, so recognise it by its resolution and refresh rate. Choose fullscreen, or a window and its size, and leave vsync on unless the display check says this computer cannot lock to the refresh ([Timing](../data/timing.md)). Measure the width and height of the image the participant sees, and the distance from their eye to it, through the mirror in a scanner. **Measure on the screen...** shows a square on the participant's screen: resize it with the arrow keys (with Shift for bigger steps) until a ruler says it is 10 cm each way, press Enter, and the form fills in the width and height. The form keeps the diagonal and the aspect ratio in step with them, says what the image spans in degrees, and warns when its shape is not the shape of the screen's pixels. Then choose whether the games' sound plays, the data folder, and the seconds of fixation at the start and at the end of every run; a new rig starts on 10 s each. The box at the bottom holds settings that only other experiment programs read.
+
+    ![Step 2 of the form, filled for the MEG example rig.](../images/screens/rig-form-step-2.png)
+
 3. **Response devices.** Tick the participant's input devices; the keyboard is always ticked. With a controller plugged in, the step says what it is read as and when it was last calibrated on this computer: **Calibrate controller...** opens `neuroimagym gamepad` on it ([Controllers and calibration](controllers.md)), and **Look again** looks for a controller again. For a button box that types keys by itself, press **Press a button...**, press one of the box's buttons, and say what it stands for; do the same for each button.
 4. **Triggers.** Pick the preset that matches your setup and press **Apply**, then adjust: how a run starts, the line the codes go out on and its port (the list holds the ports found on this computer), and the codes ([Triggers and sync](triggers.md)). With a trigger line, **Test: send the run start code** opens the line as a run would and sends one code: check that the recording shows it.
+
+    ![Step 4 of the form: the run starts by sending a code, and codes go out on a serial port.](../images/screens/rig-form-step-4.png)
+
 5. **Rig measurement equipment.** How the photodiode is read, its sound-card input, a microphone at the ear, the recording's sampling rate, more frame rates to test, the corner and the size of the square under the photodiode, and the address of the eye tracker's Host PC ([Measuring the rig](measure-the-rig.md#the-measurement-equipment)). The step lists what a rig measurement will test on this rig.
 6. **Save and check.** Read the summary of what every run on this rig gets, and press **Save**. Once the file is saved as shown, the step's buttons run the short and the long rig measurement.
+
+    ![Step 6 of the form: the summary of every run on the rig, what a rig measurement will test, and Save.](../images/screens/rig-form-step-6.png)
 
 **Close** asks before it drops changes that are not saved.
 

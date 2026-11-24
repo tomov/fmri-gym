@@ -10,6 +10,10 @@ Fields named `run_time`, `flip_time` or `onset` hold human time. A run log line'
 
 ## What is stamped when
 
+The figure follows a few frames of a block that steps at every refresh. A step is computed during the refresh before its flip. Its light appears `flip_to_photon` after the flip, its code goes out on the flip, and its sound starts the audio delay after the flip. A press is stamped by the operating system when it happens, and by the run when it reads it, at most one refresh later; it is given to the next step the run computes.
+
+![A timeline of frames k-1 to k+2: each step computed before its flip, the photodiode's light after it, a code on each flip, each frame's sound after a set delay, and a press read at the next flip and given to step k+2.](../images/frame.svg)
+
 | Event | When it is stamped | Where |
 |---|---|---|
 | a flip | right after the flip returns; when the display is vsync-locked, at the vertical blank where the new picture starts | the run log's `flip` lines; a game frame's `flip_time` on its `frame` line |

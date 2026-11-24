@@ -114,6 +114,10 @@ The screen before a game block, headed *Starting:* and its title (*Resuming:* wh
 
 At least one of `duration` and `controls_to_dismiss` is given. No other field is accepted.
 
+The instructions of a team's curriculum, whose `text` holds a line that is only an image, the controls of the game on the participant's controller:
+
+![Starting: Basic, two lines about the game, an image of the controller with what each control does, and Press A to start.](../images/screens/instructions-controller.png)
+
 ### Menu
 
 The pause menu: holding `control` for `hold` seconds, even a control that acts in the game, pauses the game and shows the options; `move` steps through them and `confirm` picks one. `reset` starts the episode over, with the same seed; `forfeit` ends the block and goes on to the next phase; `resume` goes back to the game. The block's clock runs on meanwhile.

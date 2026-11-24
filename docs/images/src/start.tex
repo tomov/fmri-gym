@@ -1,0 +1,42 @@
+% How a run starts in each sync mode, and the codes it sends. Shown on docs/rig/triggers.md.
+\documentclass[tikz,border=0pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \def\h{0.28}
+  \def\zero{7.6}
+  % the rows: wait, send, none
+  \foreach \y/\mode/\for in {2.6/wait/fMRI, 1.6/send/{MEG, EEG}, 0.6/none/{behaviour, a mock rig}} {
+    \node[anchor=east, align=right] at (-0.3, \y) {\textbf{\mode}\\[-2pt] {\scriptsize\color{black!65}\for}};
+    \draw[machine] (0, \y-\h) rectangle (2.2, \y+\h) node[midway, font=\scriptsize, align=center] {checks at\\[-2pt] the desk};
+    \draw[played, fill=played!12] (\zero, \y-\h) rectangle (9.4, \y+\h) node[midway, font=\scriptsize] {fixation};
+    \draw[played, fill=played!5] (9.4, \y-\h) rectangle (14, \y+\h) node[midway, font=\scriptsize] {the curriculum's phases};
+  }
+  % wait: READY, RETURN, then the scanner's key
+  \draw[machine, fill=machine!3] (2.2, 2.6-\h) rectangle (4.6, 2.6+\h) node[midway, font=\scriptsize] {READY};
+  \draw[acquisition] (4.6, 2.6-\h) rectangle (\zero, 2.6+\h) node[midway, font=\scriptsize, align=center] {waiting for the\\[-2pt] scanner's key};
+  % send: READY, RETURN, the start code, the delay
+  \draw[machine, fill=machine!3] (2.2, 1.6-\h) rectangle (4.6, 1.6+\h) node[midway, font=\scriptsize] {READY};
+  \draw[acquisition] (4.6, 1.6-\h) rectangle (\zero, 1.6+\h) node[midway, font=\scriptsize, align=center] {start code,\\[-2pt] then sync.delay};
+  % none: READY until RETURN, which is the start
+  \draw[machine, fill=machine!3] (2.2, 0.6-\h) rectangle (\zero, 0.6+\h) node[midway, font=\scriptsize] {READY};
+  % RETURN
+  \foreach \x/\y in {4.6/2.6, 4.6/1.6, \zero/0.6} {
+    \fill[black!70] (\x, \y+\h) -- ++(-0.09, 0.16) -- ++(0.18, 0) -- cycle;
+  }
+  \node[font=\scriptsize, text=black!70, above=3pt] at (4.6, 2.6+\h) {RETURN};
+  % 0 s
+  \draw[black!70, dashed, line width=0.6pt] (\zero, -0.65) -- (\zero, 3.25)
+    node[above, font=\footnotesize, align=center] {0 s: the run's clock starts};
+
+  % the codes sent on a trigger line
+  \node[anchor=east, align=right] at (-0.3, -0.45) {\textbf{codes}\\[-2pt] {\scriptsize\color{black!65}on a trigger line}};
+  \draw[black!30] (0, -0.6) -- (14, -0.6);
+  \foreach \x/\t/\yl in {4.6/scanner\_start (send)/0, \zero/task\_start/0, 9.4/episode\_start/0, 14/task\_stop/0} {
+    \draw[acquisition, line width=1.2pt] (\x, -0.6) -- (\x, -0.2);
+    \node[font=\scriptsize, text=acquisition, anchor=north, align=center] at (\x, -0.65) {\t};
+  }
+  \foreach \i in {0,...,29} {\draw[acquisition, line width=0.5pt] ({9.55+0.15*\i}, -0.6) -- ({9.55+0.15*\i}, -0.38);}
+  \node[font=\scriptsize, text=acquisition, anchor=south] at (11.8, -0.33) {a code at each frame's flip};
+\end{tikzpicture}
+\end{document}

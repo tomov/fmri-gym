@@ -55,6 +55,10 @@ sh configs/<team>/subjects/sub-<label>/ses-<NNN>/<name>.sh
 
 ## Each run
 
+From the participant's side, a run is: a screen asking them to keep still, until the trigger; a fixation cross; each game's instructions, then the game; a closing fixation.
+
+![The participant's screens in a run: before the trigger, fixation, instructions, the game, fixation.](../images/screens/run.png)
+
 - [ ] The participant's screen asks them to keep their head still. When they are ready, press RETURN.
 - [ ] The run then starts the way the rig says:
     - in fMRI, the console says `>>> WAITING for the scanner's trigger key`: start the scanner's sequence, and the run starts at its first trigger;

@@ -13,6 +13,10 @@ neuroimagym plays **environments** to **participants** in fMRI, MEG, EEG and beh
 - **fixed-rate**: one step every few refreshes of the screen, whatever the participant does; the action is what the participant holds at that moment (real-time games);
 - **turn-based**: one step per press of a control; between two presses nothing happens in the game, and the time the participant takes is part of the data (puzzles).
 
+On the screen's refreshes (the grey lines), the two look like this. Each box is one step, from the flip that first shows it to the next flip. When a turn-based game accepts no press for a while (an avatar asleep, say), the run steps it itself at a fixed rate, and every step is shown.
+
+![Fixed-rate: a step every two refreshes. Turn-based: a step at the first flip after each press, and a stretch the run steps itself.](../images/stepping.svg)
+
 **Control.** A named key, button, stick direction or stick axis of an input device, as a curriculum writes it: `UP`, `SPACE`, `CONTROLLER_BUTTON_A`, `CONTROLLER_AXIS_LEFTY_UP`, `CONTROLLER_AXIS_LEFTX`. A curriculum maps controls to the environment's actions, explicitly: there is no default mapping.
 
 **Curriculum.** The file a run plays: a list of **phases** in order. A phase is a fixation, a message, a survey, or an environment phase (`"type": "game"`). A curriculum is the same for every participant on every rig. Curricula live in `configs/curricula/<backend>/`.
@@ -36,6 +40,10 @@ neuroimagym plays **environments** to **participants** in fMRI, MEG, EEG and beh
 **Human time and engine time.** Human time is seconds on the run's clock, from the trigger. Engine time is counted in steps. Each step is stamped with the moment its frame reached the screen, the **flip**, which is how a step is placed on the brain recording's time. See [Timing](../data/timing.md).
 
 ## How they fit together
+
+A session is a list of runs; a run, a list of phases; a game block, a list of episodes; an episode, a list of steps:
+
+![A session of three runs; run 2's phases, from the trigger: fixation, message, two game blocks, a survey, fixation; block 1's three episodes; episode 2's steps.](../images/session.svg)
 
 ```text
 session script ─┬─ run 1: neuroimagym play --curriculum A --rig R ...  ─┐

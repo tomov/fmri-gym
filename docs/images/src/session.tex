@@ -1,0 +1,48 @@
+% A session, one of its runs, one of its blocks, one of its episodes: what each is made of.
+% Shown on docs/overview/concepts.md.
+\documentclass[tikz,border=0pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \def\h{0.3}  % half the height of a row
+  % The rows, top to bottom, and what each one is.
+  \foreach \y/\name/\what in {0/session/{the session script:\\ one line per run, in order},
+      -1.7/run/{one curriculum played once:\\ one process, one data folder},
+      -3.4/block/{one environment phase\\ as played, in episodes},
+      -5.1/episode/{from a reset to the\\ game's end, in steps}} {
+    \node[anchor=east, align=right, text width=36mm] at (-0.3, \y)
+      {\textbf{\name}\\[-1pt] {\scriptsize\color{black!65}\what}};
+  }
+
+  % session: three runs
+  \foreach \a/\b/\t in {0/4/run 1, 4.5/8.5/run 2, 9/13/run 3} {
+    \draw[written] (\a, -\h) rectangle (\b, \h) node[midway] {\t};
+  }
+
+  % run 2: its phases, from the trigger to the end
+  \foreach \a/\b/\t/\kind in {0/1.2/fixation/machine, 1.2/2.8/message/machine,
+      2.8/7/game block 1/played, 7/10.4/game block 2/played, 10.4/11.8/survey/machine,
+      11.8/13/fixation/machine} {
+    \draw[\kind] (\a, -1.7-\h) rectangle (\b, -1.7+\h) node[midway, font=\footnotesize] {\t};
+  }
+  \node[label, anchor=north] at (0, -1.7-\h) {0 s: the trigger};
+
+  % game block 1: its episodes
+  \foreach \a/\b/\t in {0/5.5/episode 1, 5.5/9.2/episode 2, 9.2/13/episode 3} {
+    \draw[played, fill=played!5] (\a, -3.4-\h) rectangle (\b, -3.4+\h) node[midway, font=\footnotesize] {\t};
+  }
+
+  % episode 2: its steps, each shown as one frame
+  \foreach \k in {0,...,19} {
+    \draw[step=played!12] ({0.65*\k}, -5.1-\h) rectangle ({0.65*\k+0.65}, -5.1+\h)
+      node[midway, font=\scriptsize] {\k};
+  }
+  \node[label, anchor=north west] at (0, -5.1-\h) {steps, each shown as one frame; the number is its index};
+
+  % zoom lines: each row is a part of the one above
+  \foreach \ya/\a/\b in {0/4.5/8.5, -1.7/2.8/7, -3.4/5.5/9.2} {
+    \draw[black!35, dashed] (\a, \ya-\h) -- (0, \ya-1.7+\h);
+    \draw[black!35, dashed] (\b, \ya-\h) -- (13, \ya-1.7+\h);
+  }
+\end{tikzpicture}
+\end{document}

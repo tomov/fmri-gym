@@ -81,9 +81,15 @@ An environment phase can offer the participant two pop-ups. Each one opens once 
 - The **pause menu** (`menu`) is for a participant who is stuck or wants out of a level. Its options start the episode over from the same seed (the same level again), forfeit the block and move to the next phase, or resume. It is unavailable for the first seconds of a block (`after`).
 - The **hint** (`hint`) shows a screen of text, an image of the controls for example, for as long as its control is held.
 
+The pause menu of a curriculum played with a GMPD3 controller, whose `text` says how to choose with it:
+
+![The pause menu: Paused, then Restart the level, Give up this level, Resume, and how to choose.](../images/screens/pause-menu.png)
+
 The manifest's entry for the phase records every opening and every choice. An episode that was started over or forfeited ends with the outcome `reset` or `forfeit`. A restarted episode does not count towards the block's episodes.
 
-The **status strip** (`hud`) above the frame shows the seconds left in the block on the left and the episode's score on the right, without covering any of the game's pixels. A phase can hide either one; with both hidden, the strip is gone and the frame gets the whole screen. Some backends add their own fields between the two corners.
+The **status strip** (`hud`) above the frame shows the seconds left in the block on the left and the episode's score on the right, without covering any of the game's pixels. A phase can hide either one; with both hidden, the strip is gone and the frame gets the whole screen. Some backends add their own fields between the two corners: Crafter names the task at hand.
+
+![A Crafter block: the status strip above the game shows 12 s left, the task "collect wood", and the score.](../images/screens/game.png)
 
 ## A curriculum longer than a run
 

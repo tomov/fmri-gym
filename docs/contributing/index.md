@@ -56,6 +56,20 @@ The procedures are skills, one Markdown file each, which coding agents load (Cla
 
 Claude Code reads `AGENTS.md` through `CLAUDE.md`; personal instructions go in `CLAUDE.local.md`, which git ignores.
 
+## The documentation
+
+The site is `docs/`, built by mkdocs from `mkdocs.yml`. Preview it with `uvx --with mkdocs-material --with mkdocs-print-site-plugin mkdocs serve`, and build its HTML and PDF versions with `./build_docs.sh`. Its rules are in `AGENTS.md` (Rule 3): one fact in one place, the normal path first, the words of [Concepts](../overview/concepts.md).
+
+Some of it is made by tools, so that it stays what the code gives:
+
+| What | Made by | Rerun it after |
+|---|---|---|
+| the command reference and the backends table | `uv run python tools/docs_tables.py` | a change to a command's options, or to the backends |
+| the figures, `docs/images/<name>.svg` | `uv run python tools/docs_images.py figures`, from their TikZ source, `docs/images/src/<name>.tex`; needs [Tectonic](https://tectonic-typesetting.github.io) and Poppler's `pdftocairo` | a change to a figure's source |
+| the screenshots, `docs/images/screens/` | `uv run python tools/docs_images.py screens`, which plays a curriculum headless and opens the rig form unseen; needs the `gui` and `crafter` extras | a change to what the participant sees, or to the rig form |
+
+`tests/test_docs.py` fails when a generated part is out of date, when an image is shown on no page, and when a figure has no source.
+
 ## A pull request
 
 Its **title** names the behaviour the branch makes true, in the present tense ("A muted rig logs the game's sound"), never the old behaviour or how it was found. Its **description** is written for a reviewer who checks it by hand, in six parts, each under its own heading:

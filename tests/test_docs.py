@@ -1,6 +1,6 @@
-"""The documentation: its links lead somewhere, every page is in the site's menu, it names no
-command or project name of the past, its generated parts are current, and every
-``neuroimagym`` command it shows parses.
+"""The documentation: its links lead somewhere, every page is in the site's menu, every image is
+shown and every figure has its source, it names no command or project name of the past, its
+generated parts are current, and every ``neuroimagym`` command it shows parses.
 
 Engine-free: nothing is built and no game is imported; the commands are parsed by each tool's
 own parser, which builds nothing else.
@@ -49,6 +49,20 @@ def test_every_relative_link_leads_to_a_file(document):
     missing = [link for link in _relative_links(document)
                if not (document.parent / link).exists()]
     assert not missing, f"{document.relative_to(REPO)} links to files that do not exist: {missing}"
+
+
+def test_every_image_is_shown_on_a_page():
+    shown = {(page.parent / link).resolve() for page in PAGES for link in _relative_links(page)}
+    images = [path for path in (DOCS / "images").rglob("*") if path.suffix in (".svg", ".png")]
+    unshown = [str(image.relative_to(DOCS)) for image in images if image.resolve() not in shown]
+    assert not unshown, f"images no page shows: {unshown}"
+
+
+def test_every_figure_has_its_source():
+    """A figure is made from ``docs/images/src/<name>.tex`` (``tools/docs_images.py``)."""
+    sourceless = [figure.name for figure in (DOCS / "images").glob("*.svg")
+                  if not (DOCS / "images" / "src" / f"{figure.stem}.tex").exists()]
+    assert not sourceless, f"figures without docs/images/src/<name>.tex: {sourceless}"
 
 
 def test_every_page_is_in_the_site_menu():

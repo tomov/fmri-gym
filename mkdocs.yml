@@ -6,6 +6,9 @@ site_description: Any Gymnasium-compatible game as a neuroimaging task, for peop
 repo_url: https://github.com/tomov/neuroimagym
 edit_uri: edit/main/docs/
 docs_dir: docs
+# The figures' TikZ sources: tools/docs_images.py makes the SVG files the pages show.
+exclude_docs: |
+  images/src/
 strict: true
 
 theme:

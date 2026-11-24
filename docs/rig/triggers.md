@@ -14,6 +14,10 @@ Every run first waits for the experimenter's RETURN. `triggers.sync.mode` says w
 | `send` | sends the start code, `codes.scanner_start`, on the trigger line, waits `sync.delay` seconds (default 0) for the recording to come up, then starts | a MEG or EEG recording that starts from its trigger input |
 | `none` | starts at once | a behavioural session, a mock rig |
 
+The figure shows the three, and the codes a run sends on a trigger line ([The codes](#the-codes)).
+
+![wait: after RETURN, the run waits for the scanner's key, then starts. send: after RETURN, it sends the start code and waits sync.delay, then starts. none: it starts at RETURN. The codes: scanner_start (send only), task_start at 0 s, episode_start, a code at each frame's flip, task_stop at the end.](../images/start.svg)
+
 The run's clock starts at that moment, the trigger, and every time in its logs is counted from it ([Timing](../data/timing.md)). `sync.key` is a keyboard key's name as a curriculum writes it, `EQUALS` for `=` or `5` ([Controllers and calibration](controllers.md#control-names)). `send` needs a trigger line, and is refused with the `null` backend.
 
 Which of these a rig needs depends on its setup, not on its modality:

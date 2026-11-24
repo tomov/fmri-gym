@@ -29,7 +29,7 @@ gym/<GAME>/                      YOU   a Gymnasium env for a game that ships non
 gym/replay_state/                      ReplayState: a savestate by replay, for any env
 external/<BACKEND>/              a game's own repo, a submodule at the commit the README pins
 tests/                                 the suite: every backend played, logged, replayed, run headless (tests/README.md)
-docs/                                  the documentation website (mkdocs.yml); tools/docs_tables.py writes its generated parts
+docs/                                  the documentation website (mkdocs.yml); tools/docs_tables.py writes its generated parts, tools/docs_images.py its figures and screenshots
 .claude/skills/<NAME>/SKILL.md         the procedures (testing, add-backend, pull-request, controls-images); .agents/skills links to them
 .github/workflows/tests.yml            CI: the suite on every pull request that is ready for review
 ```
