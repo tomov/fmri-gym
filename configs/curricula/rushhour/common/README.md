@@ -1,10 +1,26 @@
 # Rush Hour curricula
 
-The `rushhour` backend's curricula: slide cars to free the red one. The 49 puzzles of `all.json` include `common/rushhour.json` (keys, rules text, settings) and state only their puzzle and title; the 392 of `extended.json` include `common/rushhour-extended.json`, which is `rushhour.json` with the session's own sentences in its text; `easy.json`, a different task, stands alone.
+The `rushhour` backend's curricula: slide cars to free the red one. [Rush-Hour](https://github.com/chrplr/Rush-Hour) is a sliding-block puzzle written as a psychophysics experiment in Go, with its rules in a small engine binary that an agent and a participant both play through rushhour-gym. The 49 puzzles of `all.json` include `common/rushhour.json` (keys, rules text, settings) and state only their puzzle and title; the 392 of `extended.json` include `common/rushhour-extended.json`, which is `rushhour.json` with the session's own sentences in its text; `easy.json`, a different task, stands alone.
 
 ## Setup
 
-`uv sync --extra rushhour` (rushhour-gym >= 0.8.0). On first use the package downloads the rushhour-env Go engine of the matching Rush-Hour release into `~/.cache/rushhour-gym/` (checksum-verified); `RUSHHOUR_ENV_BIN` or the phase's `binary` field names a binary of your own. The env is `RushHourHuman-v0`: the Rush-Hour program's own interface (car selection, its picture, its trial flow, its results columns in `info`), all in the package; the adapter is a keymap plus the fields to log.
+The `rushhour` extra (also in `dbp`) is all there is to install: `uv sync --extra rushhour` (rushhour-gym >= 0.8.0), together with every other extra you use. On first use the package downloads the rushhour-env Go engine of the matching Rush-Hour release into `~/.cache/rushhour-gym/` (checksum-verified; Linux x86-64, macOS arm64 and Windows x86-64); on a machine without network, play a curriculum once while online, or copy that folder. `RUSHHOUR_ENV_BIN` or the phase's `env_kwargs.binary` names a binary of your own. The env is `RushHourHuman-v0`: the Rush-Hour program's own interface (car selection, its picture, its results columns in `info`), all in the package; the adapter is a keymap plus the fields to log. The package's [README](https://github.com/chrplr/Rush-Hour/blob/main/python/README.md) documents the env, in "A person at the board". One game phase is one puzzle (`env_kwargs.puzzle`, e.g. `"p07"`), and the program's ready screens, blank intervals and solved feedback are `message` phases the curriculum lists around each puzzle, so every puzzle is its own block in the manifest and its own log folder.
+
+```bash
+uv run neuroimagym play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/rushhour/levels/easy.json   # 5 min of random easy puzzles
+uv run neuroimagym play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/rushhour/all.json          # the program's session, then the rest of the library's first block: 49 puzzles, one block each
+```
+
+To develop Rush-Hour and neuroimagym together, install the package editable from a Rush-Hour checkout and point at the engine built there, which the adapter then uses. The engine's default Go build is headless (no SDL, no C toolchain), so it needs only the Go compiler:
+
+```bash
+RH=/path/to/Rush-Hour
+uv pip install -e "$RH/python"
+(cd "$RH" && go build -o rushhour-env ./cmd/rushhour-env)
+export RUSHHOUR_ENV_BIN="$RH/rushhour-env"
+```
+
+Every `uv sync`, and every `uv run` without `--no-sync`, puts the released package back over the editable one (the engine `RUSHHOUR_ENV_BIN` names stays): play with `uv run --no-sync`, and after a sync rerun the `uv pip install` line.
 
 ## Keys
 
@@ -30,8 +46,8 @@ It ports the participant flow of https://github.com/chrplr/Rush-Hour `main.go`: 
 
 Each puzzle is preceded by a blank 0.8 s message (the ITI), opens on its instructions (headed "Puzzle i of N", over the rules, until SPACE), and is followed by the block's own result screen ("Final score" and "Puzzle solved", for `show_outcome_duration` seconds, default 2; text on the plain background, not the solved board Rush-Hour holds). Each puzzle is its own block, with its own log and manifest entry; the puzzle number is the phase's place in the list, as the board carries no counter. The board is drawn like rushui (same layout, palette, white outline and arrows on the selected car), and the logged variables carry the columns of Rush-Hour's results file (`event`, `car`, `from_*` / `to_*`, `n_slides`, `solved`, `t_ms`, `trial_ms`).
 
-Rush-Hour stamps keypresses and flips on SDL's monotonic clock; here a key is timestamped when the loop processes it, within 1/`fps`, hence `fps` 60 (a turn-based block steps only on a keydown, so the rate costs nothing). `duration` is the cap on each puzzle; ESC is the experimenter's way out.
+Rush-Hour stamps keypresses and flips on SDL's monotonic clock; here a key is timestamped when the loop processes it, within 1/`fps`, hence `fps` 60 (a turn-based block steps only on a keydown, so the rate costs nothing). `duration` is the cap on each puzzle; CTRL+ESCAPE is the experimenter's way out.
 
 ## `extended.json`
 
-The same flow as `all.json` (the blank, the instructions headed "Puzzle i of N", the result screen, the closing message), over the library's `e` block: its levels in increasing order of minimum moves, and within a level its puzzles in a fixed shuffled order (`random.Random(20261123).shuffle`, level by level), so a run that stops early has played a graded prefix. The order is the same for every subject; `puzzle` names each. The session is hours long: `--resume` carries it on from the puzzle a run stopped in. The controller versions list the same puzzles in the same order, without the blanks and the closing message, like the controller versions of `all.json`.
+The same flow as `all.json` (the blank, the instructions headed "Puzzle i of N", the result screen, the closing message), over the library's `e` block: its levels in increasing order of minimum moves, and within a level its puzzles in a fixed shuffled order (`random.Random(20261123).shuffle`, level by level), so a run that stops early has played a graded prefix. The order is the same for every participant; `puzzle` names each. The session is hours long: `--resume` carries it on from the puzzle a run stopped in. The controller versions list the same puzzles in the same order, without the blanks and the closing message, like the controller versions of `all.json`.
