@@ -9,8 +9,8 @@ button box therefore meet the same game, and a block replays from
 ``episode_seeds`` + ``actions``. The action is ``MultiBinary`` over the game's
 keys (``env.keys``), so held keys combine, as on a keyboard.
 
-An episode is one level, named in the phase: ``"game": "game6/level3"`` plays
-level 3 of game6 afresh every episode, and the episode ends on a win, a loss
+An episode is one level, named in the phase: ``"game": "game1/level3"`` plays
+level 3 of game1 afresh every episode, and the episode ends on a win, a loss
 or a level clear (the env's rule; see its docstring). A curriculum therefore
 lists one game phase per level it wants played. ``"game": "game6"`` is level 1;
 game4 has no levels and takes no ``/level``.
@@ -51,7 +51,7 @@ class AIGameStoreAdapter(EnvAdapter):
         from aigamestore_gym import GAME_KEYS, AIGameStoreEnv
         from replay_state_gym import ReplayState
 
-        # "game6/level3" -> game6, level 3; an episode is one level.
+        # "game1/level3" -> game1, level 3; an episode is one level.
         game, _, level = spec["game"].partition("/level")
         game_keys = spec.get("game_keys", GAME_KEYS.get(game, []))
         # Hints name the pressed key where it differs from the game's own; an
