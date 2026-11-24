@@ -5,15 +5,10 @@ from __future__ import annotations
 
 import os
 import sys
-from dataclasses import replace
-from pathlib import Path
 
 import pytest
 
-from humans.config import curriculum
 from humans.config import rig as rig_file
-from humans.inputs import ControlNames
-from humans.standalone.session_script import read_session, write_session
 from humans.sync.triggers import TriggerSettings
 
 RIG = "configs/examples/rigs/laptop.json"
@@ -48,21 +43,6 @@ def qt(gui, monkeypatch):
     monkeypatch.setenv("QT_QPA_PLATFORM", os.environ.get("QT_QPA_PLATFORM", "offscreen"))
     from humans.standalone import widgets
     return widgets.app()
-
-
-def test_the_session_editor_opens_a_run_and_a_session(qt):
-    from humans.standalone.session_editor import _Editor, listed_files
-
-    editor = _Editor(curriculum.new_curriculum(), None)
-    assert len(editor.steps) == 1 and editor.session_path is None
-    assert "fmri-play" in editor.play_hint.text()
-    session = Path(sorted(listed_files("sh"))[0])
-    editor.open_session(str(session))
-    read = read_session(session.read_text())
-    assert editor._session_text() == write_session(read)
-    editor.rig_pick.set_path("")
-    assert editor._session_text() == write_session(replace(read, rig=None))
-    assert "RIG=" in editor.play_hint.text()
 
 
 def _rig_window(name: str, path: str | None = None, **kwargs):
@@ -253,53 +233,8 @@ def test_the_ruler_measures_the_image_from_the_square_resized_to_its_size(monkey
         pygame.quit()
 
 
-def test_flags_fmri_play_would_refuse_are_problems(gui):
-    from humans.standalone.session_editor import _flag_problems
-
-    assert _flag_problems({}) == [] and _flag_problems({"duration": 60.0, "loop": True}) == []
-    assert _flag_problems({"duration": 0.0})  # no length at all
-    assert _flag_problems({"loop": True})  # looping needs a length
-
-
 CARTPOLE = {"curriculum": [{"type": "game", "backend": "gym", "game": "CartPole-v1", "fps": 30,
                             "controls": {"": 0, "Q": 1}}]}
-
-
-def test_check_reports_a_game_key_none_of_the_rigs_inputs_has(qt):
-    from humans.standalone.session_editor import _Editor
-
-    a = ControlNames.CONTROLLER_BUTTON_A
-    pad = {"curriculum": [{**CARTPOLE["curriculum"][0], "controls": {"": 0, a: 1}}]}
-    editor = _Editor(pad, None)
-    editor.rig_pick.set_path(str(EXAMPLES / "laptop.json"))
-    assert any(a in p and "laptop.json" in p for p in editor._problems())
-    editor.rig_pick.set_path(str(EXAMPLES / "xbox.json"))
-    assert not any(a in p for p in editor._problems())
-    editor.rig_pick.set_path(str(EXAMPLES / "gmpd3.json"))
-    assert editor._problems() == []
-
-
-def test_a_game_phase_shows_and_keeps_only_what_its_mode_uses(qt):
-    from humans.standalone.session_editor import _Editor
-
-    editor = _Editor({"curriculum": [{**CARTPOLE["curriculum"][0], "mode": "episode",
-                                      "n_episodes": 3}]}, None)
-    editor._show_phase(0)
-    form = editor.phase_form
-    assert form.layout().isRowVisible(form.widgets["n_episodes"])
-    form.write("mode", "duration")
-    assert not form.layout().isRowVisible(form.widgets["n_episodes"])
-    editor._commit_phase()
-    assert "n_episodes" not in editor.phases[0]
-
-
-def test_an_edit_is_known_until_it_is_saved(qt):
-    from humans.standalone.session_editor import _Editor
-
-    editor = _Editor(CARTPOLE, None)
-    clean = editor._state()
-    editor.flags_form.write("duration", "60")
-    assert editor._state() != clean
 
 
 def test_the_controller_line_says_what_to_do(gui):
@@ -324,32 +259,12 @@ def test_the_inputs_ticked_are_the_rigs(qt):
     assert window.rig["inputs"] == ["keyboard", "current_designs_gamepad3"]
 
 
-def test_a_games_keys_are_edited_in_its_phase(qt):
-    from humans.standalone.session_editor import _Editor
-
-    editor = _Editor(CARTPOLE, None)
-    editor._show_phase(0)
-    assert editor.key_table.get() == {"": 0, "Q": 1}
-    editor.key_table.add_row("LEFT", "0")
-    editor._commit_phase()
-    assert editor.phases[0]["controls"] == {"": 0, "Q": 1, "LEFT": 0}
-    assert editor.tabs.count() == 2
-
-
 def test_a_new_rig_has_the_keyboard_alone(qt, tmp_path):
     from humans.standalone.rig_setup.window import _RigWindow
 
     window = _RigWindow({}, str(tmp_path / "site" / "rig.json"))
     assert window.rig["inputs"] == ["keyboard"]
     assert not window.input_boxes["keyboard"].isEnabled()      # every rig has it
-
-
-def test_a_run_opens_on_its_game(qt):
-    from humans.standalone.session_editor import _Editor
-
-    editor = _Editor({"curriculum": [{"type": "fixation", "duration": 1.0},
-                                     CARTPOLE["curriculum"][0]]}, None)
-    assert editor.edit_index == 1 and editor.key_table is not None
 
 
 def test_a_usb_box_trigger_line_shows_its_box_and_port(qt):

@@ -17,7 +17,7 @@ configs/
   <team>/subjects/sub-<label>/ses-<NNN>/<name>.sh   which runs one subject plays in one session
 ```
 
-A team's folder is made the first time one of its rigs is made with `rig-setup` (New rig... asks for the team and the rig's name) or one of its sessions is saved with `session-editor`. A team with several places names each rig after its place: `BC/rigs/mgh-prisma.json`, `BC/rigs/mit-desk.json`.
+A team's folder is made the first time one of its rigs is made with `rig-setup` (New rig... asks for the team and the rig's name). A team with several places names each rig after its place: `BC/rigs/mgh-prisma.json`, `BC/rigs/mit-desk.json`.
 
 ## curricula/
 
@@ -33,4 +33,4 @@ One file per rig, `<team>/rigs/<rig>.json`: the screen, how the participant resp
 
 ## Sessions: `<team>/subjects/`
 
-One shell script per session, `<team>/subjects/sub-<label>/ses-<NNN>/<name>.sh`, as BIDS lays out the data it records: one `fmri-play` line per run, in order (README, "Curriculum format"). A script names its subject and rig at the top (`SUBJECT=`, `RIG=`), or leaves either to whoever starts it, and plays into the session its folder names (`SES=${1:-001}`); its own argument overrides that, which is how a session that stopped is resumed into a new one. `session-editor --session <script>` opens one; run it from the repo root with `sh <script>`. `examples/sessions/pilot.sh` is a GMPD3-ABXY-nav example: AI GameStore 1/4/7/8, Rush Hour, Baba Is You (`sh configs/examples/sessions/pilot.sh`).
+One shell script per session, `<team>/subjects/sub-<label>/ses-<NNN>/<name>.sh`, as BIDS lays out the data it records: one `fmri-play` line per run, in order (README, "Curriculum format"). A script names its subject and rig at the top (`SUBJECT=`, `RIG=`), or leaves either to whoever starts it, and plays into the session its folder names (`SES=${1:-001}`); its own argument overrides that, which is how a session that stopped is resumed into a new one. Run it from the repo root with `sh <script>`. `examples/sessions/pilot.sh` is a GMPD3-ABXY-nav example: AI GameStore 1/4/7/8, Rush Hour, Baba Is You (`sh configs/examples/sessions/pilot.sh`).

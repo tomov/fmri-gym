@@ -37,7 +37,7 @@ uv sync --extra dbp                          # .venv/ with the DBP backends, pin
 uv run fmri-play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/minihack/levels/room5x5.json
 ```
 
-Nothing is installed by default: a bare `uv sync` gets the engine-agnostic core alone, and every game arrives as an extra. `dbp` is the DBP games; each backend is also its own extra (`ale`, `retro`, `vizdoom`, `minihack`, `rushhour`, `baba_auto`, …), so `--extra baba` is the core plus Baba Is AI alone. `gui` adds the two windows, `session-editor` and `rig-setup`, and `--extra all` installs every backend and both -- enough to run every game here without an import error. Extras combine (`--extra dbp --extra gui`), and each `uv sync` makes `.venv/` match exactly the extras it names -- one you leave out is one uv uninstalls, so repeat the whole list every time. `uv run` does not: it adds what the lockfile requires and leaves the rest, so the games survive every `uv run`; only the next bare `uv sync` strips them. `dbp` compiles the `baba_auto` C++ engine at install, so it needs a compiler: `build-essential` on Linux, `xcode-select --install` on macOS. The `apt` line is the libraries the wheels load from the system rather than bundle, none of which a stock Ubuntu 22.04 desktop has: PortAudio (`sounddevice`; macOS/Windows wheels bundle it), OpenAL and SDL2 (the SuperTuxKart engine, and OpenAL for ViZDoom/COOM sound), and xcb-cursor (the Qt windows of `session-editor` and `rig-setup`). `.python-version` asks uv for Python 3.12, the version CI plays: uv takes an installed interpreter that fits `requires-python` before it downloads one, so without it Ubuntu 22.04's own Python 3.10 becomes `.venv/`'s, and `arc3` (3.12 or later) is left out of `--extra all` without a word. `requires-python` caps the interpreter at `<3.14` (nle and box2d have no 3.14 wheels), which is also what pip reads.
+Nothing is installed by default: a bare `uv sync` gets the engine-agnostic core alone, and every game arrives as an extra. `dbp` is the DBP games; each backend is also its own extra (`ale`, `retro`, `vizdoom`, `minihack`, `rushhour`, `baba_auto`, …), so `--extra baba` is the core plus Baba Is AI alone. `gui` adds the `rig-setup` window, and `--extra all` installs every backend and it -- enough to run every game here without an import error. Extras combine (`--extra dbp --extra gui`), and each `uv sync` makes `.venv/` match exactly the extras it names -- one you leave out is one uv uninstalls, so repeat the whole list every time. `uv run` does not: it adds what the lockfile requires and leaves the rest, so the games survive every `uv run`; only the next bare `uv sync` strips them. `dbp` compiles the `baba_auto` C++ engine at install, so it needs a compiler: `build-essential` on Linux, `xcode-select --install` on macOS. The `apt` line is the libraries the wheels load from the system rather than bundle, none of which a stock Ubuntu 22.04 desktop has: PortAudio (`sounddevice`; macOS/Windows wheels bundle it), OpenAL and SDL2 (the SuperTuxKart engine, and OpenAL for ViZDoom/COOM sound), and xcb-cursor (the Qt window of `rig-setup`). `.python-version` asks uv for Python 3.12, the version CI plays: uv takes an installed interpreter that fits `requires-python` before it downloads one, so without it Ubuntu 22.04's own Python 3.10 becomes `.venv/`'s, and `arc3` (3.12 or later) is left out of `--extra all` without a word. `requires-python` caps the interpreter at `<3.14` (nle and box2d have no 3.14 wheels), which is also what pip reads.
 
 Without uv: pip into a venv of your own, and `python fmri_play.py` in place of `fmri-play`:
 
@@ -73,13 +73,10 @@ uv run fmri-play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs/
 uv run fmri-play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/ale/levels/pong.json
 ```
 
-A run is a JSON file and a session is a `.sh` script (below). Write them by hand, or design them in `session-editor` -- either way `fmri-play` reads the same files, and refuses one it cannot play. Nothing is played from the editor: `fmri-play` plays one run, and a session is played by running its script; the editor's bottom line shows the command that plays what it shows. A session says who it is for and on which rig -- fixed in the script, or left to whoever starts it (below) -- and its **Edit rig...** opens the rig file in `rig-setup` (see *Rigs* below). Both windows are the `gui` extra:
+A run is a JSON file and a session is a `.sh` script (below), both written by hand: `fmri-play` reads them, and refuses one it cannot play. `fmri-play` plays one run, and a session is played by running its script. A session says who it is for and on which rig -- fixed in the script, or left to whoever starts it (below). The rig file is made in `rig-setup` (see *Rigs* below), a window of the `gui` extra:
 
 ```bash
 uv sync --extra dbp --extra gui
-uv run session-editor --curriculum configs/curricula/ale/levels/pong.json
-uv run session-editor --session configs/BC/subjects/sub-BC01/ses-001/dbp_mix.sh
-uv run session-editor                               # start from a new run
 uv run rig-setup                                    # pick a rig file (or make one), see and change it, run its rig measurements
 uv run rig-setup --rig configs/examples/rigs/laptop.json --measure   # measure the rig; --long once per rig
 ```
@@ -161,7 +158,7 @@ Runtime flow: ready screen, the experimenter's prompt on the console (**RETURN**
 | `"start_fixation"`, `"end_fixation"` | seconds of fixation cross every run shows right after the trigger and at its end, outside its curriculum: the modality's baseline (fMRI: 10 each, for the haemodynamic lag; MEG and EEG: a few seconds). A rig measurement shows neither; `rig-setup` and `fmri-play` warn about an `fmri`, `meg` or `eeg` rig without both | none (a new rig made in `rig-setup` starts on 10 each) |
 | `"triggers"` | how a run starts and what codes the recording gets, over which line (see [Triggers](#triggers-fmri-vs-megeeg)) | wait for `=`, no codes, reported as NOT SET |
 
-`fmri-play --rig configs/<team>/rigs/<rig>.json` names the rig file, as `--curriculum` names the curriculum's, and is required. The repo ships example rigs that play out of the box (`configs/examples/rigs/README.md` lists them): `configs/examples/rigs/minimal.json`, nothing but a typical laptop's screen geometry, and so every other default (a window with sound; after SPACE the run waits for the scanner's `=`, which on a laptop you press), which QUICKSTART uses; `laptop.json`, the keyboard alone with no scanner (a run starts on SPACE), which the commands in this README name; one per controller at a desk, `xbox.json` (a gamepad) and `gmpd3.json` (a Current Designs GMPD3); and one per scanner, `fmri.json` and `meg.json`. The console and the manifest say which rig file a run played on; when the file is missing, `fmri-play` does not start and says how to make one. **Make or change a rig file with `rig-setup`.** Run `uv run rig-setup`, pick the rig (or New rig... to make one), and go through its six steps with Next: what the rig is; its screen, sound, fixations and data folder; how the participant responds (with **Calibrate controller...** for a game controller); its triggers; its rig measurement equipment; then Save. Each step must be complete before Next, and only the options that apply to your choices are shown. Once the file is saved, run the long rig measurement from the last step (once per rig, and after any change), and the short one before each session. Commit the rig file. `uv run rig-setup --rig configs/<team>/rigs/<rig>.json` opens one rig directly; in `session-editor`, **Edit rig...** opens the same window. The console says which rig file a run read and what it settles, and every run's manifest keeps it (`"rig"`, defaults written out).
+`fmri-play --rig configs/<team>/rigs/<rig>.json` names the rig file, as `--curriculum` names the curriculum's, and is required. The repo ships example rigs that play out of the box (`configs/examples/rigs/README.md` lists them): `configs/examples/rigs/minimal.json`, nothing but a typical laptop's screen geometry, and so every other default (a window with sound; after SPACE the run waits for the scanner's `=`, which on a laptop you press), which QUICKSTART uses; `laptop.json`, the keyboard alone with no scanner (a run starts on SPACE), which the commands in this README name; one per controller at a desk, `xbox.json` (a gamepad) and `gmpd3.json` (a Current Designs GMPD3); and one per scanner, `fmri.json` and `meg.json`. The console and the manifest say which rig file a run played on; when the file is missing, `fmri-play` does not start and says how to make one. **Make or change a rig file with `rig-setup`.** Run `uv run rig-setup`, pick the rig (or New rig... to make one), and go through its six steps with Next: what the rig is; its screen, sound, fixations and data folder; how the participant responds (with **Calibrate controller...** for a game controller); its triggers; its rig measurement equipment; then Save. Each step must be complete before Next, and only the options that apply to your choices are shown. Once the file is saved, run the long rig measurement from the last step (once per rig, and after any change), and the short one before each session. Commit the rig file. `uv run rig-setup --rig configs/<team>/rigs/<rig>.json` opens one rig directly. The console says which rig file a run read and what it settles, and every run's manifest keeps it (`"rig"`, defaults written out).
 
 **Controls and response keys.** A curriculum's **controls** (a game phase's `"controls"`, and every other control it names: a menu's, a screen's `controls_to_dismiss`, a survey's) are the names of the controls of the rig's input devices -- a keyboard key, a button, a stick direction -- mapped to the game's actions; a rig plays the curricula whose controls its inputs have. A rig's **response keys** are keys a device types by itself (a button box, a fORP in a key mode); the games respond only to the controls their curricula name, so a box whose keys are not among them does not play them yet ([#170](https://github.com/tomov/fmri-gym/issues/170)). The rig measurement asks for each control of the rig's controllers and each response key: what this rig's participant can press.
 
@@ -380,8 +377,7 @@ humans/
     replay.py       # replay an episode from a block's log; its frame fields as arrays
   standalone/       # the commands that are not a run; nothing outside imports them
     rig_setup/      # `rig-setup`: a rig file in a form (window.py); with --measure, the rig measured (measure.py, report.py)
-    session_editor.py  # `session-editor`: sessions and their runs' curricula, without JSON
-    session_script.py  # the session's .sh script, its recording, one fmri-play line per run
+    session_script.py  # `fmri-ses`: a subject's next free session number, for a session script
     gamepad_calibration.py  # `gamepad-calibration`: calibrate a controller, see what it sends
     photodiode.py   # `python -m humans.standalone.photodiode`: flash a patch to measure the flip-to-photon offset
   adapters/
@@ -464,7 +460,7 @@ uv run fmri-play --curriculum configs/pong.json --subject "$SUBJECT" --ses "$SES
 
 A run whose folder already has data is **re-acquired, never overwritten**: it writes to `..._02` (then `_03`) beside the attempt that stopped. The suffix names the folder only, so the re-acquisition replays the same episodes as the run it replaces.
 
-`set -e` stops the script at the first run that fails or is quit with CTRL+ESCAPE (`fmri-play` then exits with status 3). A line that is not an `fmri-play` run is any command of yours, as typed; a commented line is a skipped run, which is how a stopped session is resumed. Write it by hand, or in `session-editor`, which has two tabs. **Session**: who and on which rig, then the runs in order -- add an existing or a new curriculum, an external script; repeat, reorder, skip, "Start here" -- or the script itself. **Run** (double-click a run): how it is played (run length, start again, carry on), its phases with each game's keys, or its JSON. A drop-down on each tab lists what `configs/` holds: sessions on the Session tab, curricula on the Run tab (in a session, one picked there is added after the selected run); File > Open takes a `.sh` like a `.json` from anywhere. Save writes the script and the configs you edited. Run it from the repo root: `sh configs/<team>/subjects/sub-01/ses-001/<name>.sh`; on Windows, in Git Bash.
+`set -e` stops the script at the first run that fails or is quit with CTRL+ESCAPE (`fmri-play` then exits with status 3). A line that is not an `fmri-play` run is any command of yours, as typed; a commented line is a skipped run, which is how a stopped session is resumed. Write it by hand. Run it from the repo root: `sh configs/<team>/subjects/sub-01/ses-001/<name>.sh`; on Windows, in Git Bash.
 
 **An example session to start from:** `configs/examples/sessions/pilot.sh` is six GMPD3-ABXY-nav runs -- AI GameStore games 1, 4, 7, and 8, then Rush Hour, then Baba Is You -- each played for `RUN_DURATION` seconds with `--loop --resume`. Each run waits for the experimenter's SPACE, which paces the rest between games. It fixes `sub-01`, session `1`, and `configs/examples/rigs/fmri.json` at the top; change `SUBJECT=`, `SES=`, `RUN_DURATION=`, or `RIG=` there for another run.
 
@@ -472,7 +468,7 @@ A run whose folder already has data is **re-acquired, never overwritten**: it wr
 sh configs/examples/sessions/pilot.sh
 ```
 
-Open it in `session-editor --session configs/examples/sessions/pilot.sh` to change the games or their length, and save it under your team (`configs/<team>/subjects/sub-<label>/ses-<NNN>/`).
+Copy it under your team (`configs/<team>/subjects/sub-<label>/ses-<NNN>/`) and change the games or their length there.
 
 The `BC` team's sessions are in `configs/BC/subjects/`: three of about an hour for `sub-BC01` (eleven 5-minute runs each: one per genre in `ses-001/dbp_mix.sh`, the COOM and ViZDoom scenarios in `ses-002/dbp_doom.sh`, puzzles in `ses-003/dbp_puzzle.sh`). They fix their subject and the example laptop rig at the top: change `RIG=` there for a session on another rig.
 
@@ -516,8 +512,8 @@ The `BC` team's sessions are in `configs/BC/subjects/`: three of about an hour f
                                 // returns a savestate every frame (crafter, ale, retro, vgdl)
  "fps": 30,                     // required: steps (and frames) per second. The engine's own rate
                                 // (console cores and Atari ~60, Doom 35 / frame_skip) plays the game
-                                // at its real speed and fits its sound; session-editor's
-                                // Check with the engine shows it. Any other value plays the game slower or faster: the
+                                // at its real speed and fits its sound. Any other value plays the
+                                // game slower or faster: the
                                 // manifest logs "speed" and the console says so when it is not 1
  "is_turn_based": false,        // step only on a key PRESS, not per frame (grid/toy_text games).
                                 // While it waits for the press the standing frame is redrawn, so
@@ -530,8 +526,7 @@ The `BC` team's sessions are in `configs/BC/subjects/`: three of about an hour f
                                 // Pinned, every participant and run gets the same episodes.
                                 // Left out, it is derived from the run (sub/ses/task/run) and
                                 // the phase, so no two runs replay each other's; fmri-play
-                                // prints each phase's seed, session-editor shows it (and Pin
-                                // copies it in), the manifest logs it
+                                // prints each phase's seed, the manifest logs it
 
  "state_stride": 1,             // save a full savestate every K frames (see below)
  "frame_stride": 1,             // save the rendered frame every K frames (0 = none)
@@ -555,9 +550,9 @@ The levels of one game repeat most of their game phase: the keys, the instructio
  "instructions": {"title": "Freedoom: Underground Hub"}}
 ```
 
-`__include` names a file relative to the curriculum's own folder, which holds one phase object (`configs/curricula/vizdoom/common/freedoom1.json`: type, backend, instructions, `env_kwargs`, keys, mode, fps). The `common/README.md` beside it explains them: setup, what the keys' indices mean, the notes a level needs. The phase's own keys are laid over it: an object in both merges key by key, so the line above changes the title and keeps the instructions' text; anything else (a list, a number, a string) replaces the shared value whole. A key cannot be taken away, so a shared phase holds only what every phase that includes it keeps. A shared phase may include another, relative to its own folder. Shared phases live in folders named `common`, which hold no curricula: neither `session-editor`'s lists nor the tests treat them as runs. A backend's curricula of one level each sit in its `levels/` folder, beside `common/`, so they include `../common/<name>.json`; those that play several levels sit in the backend's folder and include `common/<name>.json`.
+`__include` names a file relative to the curriculum's own folder, which holds one phase object (`configs/curricula/vizdoom/common/freedoom1.json`: type, backend, instructions, `env_kwargs`, keys, mode, fps). The `common/README.md` beside it explains them: setup, what the keys' indices mean, the notes a level needs. The phase's own keys are laid over it: an object in both merges key by key, so the line above changes the title and keeps the instructions' text; anything else (a list, a number, a string) replaces the shared value whole. A key cannot be taken away, so a shared phase holds only what every phase that includes it keeps. A shared phase may include another, relative to its own folder. Shared phases live in folders named `common`, which hold no curricula: the tests do not treat them as runs. A backend's curricula of one level each sit in its `levels/` folder, beside `common/`, so they include `../common/<name>.json`; those that play several levels sit in the backend's folder and include `common/<name>.json`.
 
-Includes are resolved when the file is read, so everything after that sees each phase in full: `fmri-play`, `session-editor` and the manifest, which keeps the run's curriculum as it was played. `session-editor` keeps each phase's `__include` (a game phase shows it in its extra JSON, as a path from the working directory) and saves the phase as its include and what it adds. A phase that changes something its shared phase sets makes `session-editor` ask before saving: the change is that curriculum's alone, and if it should hold for every level, it belongs in the file in `common/`, which every phase that includes it then shares. A phase that drops a key of its shared phase cannot be written as an include, so it is saved in full.
+Includes are resolved when the file is read, so everything after that sees each phase in full: `fmri-play` and the manifest, which keeps the run's curriculum as it was played.
 
 ### Controls (the `controls` field)
 
@@ -595,8 +590,6 @@ gym.make("ALE/Pong-v5").unwrapped.get_action_meanings()
  "mode": "duration", "duration": 30.0,
  "controls": {"": 0, "UP": 2, "DOWN": 3, "SPACE": 1, "UP+SPACE": 4, "DOWN+SPACE": 5}}
 ```
-
-In `session-editor`, a game phase's **Controls** (Run tab) edits the table and, with *Check with the engine*, builds the env to confirm the controls fit its action space (and shows the engine's own rate for `fps`).
 
 ### The pause menu (the `menu` field)
 

@@ -2,8 +2,7 @@
 outside this package imports from it.
 
 - ``rig-setup`` (:mod:`.rig_setup`): make, check and change a rig file, and measure the rig.
-- ``session-editor`` (:mod:`.session_editor`): sessions, their runs' configs and the games'
-  keys; Play hands over to ``fmri-play``. A session is a script (:mod:`.session_script`).
+- ``fmri-ses`` (:mod:`.session_script`): the next free session number, for a session script.
 - ``gamepad-calibration`` (:mod:`.gamepad_calibration`): calibrate a controller and see what
   it sends.
 - :mod:`.photodiode`: the flip-to-photon offset of a rig.
@@ -24,12 +23,3 @@ def needs_pyside6(exc: ImportError) -> None:
     raise ImportError("this window needs PySide6: `uv sync --extra gui` (name the other "
                       "extras you use too, or uv removes them), or `pip install "
                       "PySide6-Essentials`") from exc
-
-
-def session_editor_main() -> None:
-    """``session-editor``: see :func:`humans.standalone.session_editor.main`."""
-    try:
-        from .session_editor import main
-    except ImportError as exc:
-        needs_pyside6(exc)
-    main()

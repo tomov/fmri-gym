@@ -4,10 +4,9 @@ One experiment framework across backends: Atari (ALE), stable-retro consoles
 (NES/SNES/Genesis/...), and any plain Gymnasium env. The backend is chosen
 per game block in the curriculum; the experiment loop is identical for all.
 
-One config file is one run, and this plays it: nothing here loops over runs,
-opens an editor or writes a config. A session of several runs is a shell
-script with one of these commands per line (README, "Runs and sessions"),
-which ``session-editor`` writes and any shell plays.
+One config file is one run, and this plays it: nothing here loops over runs
+or writes a config. A session of several runs is a shell script with one of
+these commands per line (README, "Runs and sessions"), which any shell plays.
 
 How it is played -- the window, the input devices, the audio, where the data
 goes -- is the rig's, not the command's: each rig has a file
@@ -60,7 +59,7 @@ def _parser() -> argparse.ArgumentParser:
     p = _Parser(description="Run any gym game as an fMRI task.")
     p.add_argument("--subject", default="sub-test", help="BIDS subject: sub-<letters/digits>")
     p.add_argument("--curriculum", required=True, help="the run's curriculum JSON (see "
-                   "README); session-editor writes one without the JSON")
+                   "README)")
     p.add_argument("--ses", type=int, required=True,
                    help="BIDS session number, from 1: which scanning session this run belongs "
                    "to. A session script takes it once and passes it to every run (fmri-ses)")
@@ -93,7 +92,6 @@ def _parser() -> argparse.ArgumentParser:
 
 def main() -> None:
     args = _parser().parse_args()
-    # The editor's Check runs on load, so a file edited by hand gets it too.
     curriculum = Curriculum.load(args.curriculum)
     rig = RigConfig.open(args.rig)
     print(f"rig: {rig.status()}", file=sys.stderr)

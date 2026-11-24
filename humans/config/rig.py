@@ -530,7 +530,7 @@ def repo_rig_files() -> list[Path]:
 
 def rig_files() -> list[str]:
     """The rig files kept in the repo (:func:`repo_rig_files`), as paths from the working
-    directory where they can be, for the editor to offer."""
+    directory where they can be."""
     files = repo_rig_files()
     return [os.path.relpath(f) if not os.path.relpath(f).startswith("..") else str(f)
             for f in files]

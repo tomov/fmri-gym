@@ -17,7 +17,6 @@ uv run fmri-play --help                         # check: prints usage
 
 ```bash
 uv run fmri-play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/minimal.json --curriculum configs/curricula/minihack/levels/room5x5.json
-uv run session-editor                           # or: design sessions and runs (the bottom line shows how to play them)
 uv run rig-setup                                # pick, make or change a rig file; run its rig measurements
 uv run gamepad-calibration                      # calibrate the game controller plugged in, and see what it sends
 uv run rig-setup --rig configs/examples/rigs/minimal.json --measure   # measure the rig (--long: at length, once per rig)
@@ -134,13 +133,12 @@ The `*-GMPD3-stick-nav-analog` curricula need a supertuxkart-gym that is not rel
 uv run rig-setup                   # New rig... (team, rig name), fill in its six steps, Save,
                                    # then run its long rig measurement from the last step (once per rig)
 uv run gamepad-calibration         # a game controller: calibrate it (also from rig-setup, step 3)
-uv run session-editor --session configs/examples/sessions/pilot.sh   # adapt the example session, save it under your team
 sh configs/examples/sessions/pilot.sh  # play it: about an hour (edit SUBJECT=, SES=, RUN_DURATION=, and RIG= at the top for your team)
 ```
 
 ## A session's recording
 
-A session script records itself: its head starts `session-logger` before the first line and stops it when the script ends, however it ends (the example sessions and every script `session-editor` writes). By hand, the same three steps:
+A session script records itself: its head starts `session-logger` before the first line and stops it when the script ends, however it ends (the example sessions do). By hand, the same three steps:
 
 ```bash
 RECORDING=$(uv run session-logger start --rig configs/<team>/rigs/<rig>.json --subject sub-01 --ses 1)   # before anything else

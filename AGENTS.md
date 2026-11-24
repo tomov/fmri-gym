@@ -23,7 +23,7 @@ humans/save/                     CORE  the data: bids.py (where), logging.py (ma
 humans/adapters/base.py          CORE  EnvAdapter + FrameState: the seam
 humans/adapters/<BACKEND>.py     YOU   one small wrapper per game engine
 humans/keymaps/                  CORE  the phase's controls -> actions: base.py, one file per Keymap class
-humans/standalone/                     the commands that are not a run: rig setup, session editor, calibration, session logger, bids-from-logs
+humans/standalone/                     the commands that are not a run: rig setup, calibration, the next session number, session logger, bids-from-logs
 configs/curricula/<BACKEND>/     YOU   the game's curricula: levels/ one per level, the folder a sequence; common/ the phase they share
 gym/<GAME>/                      YOU   a Gymnasium env for a game that ships none, or a rough one
 gym/replay_state/                      ReplayState: a savestate by replay, for any env

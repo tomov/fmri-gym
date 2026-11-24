@@ -180,8 +180,7 @@ def phase_seed(label: str, index: int) -> int:
     """A game phase's base seed when it pins none: its episodes get ``seed, seed + 1, ...``.
 
     A hash of the run's label and the phase's index: stable across processes
-    (unlike ``hash()``), so the editor can show what a launch will use, and
-    different for every run, participant and phase. Being random 31-bit numbers,
+    (unlike ``hash()``), and different for every run, participant and phase. Being random 31-bit numbers,
     two blocks' ranges practically never meet (``1000 + phase`` made them share).
 
     :param label: :func:`run_label`.

@@ -19,8 +19,7 @@ from humans.save.bids import task_label
 from humans.adapters.base import EnvAdapter, HudSettings
 from humans.keymaps import ContinuousBoxKeymap, DiscreteBoxKeymap, make_keymap
 from humans.config.curriculum import (
-    check_shape, game_changes, is_common_file, load_curriculum, save_curriculum,
-    shared_overrides, validate_curriculum,
+    check_shape, game_changes, is_common_file, load_curriculum, validate_curriculum,
 )
 from humans.save.logging import (
     AUDIO_FILENAME, EVENTS_FILENAME, FORMAT, FRAMES_FILENAME, GAME_EVENTS_FILENAME,
@@ -508,47 +507,6 @@ def _level(tmp_path, monkeypatch) -> Path:
         {"__include": "../common/game.json", "game": "CartPole-v0",
          "instructions": {"title": "Level 1"}},
     ]})
-
-
-def test_an_unchanged_curriculum_saves_as_it_was_written(tmp_path, monkeypatch):
-    path = _level(tmp_path, monkeypatch)
-    loaded = load_curriculum(str(path), keep_includes=True)
-    assert loaded["curriculum"][1]["__include"] == "common/game.json"   # from the working dir
-    assert shared_overrides(loaded) == []
-    written = json.loads(path.read_text())
-    save_curriculum(loaded, str(path))
-    assert json.loads(path.read_text()) == written
-
-
-def test_saving_elsewhere_keeps_the_include_pointing_at_the_shared_phase(tmp_path, monkeypatch):
-    path = _level(tmp_path, monkeypatch)
-    loaded = load_curriculum(str(path), keep_includes=True)
-    save_curriculum(loaded, str(tmp_path / "copy.json"))
-    assert json.loads((tmp_path / "copy.json").read_text())["curriculum"][1]["__include"] == \
-        "common/game.json"
-    assert load_curriculum("copy.json") == load_curriculum(str(path))
-
-
-def test_a_change_to_the_shared_part_is_said_and_saved_as_the_phase_own(tmp_path, monkeypatch):
-    path = _level(tmp_path, monkeypatch)
-    loaded = load_curriculum(str(path), keep_includes=True)
-    loaded["curriculum"][1]["fps"] = 60
-    assert any("fps" in line and "own" in line for line in shared_overrides(loaded))
-    save_curriculum(loaded, str(path))
-    game = json.loads(path.read_text())["curriculum"][1]
-    assert game == {"__include": "../common/game.json", "game": "CartPole-v0",
-                    "instructions": {"title": "Level 1"}, "fps": 60}
-
-
-def test_a_removal_from_the_shared_part_saves_the_phase_in_full(tmp_path, monkeypatch):
-    path = _level(tmp_path, monkeypatch)
-    loaded = load_curriculum(str(path), keep_includes=True)
-    del loaded["curriculum"][1]["instructions"]["text"]
-    assert any("instructions.text" in line and "in full" in line
-               for line in shared_overrides(loaded))
-    save_curriculum(loaded, str(path))
-    game = json.loads(path.read_text())["curriculum"][1]
-    assert "__include" not in game and "text" not in game["instructions"]
 
 
 def test_game_changes_ignore_comments_and_resumable_fields():
