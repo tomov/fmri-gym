@@ -44,7 +44,7 @@ Runs from the gymnasium-ported fork <https://github.com/tomov/language_and_exper
 `pip install tile-match-gym` (pulls numba → numpy 1.26). Import the package to register `TileMatch-v0`; constructor needs board kwargs (via `env_kwargs`). 5-tuple, `render_mode="rgb_array"` → (324,273,3). Runs & logs fine, but `action_space = Discrete(84)` (choose a tile swap) has no natural arrow-key mapping — a human would need a pointer/selection input mode.
 
 ### ⚠️ tobutobugirldx / nomolos / anguna (retro)
-stable-retro homebrew integrations. The `retro` backend is proven end-to-end (Airstriker-Genesis). stable-retro ships no integration for any of the three (none under its `stable`, `experimental` or `contrib` data), so each needs one written (README, "Running stable-retro games") before its ROM can be imported.
+stable-retro homebrew integrations. The `retro` backend is proven end-to-end (Airstriker-Genesis). stable-retro ships no integration for any of the three (none under its `stable`, `experimental` or `contrib` data), so each needs one written ([the retro curricula](curricula/retro/README.md)) before its ROM can be imported.
 
 ### ❌ 2048 (gym) — broken upstream
 `pip install --no-deps gym-2048` (it pins numpy~=1.14). Its own `_place_random_tiles` crashes on reset with a numpy shape-mismatch, under both gym and gymnasium. No `render()` either. Would need an upstream patch + a custom renderer; better to use a different 2048 env.

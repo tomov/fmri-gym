@@ -172,9 +172,10 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
     f = sub.add_parser("report", help="re-file rig measurements already run: their reports and the "
                                       "data root's rigmeasurements.tsv, with this version")
     f.add_argument("folders", nargs="+", help="rig measurement folders")
-    f.add_argument("--data-root", default="data")
+    f.add_argument("--data-root", default="data",
+                   help="the data root whose rigmeasurements.tsv to write (default: data)")
     q = sub.add_parser("pool", help="stack every rig measurement under the roots into one table")
-    q.add_argument("roots", nargs="+")
+    q.add_argument("roots", nargs="+", help="data roots to look for rig measurements in")
     q.add_argument("--out", help="file to write (default: stdout)")
     return p
 

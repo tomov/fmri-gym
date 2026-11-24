@@ -9,7 +9,7 @@ The games settled on for the DBP study, and how each runs in **neuroimagym**. Al
 | Action/shooter | **COOM** | `vizdoom` (COOM's exact Doom engine) | `curricula/vizdoom/levels/defend_center.json` … (9 stock scenarios + 1 pair) | ✅ |
 | Action/shooter, Puzzle | **AI GameStore** | `aigamestore` (p5.js via headless browser) | `curricula/aigamestore/game1.json` … | ✅ |
 | Building/open-world | **Crafter** | `crafter` (crafter-gym, `gym/crafter/`, over crafter's old-gym env) | `curricula/crafter/levels/L4.json` | ✅ |
-| Building/open-world | **Craftium** | `gym` + `import_module` (Luanti voxel) | none (see README, "Games without a curriculum") | ✅ |
+| Building/open-world | **Craftium** | `gym` + `import_module` (Luanti voxel) | none (see [Games without a curriculum](https://github.com/tomov/neuroimagym/blob/main/docs/backends/index.md#games-without-a-curriculum)) | ✅ |
 | Puzzle | **Rush Hour** | `rushhour` (Go engine + colored board) | `curricula/rushhour/levels/easy.json` | ✅ |
 | Language | **Baba Is Auto** (Baba Is You original levels) | `baba_auto` (baba-auto-gym, `gym/baba_auto/`, over baba-is-auto's C++ engine) | `curricula/baba_auto/levels/baba_is_you.json`, `all.json` | ✅ |
 | Adventure | **MiniHack** | `minihack` | `curricula/minihack/levels/room5x5.json` | ✅ |
@@ -24,9 +24,9 @@ Each was verified to render a real frame (PNG spot-checks for the SuperTuxKart 3
 
 1. **COOM → ViZDoom.** Real COOM pins `gymnasium==0.28`, which breaks MiniHack/NetHack/retro (need 1.2). ViZDoom is the *identical Doom engine* COOM is built on, works with our gymnasium, and provides the action-shooter scenarios — so we use it for the DBP slot above. COOM's own continual-learning scenarios (pitfall, chainsaw, hide_and_seek, ...) are now also reachable without a separate env: the `coom` backend drives `vizdoom.DoomGame` directly against COOM's `conf.cfg`/`.wad` files from the pinned `external/coom` checkout, never importing the COOM package itself (see `curricula/coom/levels/pitfall.json`, etc.).
 
-2. **SuperTuxKart needs a real GL display.** The frame *is* the game's own rendering, and Irrlicht needs a real GL context (works on `DISPLAY=:1`, **not** under headless `SDL_VIDEODRIVER=dummy`). Fine for the fMRI presentation machine. The `stk` backend's env serves the pixels and takes held keys directly (see README).
+2. **SuperTuxKart needs a real GL display.** The frame *is* the game's own rendering, and Irrlicht needs a real GL context (works on `DISPLAY=:1`, **not** under headless `SDL_VIDEODRIVER=dummy`). Fine for the fMRI presentation machine. The `stk` backend's env serves the pixels and takes held keys directly (see [the SuperTuxKart curricula](../curricula/stk/common/README.md)).
 
-3. **Rush Hour brings its own Go engine.** `rushhour-gym` (PyPI, the `rushhour` extra) downloads the matching `rushhour-env` binary into `~/.cache/rushhour-gym/` on first use; `RUSHHOUR_ENV_BIN` points at a build of your own (see README "Running Rush-Hour").
+3. **Rush Hour brings its own Go engine.** `rushhour-gym` (PyPI, the `rushhour` extra) downloads the matching `rushhour-env` binary into `~/.cache/rushhour-gym/` on first use; `RUSHHOUR_ENV_BIN` points at a build of your own (see [the Rush Hour curricula](../curricula/rushhour/common/README.md)).
 
 4. **Craftium** pins `gymnasium 0.29` but runs fine on 1.2, so it stays in the one shared env via the `gym` backend + `import_module=craftium` (no new adapter). Installed from the prebuilt wheel on the mikelma/craftium releases.
 

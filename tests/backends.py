@@ -103,7 +103,7 @@ BACKENDS: dict[str, Backend] = {b.name: b for b in (
     Backend("gym", None, "gymnasium", (_C + "gym/classic_control.json",)),
     Backend("ale", "ale", "ale_py", (_C + "ale/all.json",)),
     Backend("retro", "retro", "retro", (_C + "retro/levels/airstriker.json",),
-            ci="game ROMs have to be imported by hand (README 'Running stable-retro games')"),
+            ci="game ROMs have to be imported by hand (configs/curricula/retro/README.md)"),
     Backend("crafter", "crafter", "crafter_gym",
             (_C + "crafter/levels/L1.json", _C + "crafter/levels/L4.json"),
             gym_dirs=("crafter",)),

@@ -543,7 +543,7 @@ def test_include_refuses(tmp_path, include, shared, problem):
     (["external/coom"], {"coom"}, False),
     (["configs/curricula/vizdoom/levels/basic.json"], {"vizdoom"}, False),
     (["configs/curricula/gym/classic_control.json"], {"gym"}, False),
-    (["README.md", "docs/SAVESTATES.md", "tests/README.md"], set(), False),
+    (["README.md", "docs/data/replay.md", "tests/README.md"], set(), False),
     (["tests/test_core.py"], set(), True),
 ])
 def test_changed_files_select_backends(paths, direct, core):

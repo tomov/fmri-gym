@@ -1,6 +1,6 @@
 """The curriculum: what one run plays. Load and check.
 
-A curriculum is one JSON file: a ``curriculum`` list of phases (see README);
+A curriculum is one JSON file: a ``curriculum`` list of phases (docs/reference/curriculum.md);
 a key that starts with ``##`` is a comment, anywhere. Several runs make a session, which is a shell
 script, not a curriculum.
 

@@ -6,7 +6,7 @@ per game block in the curriculum; the experiment loop is identical for all.
 
 One curriculum is one run, and this plays it: nothing here loops over runs
 or writes a config. A session of several runs is a shell script with one of
-these commands per line (README, "Runs and sessions"), which any shell plays.
+these commands per line (docs/sessions/session-scripts.md), which any shell plays.
 
 How it is played -- the window, the input devices, the audio, where the data
 goes -- is the rig's, not the command's: each rig has a file
@@ -62,8 +62,8 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
     """
     p = _Parser(prog=prog, description="Play one run: a curriculum on a rig, for one participant.")
     p.add_argument("--subject", default="sub-test", help="BIDS subject: sub-<letters/digits>")
-    p.add_argument("--curriculum", required=True, help="the run's curriculum JSON (see "
-                   "README)")
+    p.add_argument("--curriculum", required=True, help="the run's curriculum file (its format: "
+                   "docs/reference/curriculum.md)")
     p.add_argument("--ses", type=int, required=True,
                    help="BIDS session number, from 1: which scanning session this run belongs "
                    "to. A session script takes it once and passes it to every run (neuroimagym "
@@ -77,7 +77,7 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
                    "fixations included: the phases stop in time for the rig's end_fixation, "
                    "whatever is playing. Default: play the curriculum to its end")
     p.add_argument("--resume", action="store_true",
-                   help="carry on from where this subject's latest run of this config (any "
+                   help="carry on from where this subject's latest run of this curriculum (any "
                    "session) stopped, mid-block included. Default: start at the beginning")
     p.add_argument("--loop", action="store_true",
                    help="when the curriculum ends before --duration, play it again from its "
