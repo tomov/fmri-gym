@@ -1,0 +1,66 @@
+# Making a rig file
+
+The rig form, `uv run neuroimagym rig`, walks through a [rig file](rig-file.md) in six steps, checks each field as you fill it in, and saves only a file a run would accept. At the end you have a rig file in `configs/<team>/rigs/`, ready to commit and to measure.
+
+The form is a window of the `gui` extra: name it in your `uv sync` line with every other extra you use ([Installation](../setup/install.md)).
+
+## Open the form
+
+Run the form on the computer the rig describes, with its screen, response devices and trigger line plugged in as they are during a recording: several steps look for them.
+
+```bash
+uv run neuroimagym rig
+```
+
+Pick a rig in the list, which holds every team's rigs and the examples, and press **Open**. For a setup that has no rig file yet, press **New rig...** and give the team, the folder its rigs are kept in (by convention the PI's initials), and the rig's name, after its place and setup, both in letters, digits, `_` and `-`. The new file, `configs/<team>/rigs/<rig>.json`, is written when you save it.
+
+To open one rig file directly, a new one when the file does not exist:
+
+```bash
+uv run neuroimagym rig --rig configs/<team>/rigs/<rig>.json
+```
+
+The command's other options measure the rig ([Measuring the rig](measure-the-rig.md)); all of them are in [Commands](../reference/cli.md#neuroimagym-rig).
+
+## Go through the six steps
+
+Each step must be complete before **Next**, and says in red what it still needs. Only the options that apply to your choices so far are shown.
+
+1. **About this rig.** The rig's notes: the PI's initials, the modality, the monitor or projector, the photodiode, the sound path to the ear and the trigger hardware, and anything else under notes. Say what is actually plugged in, and write "none" for a part the rig does not have.
+2. **Screen, sound, fixation and data.** Pick the participant's screen: monitors are numbered, so recognise it by its resolution and refresh rate. Choose fullscreen, or a window and its size, and leave vsync on unless the display check says this computer cannot lock to the refresh ([Timing](../data/timing.md)). Measure the width and height of the image the participant sees, and the distance from their eye to it, through the mirror in a scanner. **Measure on the screen...** shows a square on the participant's screen: resize it with the arrow keys (with Shift for bigger steps) until a ruler says it is 10 cm each way, press Enter, and the form fills in the width and height. The form keeps the diagonal and the aspect ratio in step with them, says what the image spans in degrees, and warns when its shape is not the shape of the screen's pixels. Then choose whether the games' sound plays, the data folder, and the seconds of fixation at the start and at the end of every run; a new rig starts on 10 s each. The box at the bottom holds settings that only other experiment programs read.
+3. **Response devices.** Tick the participant's input devices; the keyboard is always ticked. With a controller plugged in, the step says what it is read as and when it was last calibrated on this computer: **Calibrate controller...** opens `neuroimagym gamepad` on it ([Controllers and calibration](controllers.md)), and **Look again** looks for a controller again. For a button box that types keys by itself, press **Press a button...**, press one of the box's buttons, and say what it stands for; do the same for each button.
+4. **Triggers.** Pick the preset that matches your setup and press **Apply**, then adjust: how a run starts, the line the codes go out on and its port (the list holds the ports found on this computer), and the codes ([Triggers and sync](triggers.md)). With a trigger line, **Test: send the run start code** opens the line as a run would and sends one code: check that the recording shows it.
+5. **Rig measurement equipment.** How the photodiode is read, its sound-card input, a microphone at the ear, the recording's sampling rate, more frame rates to test, the corner and the size of the square under the photodiode, and the address of the eye tracker's Host PC ([Measuring the rig](measure-the-rig.md#the-measurement-equipment)). The step lists what a rig measurement will test on this rig.
+6. **Save and check.** Read the summary of what every run on this rig gets, and press **Save**. Once the file is saved as shown, the step's buttons run the short and the long rig measurement.
+
+**Close** asks before it drops changes that are not saved.
+
+## Commit the rig file
+
+The rig file is shared through the repository, so that every computer that plays the rig reads the same file and each change is reviewed. Commit it on a branch, and open a pull request:
+
+```bash
+git switch -c rig-<rig>
+git add configs/<team>/rigs/<rig>.json
+git commit -m "Add the rig <rig> of <team>"
+```
+
+Change a rig the same way: open it in the form, change it, save it, and open a pull request. The `measured/` folder beside it stays out of git ([Where rig files live](rig-file.md#where-rig-files-live)).
+
+## Make a mock rig from the laptop example
+
+A mock rig is for trying sessions, developing and training, on any computer ([The mock rig and the acquisition rig](rig-file.md#the-mock-rig-and-the-acquisition-rig)). Start one from the laptop example, a window and the keyboard with no scanner:
+
+```bash
+mkdir -p configs/<team>/rigs
+cp configs/examples/rigs/laptop.json configs/<team>/rigs/<rig>.json
+uv run neuroimagym rig --rig configs/<team>/rigs/<rig>.json
+```
+
+In the form, replace the example's notes with your own, measure the screen you use, and save. For a mock rig with a controller, copy `xbox.json` or `gmpd3.json` instead.
+
+## When it fails
+
+- **`this window needs PySide6`**: the `gui` extra is not installed. Run `uv sync` with `--extra gui` and every other extra you use. On Linux, the window also needs `libxcb-cursor0` and a display ([Installation](../setup/install.md)).
+- **Save stays off**: a step is not complete, and the last step says what is missing after "To save:"; go back to the step it names. Save is off too when the file on disk already says what the form shows: the step then says where it is saved.
+- **A run refuses the rig file**: open the file in the form, which starts from the file as written and says what each step needs. Each message, and what to do about it, is in [Troubleshooting](../troubleshooting.md).

@@ -1,0 +1,150 @@
+# Principles and recommendations
+
+These are the rules the software enforces and the practice it expects from the people, and the AI assistants, who operate it. Each one says what holds, why, and what to do. Most of them are checked by the code: when one is broken, a run refuses to start and says how to fix it. The others are yours to keep.
+
+The words used here (environment, curriculum, run, session, rig, mock rig, acquisition rig) are defined in [Concepts](concepts.md).
+
+## The rig file is the one description of a setup
+
+**One rig file per setup**, in `configs/<team>/rigs/`, says everything about how that setup plays a run: the screen and its geometry, the input devices, the sound, the trigger line, the photodiode, the fixations, the data folder. Every run reads it, and other experiment programs can read it too.
+
+- *Why*: two copies of a screen size or a trigger key end up disagreeing, and nobody notices until the data are analysed.
+- *Do*: make it with `uv run neuroimagym rig`, which refuses to save a file a run would refuse; commit it; change it through a pull request, so that each change is reviewed and dated.
+
+**Notes are for people; programs read settings.** A rig file has free-text fields (the monitor, the trigger hardware, notes) and settings (`screen`, `triggers`, `inputs`...).
+
+- *Why*: a program that parses free text breaks on the next rig that words it differently.
+- *Do*: read a size, a key or a port from its setting, never from a note.
+
+**Every run files the whole rig.** The manifest of each run keeps the rig as it was read, every default written out.
+
+- *Do*: to know what a run was recorded on, read its manifest, not the rig file as it is today.
+
+## Two rigs per setup, chosen on purpose
+
+**A mock rig and an acquisition rig.** The mock rig (a window, the keyboard or a gamepad, no trigger line) is for trying sessions, developing and training, on any computer. The acquisition rig is the setup at the scanner or the MEG, as it is during a recording.
+
+- *Why*: a session rehearsed on the acquisition rig waits for a trigger that never comes; a session recorded on the mock rig has no usable timing.
+
+**The acquisition rig is made and measured at the scanner.** On the stimulus computer, with the real projector or screen at its real resolution, the geometry measured from the participant's position (through the mirror), the real response devices, the trigger line connected, and the photodiode where it will be.
+
+- *Why*: stimuli are sized in degrees, runs wait for the trigger, and frames are timed from these settings. A rig that is only "close enough" produces data that are wrong in ways nobody will notice.
+
+**The session script names the rig once**, on its `RIG=` line.
+
+- *Do*: look at that line before every acquisition. It is the switch between rehearsal and recording.
+
+## No default that can change a recording
+
+**There is no default rig, no default mapping of controls, no default frame rate, no default trigger setup.** Each is written in a file, or the run refuses to start.
+
+- *Why*: what is not written would be guessed differently on another machine, or after an update.
+
+**A default that does apply is said.** It is printed on the console when the run starts and written in the manifest; it never appears on the participant's screen.
+
+- *Do*: read the console before you press the start key. A trigger setting reported as not set on an acquisition rig means the rig file is incomplete: stop and fix it.
+
+## Never run with an invisible problem
+
+**Every check runs at the desk**, before the participant's screen opens, and its message says how to fix the cause. Each game of the curriculum is built once before the window, so a game that cannot start fails there too.
+
+- *Do*: fix the cause ([Troubleshooting](../troubleshooting.md) lists each message and its fix). Never work around a check by editing a file until the message goes away without understanding it.
+
+**`--dummy-trigger` and `--skip-load-games` are test switches.** They announce themselves on the console and are recorded in the manifest.
+
+- *Do*: never pass them for an acquisition, and never leave them in a committed session script.
+
+**A run that stopped is recorded as stopped**, with how it ended, and the session script stops with it.
+
+- *Do*: decide whether to play it again, skip it or resume it, and write down what you decided and why.
+
+## Measure, don't assume
+
+**The rig is measured.** The long measurement once per rig and after any change of hardware, driver or operating system; the short one before each session.
+
+- *Why*: whether frames lock to the refresh, how long light takes to reach the screen and sound the ears, depends on the machine, on that day.
+- *Do*: read the verdicts. A failed test goes in your notes and the session goes on; a fault serious enough to spoil the data stops the run by itself.
+
+**Sticks are calibrated on the machine they are used on.** Buttons need nothing; analogue sticks drift and differ between controllers.
+
+- *Do*: calibrate once when the rig is made, and again for a new controller or when a stick feels off (`uv run neuroimagym gamepad`). A run refuses a stick that was never calibrated on this computer.
+
+**Timing is measured with a photodiode where it matters.** The software stamps each flip; only a photodiode sees when the light changed.
+
+## What goes where: curriculum, rig, run
+
+**A curriculum says what is played**, the same for every participant on every rig. **A rig says how this setup plays every run.** **The run says the rest**: which participant, which session, which run, how long. Neither file names the other; a curriculum names the controls it needs, and plays on the rigs whose devices have them.
+
+- *Do*: put a setting in the kind of file it is shared like. Never copy a rig value into a curriculum, or the reverse.
+
+**The numbers come from the session's design, not from the disk.** `--ses` and `--run` are required; `neuroimagym next-session` is the one command that reads the disk for a number, to start a new session.
+
+- *Why*: a run must land where the design says, whatever happened before it.
+
+## One run is one process; a session is a plain script
+
+**A run is one command**, which starts one process, which plays one curriculum and writes one data folder.
+
+**A session is a shell script** with one line per run, in order, which any shell plays, and which you write by hand from the examples. The file itself is what counts: it says exactly what was run. Session launchers (the scheduler, session-menu) can manage its unfolding; they run the same lines.
+
+- *Do*: keep session scripts committed, under `configs/<team>/subjects/sub-<label>/ses-<NNN>/`. Change a session by changing its script.
+
+## Nothing is ever overwritten
+
+**A run played again goes to a new folder** (`..._02`, `..._03`) beside the first, with the same seeds, so it replays the same episodes. Calibrations, session recordings and rig measurements are new files too.
+
+- *Do*: never delete, rename or edit anything in a data folder by hand. Attempts are told apart afterwards, from their records.
+
+## Reproducibility is the product
+
+**Everything is recorded**: every frame, press, flip, trigger and console line, with the configuration, the software versions and the machine. A block replays bit for bit in another process; the test suite checks it for every backend it plays.
+
+- *Do*: acquire from a clean checkout at a known commit (the manifest records `-dirty` otherwise). Update on purpose, between sessions, and after an update play a demo session and run the short rig measurement before the next participant.
+
+## People and models play the same environment
+
+**The rules of a task live in its environment**, never in the layer that shows it to a person. **A model sees only what a participant saw.**
+
+- *Why*: otherwise people and models are no longer playing the same task, and comparing them means nothing.
+- *Do*: pin a curriculum's seeds when people and models must meet the same episodes.
+
+## Keep the stimulus computer for the run
+
+**Nothing runs inside a run but the run**: the rig form, the measurement, the calibration and the conversion of logs are commands of their own, and the session's recording is a separate process.
+
+- *Do*: during an acquisition, run nothing else on the stimulus computer. If the screen is captured during sessions, measure the rig with the capture on.
+
+## Install what you use, and name all of it
+
+**`uv sync` installs exactly the extras it names**, and removes the others.
+
+- *Do*: write the one `uv sync` line a machine needs, with every extra it uses, and keep it with the rig's notes.
+
+## Machine facts stay on the machine
+
+**Calibrations and measured latencies describe one machine's hardware**, and stay on it; the rig file, shared, describes the setup.
+
+- *Do*: when a computer or a controller is replaced, measure and calibrate again; never copy another machine's files.
+
+## The experimenter's keys and the participant's screen
+
+**RETURN starts a run and CTRL+ESCAPE stops it**; the function keys and the modifiers are reserved too, and no curriculum can bind them. ESCAPE alone does nothing.
+
+**The participant's screen shows the task**, never a diagnostic: those go to the console.
+
+## Data hygiene and privacy
+
+**A session recording holds everything typed on the stimulus computer** during the session.
+
+- *Do*: remove what was typed before a dataset leaves the lab. Keep each run's manifest with its folder.
+
+## If you are an AI assistant operating these tools
+
+You are operating acquisition software that people's time and data depend on. Read this page, [Concepts](concepts.md), [Running a session](../sessions/run-a-session.md) and [Troubleshooting](../troubleshooting.md) first; read `AGENTS.md` only when you are asked to change the code.
+
+- Never choose a rig, a participant label, a session number or a run number yourself: take them from the session script, or ask. For a new session, use `uv run neuroimagym next-session`; never derive a number from the data folder.
+- Never pass `--dummy-trigger` or `--skip-load-games` unless the person says this is a test, and never add them to a committed script.
+- Never create, delete, rename or edit anything under a data folder, a rig's `measured/` folder, or the calibrations folder.
+- Write session scripts in the documented format, from the examples; keep their head and their recording lines as they are.
+- When a check fails at start-up, report its message and the fix the troubleshooting page gives. Do not edit a rig file or a curriculum to make the message go away without saying what you changed and why.
+- Before an acquisition, say what you checked: the `RIG=` line, the short rig measurement, and the trigger setting the console printed.

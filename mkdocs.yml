@@ -1,0 +1,105 @@
+# The documentation website, built from the Markdown files in docs/.
+# Preview it on your computer:  uvx --with mkdocs-material --with mkdocs-print-site-plugin mkdocs serve
+# Build the HTML and PDF versions:  ./build_docs.sh
+site_name: neuroimagym
+site_description: Any Gymnasium-compatible game as a neuroimaging task, for people and for models
+repo_url: https://github.com/tomov/neuroimagym
+edit_uri: edit/main/docs/
+docs_dir: docs
+strict: true
+
+theme:
+  name: material
+  features:
+    - navigation.indexes
+    - navigation.top
+    - content.code.copy
+    - content.tabs.link
+    - search.highlight
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle: {icon: material/brightness-4, name: Light mode}
+
+plugins:
+  - search
+  # Works from a folder opened with a browser, with no server (only for ./build_docs.sh)
+  - offline:
+      enabled: !ENV [OFFLINE, false]
+  # Every page on one page, print_page.html, which ./build_docs.sh prints to the PDF. Keep it last.
+  - print-site:
+      add_to_navigation: false
+      add_cover_page: true
+      add_table_of_contents: true
+      toc_depth: 2
+      enumerate_headings: false
+      add_full_urls: false
+      print_page_title: neuroimagym documentation
+
+extra_css:
+  - stylesheets/print.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tasklist: {custom_checkbox: true}
+  - pymdownx.tabbed: {alternate_style: true}
+
+nav:
+  - Home: index.md
+  - Overview:
+      - What it is: overview/what-it-is.md
+      - Features: overview/features.md
+      - Concepts: overview/concepts.md
+      - Principles and recommendations: overview/principles.md
+  - Getting started:
+      - Installation: setup/install.md
+      - Your first run: tutorial/first-run.md
+  - The rig:
+      - The rig file: rig/rig-file.md
+      - Making a rig file: rig/make-a-rig.md
+      - Measuring the rig: rig/measure-the-rig.md
+      - Controllers and calibration: rig/controllers.md
+      - Triggers and sync: rig/triggers.md
+  - Sessions:
+      - Curricula: sessions/curricula.md
+      - Session scripts: sessions/session-scripts.md
+      - Session launchers: sessions/launchers.md
+      - Running a session: sessions/run-a-session.md
+      - The session recording: sessions/recording.md
+  - Data:
+      - Output and data format: data/output.md
+      - From the logs to BIDS: data/parse-logs.md
+      - Replay and savestates: data/replay.md
+      - Timing: data/timing.md
+  - Backends: backends/index.md
+  - Playing with a model: agents/models.md
+  - How it works: explanation/how-it-works.md
+  - Reference:
+      - Commands: reference/cli.md
+      - Curriculum format: reference/curriculum.md
+      - The configs folder: reference/configs-layout.md
+      - Glossary: reference/glossary.md
+  - Troubleshooting: troubleshooting.md
+  - Contributing:
+      - contributing/index.md
+      - Architecture: contributing/architecture.md
+      - Adding a backend: contributing/add-a-backend.md
+      - Tests and CI: contributing/testing.md
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn
