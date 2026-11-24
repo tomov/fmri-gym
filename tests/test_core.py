@@ -739,7 +739,7 @@ def _run_folder(data_root: Path, folder: str = LABEL, has_started: bool = True,
         "rig": {"path": "configs/lab/rigs/desk.json",
                 "triggers": {"sync": {"mode": "wait", "key": "EQUALS"}}},
         "display": {"size": [640, 480], "vsync": True, "refresh_rate": 100.0, "driver": "x11"},
-        "versions": {"fmri_gym": "0.1", "git": "abc1234", "python": "3.12", "pygame": "2.5",
+        "versions": {"neuroimagym": "0.2", "git": "abc1234", "python": "3.12", "pygame": "2.5",
                      "sdl": "2.32"},
         "platform": {"system": "Linux", "hostname": "rig",
                      "perf_counter": {"implementation": "clock_gettime(CLOCK_MONOTONIC)"}}}
@@ -821,10 +821,16 @@ def test_the_timeline_in_words_heads_with_the_record_and_its_checks(tmp_path):
     from humans.standalone.timeline_text import timeline_text
     record = RunRecord.read(str(_run_folder(tmp_path)))
     text = timeline_text(record, build_timeline(record))
-    assert text.startswith(f"run       {LABEL} (attempt 1)\ncode      fmri-gym 0.1, git abc1234")
+    assert text.startswith(f"run       {LABEL} (attempt 1)\ncode      neuroimagym 0.2, git abc1234")
     assert "scanner pulses  1\n" in text
     assert "LEFT, held 0.280 s, to frame 0 of episode 0" in text
     assert "episode  0 ends: won, score 1" in text and "code     task_stop = 16" in text
+
+
+def test_a_record_written_before_the_rename_still_gives_the_code_version():
+    from humans.save.provenance import package_version_of
+    assert package_version_of({"neuroimagym": "0.2.0", "git": "abc1234"}) == "0.2.0"
+    assert package_version_of({"fmri_gym": "0.1.0", "git": "abc1234"}) == "0.1.0"
 
 
 def _rig_of_team(tmp_path: Path, data_root: Path) -> str:

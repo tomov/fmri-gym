@@ -21,6 +21,7 @@ from importlib import metadata
 from pathlib import Path
 
 from ..inputs import controls_of_input_devices
+from ..save.provenance import DISTRIBUTION_NAME
 from .curriculum import Curriculum
 from .phases import GamePhase, HintSettings, MenuSettings, Message, Phase, Survey
 from .rig import RigConfig
@@ -161,7 +162,7 @@ def _install_hint(error: Exception, backend: str) -> str:
     """How to install what ``error`` found missing: an extra, by name when ``backend`` is one."""
     if not isinstance(error, ModuleNotFoundError):
         return ""
-    extras = metadata.metadata("fmri-gym").get_all("Provides-Extra")
+    extras = metadata.metadata(DISTRIBUTION_NAME).get_all("Provides-Extra")
     extra = backend if backend in extras else f"<one of: {', '.join(extras)}>"
     return (f". Sync its extra together with every other game's, since a sync uninstalls the "
             f"extras it does not name: uv sync --extra {extra} --extra ...")

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from ..save.provenance import DISTRIBUTION_NAME, package_version_of
 from .run_timeline import MISSED_REFRESH, Press, RunRecord, Timeline
 
 
@@ -38,7 +39,8 @@ def _head(record: RunRecord, timeline: Timeline) -> list[str]:
                 and mark.detail.startswith("end")), "no end line: the run stopped mid-way")
     return [
         f"run       {timeline.label} (attempt {manifest['run']['attempt']})",
-        f"code      fmri-gym {versions['fmri_gym']}, git {versions['git']}; Python "
+        f"code      {DISTRIBUTION_NAME} {package_version_of(versions)}, git {versions['git']}; "
+        f"Python "
         f"{versions['python']}, pygame {versions['pygame']}, SDL {versions['sdl']}",
         f"machine   {platform['system']} on {platform['hostname']}; perf_counter: "
         f"{platform['perf_counter']['implementation']}",
