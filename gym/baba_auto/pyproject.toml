@@ -1,4 +1,4 @@
-# Builds pyBaba (baba-is-auto's pybind11 module) from the checkout at fmri-gym's
+# Builds pyBaba (baba-is-auto's pybind11 module) from the checkout at neuroimagym's
 # external/baba_auto, then ships baba_auto_gym on top of it. setup.py drives the
 # cmake build; the requires below are everything it needs beyond a C++17 compiler.
 [build-system]

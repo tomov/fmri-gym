@@ -31,11 +31,11 @@ _MISSING = object()
 
 
 def import_crafter() -> Any:
-    """Import ``crafter`` with fmri-gym's own ``gym/`` directory out of the way.
+    """Import ``crafter`` with neuroimagym's own ``gym/`` directory out of the way.
 
     Old ``gym`` is optional to crafter, which falls back to namedtuples for its
     spaces when it is absent, but that fallback is guarded by ``ImportError``
-    alone. fmri-gym keeps its Gymnasium envs in a directory called ``gym/``, so
+    alone. neuroimagym keeps its Gymnasium envs in a directory called ``gym/``, so
     anything started from the repo root (``python -m humans.play ...``) puts that
     directory first on ``sys.path``, and with no real ``gym`` installed -- the
     ``crafter`` extra alone pulls none -- ``import gym`` succeeds as an empty

@@ -12,7 +12,7 @@ never touches ``pygame.display``.
 Games live at ``<repo>/games/<game>_v0/<game>.txt`` and ``<game>_lvl<level>.txt``
 (``aliens``, ``beesAndBirds``, ``avoidGeorge``, ``jaws``, ``missile_command``,
 ``plaqueAttack``, ``portals``, ``preconditions``, ``pushBoulders``,
-``relational``); ``repo`` defaults to fmri-gym's ``external/vgdl`` and is put on ``sys.path``
+``relational``); ``repo`` defaults to neuroimagym's ``external/vgdl`` and is put on ``sys.path``
 (the fork's package is ``src.vgdl``). The observation is the fork's "objects"
 observation; ``info`` carries the symbolic per-cell ``state``, the collision
 ``events_triggered``, ``won`` and ``lose``. Actions are the fork's fixed order:
@@ -29,9 +29,9 @@ from typing import Any, ClassVar
 import gymnasium as gym
 import numpy as np
 
-#: fmri-gym's ``external/vgdl``; this file is ``gym/vgdl/vgdl_gym/env.py``.
+#: neuroimagym's ``external/vgdl``; this file is ``gym/vgdl/vgdl_gym/env.py``.
 _DEFAULT_REPO = Path(__file__).resolve().parents[3] / "external" / "vgdl"
-_CLONE = "git submodule update --init external/vgdl  (a submodule of fmri-gym)"
+_CLONE = "git submodule update --init external/vgdl  (a submodule of neuroimagym)"
 
 
 class VGDLEnv(gym.Wrapper):
@@ -41,7 +41,7 @@ class VGDLEnv(gym.Wrapper):
     :param game: game name, the ``<game>_v0`` directory under ``games/``.
     :param level: level index, ``<game>_lvl<level>.txt``.
     :param repo: the language_and_experience checkout. Defaults to
-        ``external/vgdl`` under the fmri-gym root.
+        ``external/vgdl`` under the neuroimagym root.
     :param block_size: pixels per grid cell in the rendered frame.
     :raises RuntimeError: no checkout at the resolved path.
     """

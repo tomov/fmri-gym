@@ -1,6 +1,6 @@
 ---
 name: testing
-description: Run fmri-gym's test suite (pytest under tests/) before pushing a branch or opening a PR, pick the backends to play, read its skips and failures, and know what CI runs on a PR. Use when asked to test or verify a change, to check that a game plays or replays, or before any push.
+description: Run neuroimagym's test suite (pytest under tests/) before pushing a branch or opening a PR, pick the backends to play, read its skips and failures, and know what CI runs on a PR. Use when asked to test or verify a change, to check that a game plays or replays, or before any push.
 ---
 
 # Testing a change

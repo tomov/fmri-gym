@@ -1,6 +1,6 @@
 # Quick start
 
-Commands to install fmri-gym and play each game on a laptop, in order. What they do and why: [README.md](README.md).
+Commands to install neuroimagym and play each game on a laptop, in order. What they do and why: [README.md](README.md).
 
 ## 1. Install
 

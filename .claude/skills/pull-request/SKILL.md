@@ -1,13 +1,13 @@
 ---
 name: pull-request
-description: Take an fmri-gym change from a branch to a merged pull request on tomov/fmri-gym: the worktree, the local test run, the lint, what the PR description must say (core changes, backends not played locally), draft versus ready for review, and watching CI. Use when asked to open, update or finish a PR, or to push a branch.
+description: Take an neuroimagym change from a branch to a merged pull request on tomov/neuroimagym: the worktree, the local test run, the lint, what the PR description must say (core changes, backends not played locally), draft versus ready for review, and watching CI. Use when asked to open, update or finish a PR, or to push a branch.
 ---
 
 # From a branch to a merged PR
 
 ## Branch
 
-Work on a branch off `main`, in a git worktree when the main checkout is in use (`git worktree add ../fmri-gym-worktrees/<branch> -b <branch> main`). A fresh worktree's `.venv` is empty until `uv sync --extra <the backends you touch>`; `uv run --no-sync` afterwards keeps uv from re-syncing on every command. Submodules come with `git submodule update --init`.
+Work on a branch off `main`, in a git worktree when the main checkout is in use (`git worktree add ../neuroimagym-worktrees/<branch> -b <branch> main`). A fresh worktree's `.venv` is empty until `uv sync --extra <the backends you touch>`; `uv run --no-sync` afterwards keeps uv from re-syncing on every command. Submodules come with `git submodule update --init`.
 
 ## Before pushing
 

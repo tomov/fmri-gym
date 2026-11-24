@@ -1,4 +1,4 @@
-"""The Qt pieces the fmri-gym windows share: forms, buttons, the style.
+"""The Qt pieces the neuroimagym windows share: forms, buttons, the style.
 
 Qt rather than tkinter: the Tk that ships with uv's Python has no font
 rendering to speak of (Tk 9 without Xft). PySide6 rather than PyQt6
@@ -46,7 +46,7 @@ def app() -> QtWidgets.QApplication:
     existing = QtWidgets.QApplication.instance()
     if existing is not None:
         return existing
-    made = QtWidgets.QApplication(["fmri-gym"])
+    made = QtWidgets.QApplication(["neuroimagym"])
     made.setStyle("Fusion")
     made.setStyleSheet(STYLE)
     return made

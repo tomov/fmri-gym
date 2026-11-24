@@ -1,6 +1,6 @@
-# DBP games — fmri-gym integration status
+# DBP games — neuroimagym integration status
 
-Status of every game in the DBP survey that exposes a **Gymnasium** API (15 games), after installing each in the `fmri-gym` env and actually running it through the framework. A game that plays has its curricula in `configs/curricula/<backend>/`; one that does not has none, and the README's "Games without a curriculum" says why.
+Status of every game in the DBP survey that exposes a **Gymnasium** API (15 games), after installing each in the `neuroimagym` env and actually running it through the framework. A game that plays has its curricula in `configs/curricula/<backend>/`; one that does not has none, and the README's "Games without a curriculum" says why.
 
 Legend: ✅ verified · 🟡 runs, display-only · ⚠️ needs assets · ❌ doesn't fit · ⏸️ deferred
 
@@ -69,7 +69,7 @@ stable-retro homebrew integrations. The `retro` backend is proven end-to-end (Ai
 
 ## Environment notes
 
-All backends were verified to run **together in one `fmri-gym` env** despite third-party pins:
+All backends were verified to run **together in one `neuroimagym` env** despite third-party pins:
 
 - `minihack` pins **gymnasium == 1.2**
 - `tile-match-gym` (numba) pins **numpy == 1.26**

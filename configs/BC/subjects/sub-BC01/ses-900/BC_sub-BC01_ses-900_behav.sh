@@ -1,5 +1,5 @@
 #!/bin/sh
-# fmri-gym session: one line per run, in order.
+# neuroimagym session: one line per run, in order.
 # BEHAVIOURAL ONLY: controller practice outside the scanner, on an Xbox controller. Not a scan session; 900s are practice.
 
 set -e  # Exit on error

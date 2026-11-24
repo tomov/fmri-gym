@@ -1,4 +1,4 @@
-# Contributing to fmri-gym (humans and agents)
+# Contributing to neuroimagym (humans and agents)
 
 Please read this before writing code.
 

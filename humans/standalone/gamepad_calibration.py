@@ -892,7 +892,7 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
     """
     p = argparse.ArgumentParser(
         prog=prog, description="Calibrate the controller plugged in, see what it sends and "
-                    "what fmri-gym makes of it, and tune how its stick axes are read, with the "
+                    "what neuroimagym makes of it, and tune how its stick axes are read, with the "
                     "buttons along "
                     "the top. Calibrations are kept in " + os.fspath(calibrations_dir()))
     p.add_argument("--rig", default=None, metavar="RIG.json",

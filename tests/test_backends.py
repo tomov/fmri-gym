@@ -124,7 +124,7 @@ class Recording:
 
 @pytest.fixture
 def recorded(smoke_config, plan, tmp_path_factory, request) -> Recording:
-    cache = request.config.fmri_recordings
+    cache = request.config.suite_recordings
     if smoke_config.path not in cache:
         outdir = tmp_path_factory.mktemp(f"rec-{Path(smoke_config.path).stem}")
         phase = game_phases(REPO / smoke_config.path)[0]
@@ -271,7 +271,7 @@ def session(smoke_config, plan, tmp_path_factory, request) -> Session:
     (``show_outcome_duration: 0``), which would otherwise leave seconds
     between two episodes for the clock to land in.
     """
-    cache = request.config.fmri_sessions
+    cache = request.config.suite_sessions
     if smoke_config.path not in cache:
         root = tmp_path_factory.mktemp(f"run-{Path(smoke_config.path).stem}")
         phase = {**game_phases(REPO / smoke_config.path)[0], "duration": 3600,
@@ -379,7 +379,7 @@ def resumed(session, plan, request) -> Session:
     if _stopped_mid_episode(stopped) and not _has_end_state(stopped):
         pytest.skip(f"{session.backend} keeps no savestate, so --resume refuses the episode the "
                     "first run stopped (test_resume_refused_without_savestate)")
-    cache = request.config.fmri_resumed
+    cache = request.config.suite_resumed
     if session.config not in cache:
         cache[session.config] = _play(session.config, session.data_root, plan,
                                       session.config.parent / "tap-2.json", session.backend,

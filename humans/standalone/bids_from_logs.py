@@ -127,7 +127,7 @@ def write_dataset(runs: list[RunAttempt], dataset_folder: str) -> None:
     timelines_folder = os.path.join(dataset_folder, TIMELINES_FOLDER)
     os.makedirs(timelines_folder, exist_ok=True)
     with open(os.path.join(dataset_folder, "README"), "w") as f:
-        f.write("The behavioural events of fmri-gym runs, one events table per run, written from "
+        f.write("The behavioural events of neuroimagym runs, one events table per run, written from "
                 "the runs' logs by neuroimagym parse-logs; each run's timeline, for a person to "
                 f"read, is in {TIMELINES_FOLDER}.\n")
     with open(os.path.join(dataset_folder, "participants.tsv"), "w") as f:

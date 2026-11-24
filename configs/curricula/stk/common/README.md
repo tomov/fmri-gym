@@ -6,7 +6,7 @@ The `stk` backend's curricula: one per race track, each including `common/stk.js
 
 `uv sync --extra stk` installs [supertuxkart-gym](https://pypi.org/project/supertuxkart-gym/), which brings the game itself. It needs a real OpenGL display: the game renders into a hidden window and every frame is read back and shown here, so it does not work under `SDL_VIDEODRIVER=dummy` or with `--render-driver=vulkan`.
 
-**The `*-GMPD3-stick-nav-analog` curricula need a supertuxkart-gym that is not released yet**, the one in [chrplr/stk-code#6](https://github.com/chrplr/stk-code/pull/6), whose `continuous_full` has fire and rescue (Box(7)). The released 0.1.5 has Box(5), and refuses these curricula when the env is built: their `""` action has 7 values. Until a release has it, install the package from that branch over the released one; the game itself is unchanged, so the engine 0.1.5 fetched into `~/.cache/supertuxkart-gym` serves it. On a Mac or on Linux, from the fmri-gym checkout:
+**The `*-GMPD3-stick-nav-analog` curricula need a supertuxkart-gym that is not released yet**, the one in [chrplr/stk-code#6](https://github.com/chrplr/stk-code/pull/6), whose `continuous_full` has fire and rescue (Box(7)). The released 0.1.5 has Box(5), and refuses these curricula when the env is built: their `""` action has 7 values. Until a release has it, install the package from that branch over the released one; the game itself is unchanged, so the engine 0.1.5 fetched into `~/.cache/supertuxkart-gym` serves it. On a Mac or on Linux, from the neuroimagym checkout:
 
 ```bash
 uv sync --extra stk                       # the released 0.1.5, and its engine on first use

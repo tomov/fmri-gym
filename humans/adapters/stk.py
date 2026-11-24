@@ -33,7 +33,7 @@ fresh launch and the whole episode played again, about 6 s plus a third of
 the time already played -- minutes of a frozen screen, charged to the block,
 after a long race. :func:`humans.save.bids.last_position` refuses to carry one on.
 
-Timing: the game is lock-stepped, one ``step`` per fmri-gym frame, so
+Timing: the game is lock-stepped, one ``step`` per neuroimagym frame, so
 ``fps`` here must equal the game's physics rate divided by ``frame_skip``
 (120 / 2 = 60 by default); ``_make`` refuses a config where they disagree.
 Measured on an Intel Arc laptop at 640x360 with four karts: 2.5 ms per step

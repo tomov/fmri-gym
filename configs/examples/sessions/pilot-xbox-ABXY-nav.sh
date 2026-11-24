@@ -1,5 +1,5 @@
 #!/bin/sh
-# fmri-gym session: one line per run, in order.
+# neuroimagym session: one line per run, in order.
 
 set -e  # Exit on error
 

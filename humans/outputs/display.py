@@ -97,7 +97,7 @@ class Display:
         self,
         size: tuple[int, int] = (1024, 768),
         fullscreen: bool = False,
-        caption: str = "fmri-gym",
+        caption: str = "neuroimagym",
         vsync: bool = True,
         monitor: int = 0,
         photodiode_patch: PhotodiodePatch | None = None,

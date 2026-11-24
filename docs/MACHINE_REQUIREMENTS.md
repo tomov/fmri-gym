@@ -1,6 +1,6 @@
 # Machine requirements
 
-These are deployment recommendations for running one fmri-gym game at a time on a dedicated experiment computer. The minimum column is a starting point for testing a candidate machine; it has not been certified by benchmarking low-end hardware.
+These are deployment recommendations for running one neuroimagym game at a time on a dedicated experiment computer. The minimum column is a starting point for testing a candidate machine; it has not been certified by benchmarking low-end hardware.
 
 The scope is the 22 game/scenario entries in the [local test log](docs/local-testing/2026-09-14.md), targeting native Ubuntu 22.04 LTS (64-bit), a 1024 x 768 game window, and the existing curriculum settings. Other backends, higher resolutions, and higher update rates need separate assessment.
 
@@ -48,7 +48,7 @@ The graphics paths were checked against the adapters and vendored games. [ViZDoo
 
 ## Basis and performance target
 
-The graphics models, OpenGL requirement, and 512 MB graphics-memory starting point come from PySuperTuxKart2's upstream requirements, not a low-end fmri-gym benchmark. [Chrome's Linux requirements](https://support.google.com/chrome/answer/16737616?hl=en) include a 64-bit system and SSE3. The 4 GB system-memory starting point also considers the [Ubuntu community desktop guidance](https://help.ubuntu.com/community/Installation/SystemRequirements); it is specific to the deployment scope above, not every Ubuntu release.
+The graphics models, OpenGL requirement, and 512 MB graphics-memory starting point come from PySuperTuxKart2's upstream requirements, not a low-end neuroimagym benchmark. [Chrome's Linux requirements](https://support.google.com/chrome/answer/16737616?hl=en) include a 64-bit system and SSE3. The 4 GB system-memory starting point also considers the [Ubuntu community desktop guidance](https://help.ubuntu.com/community/Installation/SystemRequirements); it is specific to the deployment scope above, not every Ubuntu release.
 
 The local measurements target the project's configured rates: 10 updates/s for AI GameStore, approximately 35 updates/s for ViZDoom, and 30 updates/s for SuperTuxKart at SD quality with a 600 x 400 internal image and three karts. Turn-based games advance on input. These targets do not promise 60 FPS or measure physical display refresh.
 

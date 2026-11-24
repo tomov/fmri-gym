@@ -1,6 +1,6 @@
 # DBP final game list — integration status
 
-The games settled on for the DBP study, and how each runs in **fmri-gym**. All 8 (excluding the `*` no-gymnasium ones) are verified working end-to-end — each renders a real frame and runs through the framework. (Zork and Stepmania have no Gymnasium interface; Overcooked's env is not a Gymnasium env.)
+The games settled on for the DBP study, and how each runs in **neuroimagym**. All 8 (excluding the `*` no-gymnasium ones) are verified working end-to-end — each renders a real frame and runs through the framework. (Zork and Stepmania have no Gymnasium interface; Overcooked's env is not a Gymnasium env.)
 
 ## Results
 
@@ -36,4 +36,4 @@ Each was verified to render a real frame (PNG spot-checks for the SuperTuxKart 3
 
 ## Dependency reality
 
-Everything above coexists in **one** `fmri-gym` env (gymnasium 1.2, numpy 1.26, setuptools<81; `vizdoom` brings pygame-ce). The only true conflicts were COOM (gymnasium 0.28) and, nominally, craftium (0.29 pin — but runs on 1.2). Non-PyPI installs: `baba_auto` (C++ engine compiled from the pinned `external/baba_auto` checkout; the `dbp` extra) and `craftium` (release wheel). See the extras in `pyproject.toml` for the full list and the per-config `_note` fields for game-specific setup.
+Everything above coexists in **one** `neuroimagym` env (gymnasium 1.2, numpy 1.26, setuptools<81; `vizdoom` brings pygame-ce). The only true conflicts were COOM (gymnasium 0.28) and, nominally, craftium (0.29 pin — but runs on 1.2). Non-PyPI installs: `baba_auto` (C++ engine compiled from the pinned `external/baba_auto` checkout; the `dbp` extra) and `craftium` (release wheel). See the extras in `pyproject.toml` for the full list and the per-config `_note` fields for game-specific setup.

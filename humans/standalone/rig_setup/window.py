@@ -502,7 +502,7 @@ def _controller_line(status: dict[str, Any]) -> str:
 def _device_line(d: dict[str, Any]) -> str:
     """One controller plugged in: what it is read as, and when it was last calibrated."""
     kind = (f'read as "{d["input"]}"' if d["input"] else
-            "not a kind of device fmri-gym reads")
+            "not a kind of device neuroimagym reads")
     if d["calibrated"] is None:
         return (f"Plugged in now: {d['device_name']}, {kind}. It has never been calibrated on "
                 "this computer: calibrate it before a session.")

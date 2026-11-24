@@ -1,6 +1,6 @@
 #!/bin/sh
-# DBP session: one line per run, in order. Run from the fmri-gym folder.
-# Games (fmri-gym, BC's curricula with LT and RT swapped) interleaved with DBP_CogTasks_fMRI and
+# DBP session: one line per run, in order. Run from the neuroimagym folder.
+# Games (neuroimagym, BC's curricula with LT and RT swapped) interleaved with DBP_CogTasks_fMRI and
 # DBP_MTB runs, all on the 932 gamepad. Games 600 s, CogTasks 420 s (+10 s feedback),
 # MTB 574 s (+ scoreboard until SPACE): ~81 min of runs.
 
@@ -22,25 +22,25 @@ trap 'exit 130' INT TERM HUP
 
 # Runs, one per line, each after a mark in the session's recording
 
-uv run neuroimagym record mark "$RECORDING" "1/9 STK lighthouse (fmri-play run 1)"
+uv run neuroimagym record mark "$RECORDING" "1/9 STK lighthouse (neuroimagym play run 1)"
 uv run neuroimagym play --subject $SUBJECT --ses $SES --run 1 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/BC/curricula/stk/levels/lighthouse-GMPD3-stick-nav.json
 
 uv run neuroimagym record mark "$RECORDING" "2/9 WCST (CogTasks run 01)"
 (cd "$COG" && uv run python run.py WCST --subject $SUBJECT --session 003 --run 01 --input gamepad --data-dir "$BEH" --rig "$RIG" --controls controls/wcst-GMPD3-ABXY-nav.json)
 
-uv run neuroimagym record mark "$RECORDING" "3/9 ViZDoom Deathmatch (fmri-play run 2)"
+uv run neuroimagym record mark "$RECORDING" "3/9 ViZDoom Deathmatch (neuroimagym play run 2)"
 uv run neuroimagym play --subject $SUBJECT --ses $SES --run 2 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/BC/curricula/vizdoom/levels/deathmatch-GMPD3-stick-nav.json
 
 uv run neuroimagym record mark "$RECORDING" "4/9 spatial working memory (MTB dmgrd_mrot run 1)"
 (cd "$MTB" && uv run python run.py $SUBJECT dmgrd_mrot --run 1 --data-dir "$BEH" --rig "$RIG" --controls controls/mtb-GMPD3-ABXY-nav.json)
 
-uv run neuroimagym record mark "$RECORDING" "5/9 STK hacienda (fmri-play run 3)"
+uv run neuroimagym record mark "$RECORDING" "5/9 STK hacienda (neuroimagym play run 3)"
 uv run neuroimagym play --subject $SUBJECT --ses $SES --run 3 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/BC/curricula/stk/levels/hacienda-GMPD3-stick-nav.json
 
 uv run neuroimagym record mark "$RECORDING" "6/9 ARC (CogTasks run 01)"
 (cd "$COG" && uv run python run.py ARC --subject $SUBJECT --session 003 --run 01 --input gamepad --data-dir "$BEH" --rig "$RIG" --controls controls/arc-GMPD3-ABXY-nav.json)
 
-uv run neuroimagym record mark "$RECORDING" "7/9 ViZDoom Freedoom 2 MAP01 (fmri-play run 4)"
+uv run neuroimagym record mark "$RECORDING" "7/9 ViZDoom Freedoom 2 MAP01 (neuroimagym play run 4)"
 uv run neuroimagym play --subject $SUBJECT --ses $SES --run 4 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/BC/curricula/vizdoom/levels/freedoom2_map01-GMPD3-stick-nav.json
 
 uv run neuroimagym record mark "$RECORDING" "8/9 mental rotation (MTB dmgrd_mrot run 2)"

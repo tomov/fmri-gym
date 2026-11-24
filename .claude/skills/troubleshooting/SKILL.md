@@ -1,6 +1,6 @@
 ---
 name: troubleshooting
-description: What to do when neuroimagym play, neuroimagym rig, neuroimagym gamepad or a session script stops before the run starts, or neuroimagym record stops, or neuroimagym parse-logs writes nothing, with an error about the rig file, the curriculum, a controller or its calibration, the triggers, the audio output, a game that cannot start, --resume or --loop. Use when a run refuses to start, when asked what an fmri-gym error means, or how to fix one.
+description: What to do when neuroimagym play, neuroimagym rig, neuroimagym gamepad or a session script stops before the run starts, or neuroimagym record stops, or neuroimagym parse-logs writes nothing, with an error about the rig file, the curriculum, a controller or its calibration, the triggers, the audio output, a game that cannot start, --resume or --loop. Use when a run refuses to start, when asked what an neuroimagym error means, or how to fix one.
 ---
 
 # When a run will not start
@@ -29,7 +29,7 @@ A run checks everything it can before the participant screen opens, and stops on
 - **`no "<kind>" is plugged in (joysticks SDL sees: ...)`**: the rig lists a controller in `inputs` and none of that kind is connected. Plug it in (on the GMPD3, the 932 interface in joystick mode), or take it out of the rig's `inputs` if this rig plays without it.
 - **`no calibration of '<controller>' in <folder>, and its stick controls are required`**: the curriculum maps a stick direction and this machine has never calibrated that controller. Run `uv run neuroimagym gamepad` (or Calibrate controller... in neuroimagym rig) with the controller plugged in; the calibration is kept per machine in the folder named.
 - **`<file>: calibrates the axes [...], but '<controller>' has [...]`**: the newest calibration was made on another kind of controller under the same name. Calibrate again with `neuroimagym gamepad`.
-- **`<file>: format: expected <n>, got ... (a calibration of another layout)`**: the controller's calibration was written by another version of fmri-gym. Calibrate again with `neuroimagym gamepad`. A run reads only the newest file of each controller, or the one given with `--calibration`, so older files can stay in the folder.
+- **`<file>: format: expected <n>, got ... (a calibration of another layout)`**: the controller's calibration was written by another version of neuroimagym. Calibrate again with `neuroimagym gamepad`. A run reads only the newest file of each controller, or the one given with `--calibration`, so older files can stay in the folder.
 - **`<file>: axes.<axis>: its centre drifts <d>, as far as its stop on its <side> side (...)`**: the stick came back from a push as far off centre as its stop, so its value would read 0 all the way that way. Calibrate again, hands off the stick while it measures the centre; if it is refused again, the stick is worn or the pad needs re-zeroing.
 - **`<file>: a calibration of '<device>', which is not a controller opened (...)`, `<file>: a second calibration of '<device>' ...`**: a `--calibration` file names a device that is not plugged in, or two name the same one. Pass one file per controller plugged in.
 - **`<file>: not JSON ...`, `<file>: ... expected ...`**: the calibration file is damaged. Calibrate again, or pass a good one with `--calibration`.
