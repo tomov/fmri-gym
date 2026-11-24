@@ -121,6 +121,16 @@ def test_an_older_calibration_is_never_read(config_home):
     assert files.newest("Scripted")[0] == newest
 
 
+def test_a_calibration_kept_where_versions_before_0_2_0_kept_it_is_read_and_said(config_home,
+                                                                                capsys):
+    former = config_home.parent.parent / "fmri-gym" / "pads"
+    kept = _write(former, "Scripted_a.json", FILE, 1000)
+    assert files.newest("Scripted")[0] == kept
+    assert str(kept) in capsys.readouterr().err
+    newer = _write(config_home, "Scripted_b.json", FILE, 500)   # older file time, newer folder
+    assert files.newest("Scripted")[0] == newer
+
+
 def test_a_malformed_newest_calibration_stops_the_run_with_no_fallback(config_home):
     _write(config_home, "Scripted_a.json", FILE, 1000)
     bad = _write(config_home, "Scripted_b.json", _set(FILE, f"axes.{LX}.on", "0.5"), 2000)

@@ -916,8 +916,8 @@ def lsl_probe(timeout: float = 3.0) -> str:
         import pylsl
     except ImportError:
         return "pylsl not installed (pip install pylsl)"
-    source = f"fmri_gym_check_{os.getpid()}"
-    outlet = pylsl.StreamOutlet(pylsl.StreamInfo("fmri_gym_check", "Markers", 1, 0,
+    source = f"neuroimagym_check_{os.getpid()}"
+    outlet = pylsl.StreamOutlet(pylsl.StreamInfo("neuroimagym_check", "Markers", 1, 0,
                                                  "int32", source))
     inlet = _lsl_inlet(source, timeout)
     if inlet is None:

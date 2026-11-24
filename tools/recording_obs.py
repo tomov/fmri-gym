@@ -23,10 +23,10 @@ import uuid
 from pathlib import Path
 from typing import Any
 
-NAME = "fmri-gym-validation"
-VIDEO = "fmri-gym-window"
-AUDIO = "fmri-gym-audio"
-MONITOR_PATTERN = r"fmri_gym_record(?:_[a-zA-Z0-9_-]+)?\.monitor"
+NAME = "neuroimagym-validation"
+VIDEO = "neuroimagym-window"
+AUDIO = "neuroimagym-audio"
+MONITOR_PATTERN = r"neuroimagym_record(?:_[a-zA-Z0-9_-]+)?\.monitor"
 
 
 def _private_write(path: Path, value: str) -> None:
@@ -280,11 +280,11 @@ class OBSClient:
 
         :param window_id: Numeric X11 ID of the already opened game window.
         :param title: Exact window title expected for that ID.
-        :param sinkmonitor: fmri_gym_record[optional_suffix].monitor; never a default device.
+        :param sinkmonitor: neuroimagym_record[optional_suffix].monitor; never a default device.
         :return: The verified selection saved for pre-recording checks.
         """
         if window_id <= 0 or not title or not re.fullmatch(MONITOR_PATTERN, sinkmonitor):
-            raise ValueError("Require a positive X11 ID, title and fmri_gym_record*.monitor")
+            raise ValueError("Require a positive X11 ID, title and neuroimagym_record*.monitor")
         self._assert_instance()
         self._assert_idle()
         existing = self.request("GetInputList")["inputs"]
@@ -440,7 +440,7 @@ def main() -> None:
     setup = sub.add_parser("setup", help="Select only the game window and dedicated monitor")
     setup.add_argument("--window-id", type=lambda value: int(value, 0), required=True)
     setup.add_argument("--title", required=True)
-    setup.add_argument("--sink-monitor", default="fmri_gym_record.monitor")
+    setup.add_argument("--sink-monitor", default="neuroimagym_record.monitor")
     sub.add_parser("start", help="Explicitly start recording")
     sub.add_parser("stop", help="Stop and finalize the recording")
     stat = sub.add_parser("stat", help="Read status/counters without starting recording")

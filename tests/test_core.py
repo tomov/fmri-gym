@@ -744,7 +744,7 @@ def _run_folder(data_root: Path, folder: str = LABEL, has_started: bool = True,
         "platform": {"system": "Linux", "hostname": "rig",
                      "perf_counter": {"implementation": "clock_gettime(CLOCK_MONOTONIC)"}}}
     if log_format is not None:
-        manifest["log_format"] = {"format": "fmri-gym-log", "version": log_format}
+        manifest["log_format"] = {"format": "neuroimagym-log", "version": log_format}
     (run / "manifest.json").write_text(json.dumps(manifest))
 
     def line(line_type, perf_time, block=None, **fields):

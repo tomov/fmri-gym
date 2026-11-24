@@ -211,7 +211,7 @@ class TriggerSettings:
     sync: SyncSettings = field(default_factory=SyncSettings)
     backend: str = "null"
     port: str | None = None
-    lsl_stream_name: str = "fmri_gym"
+    lsl_stream_name: str = "neuroimagym"
     #: hid only: which box of :data:`HID_DEVICES`; ``port`` is then its digital port (``A``).
     hid_device: str = "mcc-1208fs"
     #: parallel and hid only: how long a lifecycle code is held when no frame

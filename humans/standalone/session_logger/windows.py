@@ -491,9 +491,9 @@ def _message_window(win32: SimpleNamespace) -> int:
     window_class = _WindowClass(
         size=ctypes.sizeof(_WindowClass),
         window_procedure=ctypes.cast(win32.user32.DefWindowProcW, ctypes.c_void_p).value,
-        instance=instance, class_name="fmri_gym_session_logger")
+        instance=instance, class_name="neuroimagym_session_logger")
     win32.user32.RegisterClassExW(ctypes.byref(window_class))
-    return win32.user32.CreateWindowExW(0, "fmri_gym_session_logger", "neuroimagym record", 0, 0,
+    return win32.user32.CreateWindowExW(0, "neuroimagym_session_logger", "neuroimagym record", 0, 0,
                                         0, 0, 0, _HWND_MESSAGE, None, instance, None) or 0
 
 
