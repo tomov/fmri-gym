@@ -235,8 +235,8 @@ class WindowsDevices:
             for page, usage in kinds])
         if not window or not win32.user32.RegisterRawInputDevices(
                 requests, len(kinds), ctypes.sizeof(_RawInputDevice)):
-            self._receiver_failure = (f"session-logger: Windows would not send this process the "
-                                      f"devices' raw input (error {ctypes.get_last_error()})")
+            self._receiver_failure = (f"neuroimagym record: Windows would not send this process "
+                                      f"the devices' raw input (error {ctypes.get_last_error()})")
             self._receiver_started.set()
             return
         self._receiver_started.set()
@@ -493,7 +493,7 @@ def _message_window(win32: SimpleNamespace) -> int:
         window_procedure=ctypes.cast(win32.user32.DefWindowProcW, ctypes.c_void_p).value,
         instance=instance, class_name="fmri_gym_session_logger")
     win32.user32.RegisterClassExW(ctypes.byref(window_class))
-    return win32.user32.CreateWindowExW(0, "fmri_gym_session_logger", "session-logger", 0, 0,
+    return win32.user32.CreateWindowExW(0, "fmri_gym_session_logger", "neuroimagym record", 0, 0,
                                         0, 0, 0, _HWND_MESSAGE, None, instance, None) or 0
 
 

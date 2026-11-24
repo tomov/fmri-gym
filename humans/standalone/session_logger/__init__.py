@@ -1,5 +1,5 @@
-"""``session-logger``: a session's own recording, beside its runs and whatever else it runs: every
-event of every input device, the ones plugged in during the session too, read from the OS with
+"""``neuroimagym record``: a session's own recording, beside its runs and whatever else it runs:
+every event of every input device, the ones plugged in during the session too, read from the OS with
 the time the OS stamped it, which application has the focus, when the machine stalled, the
 session's marks, and the clock.
 
@@ -24,7 +24,7 @@ import os
 import subprocess
 import sys
 import time
-from typing import Any, NamedTuple
+from typing import Any, NamedTuple, Sequence
 
 from ...config.rig import RigConfig
 from ...save import bids
@@ -87,8 +87,8 @@ class RecordingFiles(NamedTuple):
         :raises SessionLoggerError: if ``events_path`` is not named like a recording's events.
         """
         if not events_path.endswith(SESSION_EVENTS_SUFFIX):
-            raise SessionLoggerError(f"session-logger: {events_path} is not a recording's events "
-                                     f"file (its name ends in {SESSION_EVENTS_SUFFIX})")
+            raise SessionLoggerError(f"neuroimagym record: {events_path} is not a recording's "
+                                     f"events file (its name ends in {SESSION_EVENTS_SUFFIX})")
         stem = os.path.abspath(events_path.removesuffix(SESSION_EVENTS_SUFFIX))
         return cls.named(os.path.dirname(stem), os.path.basename(stem))
 
@@ -106,14 +106,13 @@ class FrontApplication(NamedTuple):
     pid: int
 
 
-def main(argv: list[str] | None = None) -> None:
-    """``session-logger start|mark|stop``.
+def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
+    """The command line: ``start``, ``mark`` or ``stop``. Builds nothing else.
 
-    :param argv: the command line; ``None`` reads the process's.
-    :raises SessionLoggerError: when ``start`` cannot record.
+    :param prog: the command's name in its usage line; the program's own by default.
     """
     parser = argparse.ArgumentParser(
-        prog="session-logger", description="Record a session: every input device, read "
+        prog=prog, description="Record a session: every input device, read "
         "from the OS with the OS's own time, the session's marks and the clock.")
     commands = parser.add_subparsers(dest="command", required=True)
     start = commands.add_parser("start", help="open every input device and record until stopped; "
@@ -129,7 +128,17 @@ def main(argv: list[str] | None = None) -> None:
     mark.add_argument("text", help="what the line says")
     stop = commands.add_parser("stop", help="end the recording and wait for its last line")
     stop.add_argument("recording", help="the recording's events file, as start printed it")
-    args = parser.parse_args(argv)
+    return parser
+
+
+def main(argv: Sequence[str] | None = None, prog: str | None = None) -> None:
+    """``start``, ``mark`` or ``stop`` a session's recording.
+
+    :param argv: the command line; the process's by default.
+    :param prog: the command's name in its usage line and errors.
+    :raises SessionLoggerError: when ``start`` cannot record.
+    """
+    args = build_parser(prog).parse_args(argv)
     if args.command == "start":
         print(start_recording(args.rig, args.subject, args.ses, args.session_pid))
     elif args.command == "mark":
@@ -164,7 +173,7 @@ def start_recording(rig_path: str, subject: str, session: int, session_pid: int)
         which) or does not write it in :data:`START_TIMEOUT_S`.
     """
     if not is_process_running(session_pid):
-        raise SessionLoggerError(f"session-logger: the session's process {session_pid} is not "
+        raise SessionLoggerError(f"neuroimagym record: the session's process {session_pid} is not "
                                  "running, so its recording would end at once")
     rig = RigConfig.open(rig_path)
     subject_label = bids.subject_label(subject)
@@ -173,8 +182,8 @@ def start_recording(rig_path: str, subject: str, session: int, session_pid: int)
         subject=subject_label, session=session, start=time.strftime(RECORDING_TIME_FORMAT)))
     os.makedirs(folder, exist_ok=True)
     if any(os.path.exists(path) for path in files):
-        raise SessionLoggerError(f"session-logger: a recording named {files.name} is already in "
-                                 f"{folder}, and a recording is never written over")
+        raise SessionLoggerError(f"neuroimagym record: a recording named {files.name} is already "
+                                 f"in {folder}, and a recording is never written over")
     with open(files.errors, "x") as errors:
         recorder = subprocess.Popen(
             [sys.executable, "-m", f"{__name__}.recorder", "--events", files.events,
@@ -184,16 +193,16 @@ def start_recording(rig_path: str, subject: str, session: int, session_pid: int)
     deadline = time.monotonic() + START_TIMEOUT_S
     while read_first_line(files.events) is None:
         if recorder.poll() is not None:
-            raise SessionLoggerError(_recorder_errors(files) or "session-logger: the recorder "
+            raise SessionLoggerError(_recorder_errors(files) or "neuroimagym record: the recorder "
                                      f"stopped before recording (exit {recorder.returncode})")
         if time.monotonic() > deadline:
             recorder.kill()
-            raise SessionLoggerError(f"session-logger: the recorder wrote nothing in "
+            raise SessionLoggerError(f"neuroimagym record: the recorder wrote nothing in "
                                      f"{START_TIMEOUT_S:g} s; its errors: "
                                      f"{_recorder_errors(files)}")
         time.sleep(0.05)
     devices = read_first_line(files.events)["devices"]
-    print(f"session-logger: recording every input device ({len(devices)}) into {files.events}",
+    print(f"neuroimagym record: recording every input device ({len(devices)}) into {files.events}",
           file=sys.stderr)
     return files.events
 
@@ -207,8 +216,8 @@ def mark_recording(recording: str, text: str) -> None:
     """
     files = RecordingFiles.of_events_file(recording)
     if not is_recording(recording):
-        print(f"session-logger: WARNING: the recording {files.events} has stopped, so this mark "
-              f"is not in it: {_cut_short_words(files)}", file=sys.stderr)
+        print(f"neuroimagym record: WARNING: the recording {files.events} has stopped, so this "
+              f"mark is not in it: {_cut_short_words(files)}", file=sys.stderr)
         return
     append_line(files.control,
                 {"type": "mark", "perf_time": time.perf_counter(), "wall_time": time.time(),
@@ -233,7 +242,7 @@ def stop_recording(recording: str) -> bool:
     while True:
         last = read_last_line(files.events)
         if last is not None and last["type"] == "recording_end":
-            print(f"session-logger: recording ended, {_counts_words(last['counts'])}: "
+            print(f"neuroimagym record: recording ended, {_counts_words(last['counts'])}: "
                   f"{files.events}", file=sys.stderr)
             _warn_of_devices_gone(files, last)
             _remove_control_and_empty_errors(files, deadline)
@@ -241,7 +250,7 @@ def stop_recording(recording: str) -> bool:
         if time.monotonic() > deadline:
             break
         time.sleep(0.1)
-    print(f"session-logger: WARNING: the recording {files.events} did not end when told to: "
+    print(f"neuroimagym record: WARNING: the recording {files.events} did not end when told to: "
           f"{_cut_short_words(files)}", file=sys.stderr)
     return False
 
@@ -329,7 +338,7 @@ def _remove_control_and_empty_errors(files: RecordingFiles, deadline: float) -> 
         except FileNotFoundError:
             pass
         except OSError as error:
-            print(f"session-logger: WARNING: {path} could not be removed: {error}",
+            print(f"neuroimagym record: WARNING: {path} could not be removed: {error}",
                   file=sys.stderr)
 
 
@@ -360,7 +369,7 @@ def _warn_of_devices_gone(files: RecordingFiles, last_line: dict[str, Any]) -> N
     devices = read_first_line(files.events)["devices"] + last_line["devices_added"]
     for gone in last_line["devices_gone"]:
         when = time.strftime("%H:%M:%S", time.localtime(_wall_time_of(gone, files)))
-        print(f"session-logger: WARNING: {devices[gone['device']]['name']!r} (device "
+        print(f"neuroimagym record: WARNING: {devices[gone['device']]['name']!r} (device "
               f"{gone['device']}) was unplugged at {when}: the recording holds none of its "
               "events after that", file=sys.stderr)
 

@@ -1,6 +1,6 @@
 """Play a run through the real loop with nobody at the keyboard and no screen.
 
-``fmri_play.main()`` runs in this process, so the trigger wait, the
+``humans.play.main()`` runs in this process, so the trigger wait, the
 instructions screen, the window, the key queue, the pacing and the logger are
 the ones a subject gets. Three things stand in for the rig: a rig file of
 its own (:mod:`humans.config.rig`, in a temporary folder: a small window, the
@@ -151,9 +151,9 @@ def main() -> None:
                    "machine without an output that should still play and log the sound")
     p.add_argument("--tap", metavar="JSON",
                    help="write what the window drew and the speakers played here (tests.tap)")
-    p.add_argument("--run", type=int, default=1, help="the run number (--run of fmri-play)")
-    p.add_argument("--resume", action="store_true", help="pass --resume to fmri-play")
-    p.add_argument("--loop", action="store_true", help="pass --loop to fmri-play")
+    p.add_argument("--run", type=int, default=1, help="the run number (--run of neuroimagym play)")
+    p.add_argument("--resume", action="store_true", help="pass --resume to neuroimagym play")
+    p.add_argument("--loop", action="store_true", help="pass --loop to neuroimagym play")
     args = p.parse_args()
     if args.no_audio and args.fake_audio:
         p.error("--no-audio and --fake-audio: give one")
@@ -169,12 +169,12 @@ def main() -> None:
     script = script_for(args.curriculum, args.rate, args.seed)
     script.start()
     name = use_rig(args.data_root, has_audio=not args.no_audio, end_fixation=args.end_fixation)
-    sys.argv = ["fmri-play", "--curriculum", args.curriculum, "--subject", "sub-test",
-                "--ses", "1", "--run", str(args.run), "--rig", name, "--dummy-trigger",
-                "--duration", str(args.duration)] + ["--resume"] * args.resume + ["--loop"] * args.loop
-    import fmri_play
+    play_argv = ["--curriculum", args.curriculum, "--subject", "sub-test",
+                 "--ses", "1", "--run", str(args.run), "--rig", name, "--dummy-trigger",
+                 "--duration", str(args.duration)] + ["--resume"] * args.resume + ["--loop"] * args.loop
+    from humans import play
     try:
-        fmri_play.main()
+        play.main(play_argv, prog="neuroimagym play")
     finally:
         script.stop()
         print(f"headless: {script.presses} presses scripted", file=sys.stderr)

@@ -1,12 +1,13 @@
-"""The tools around ``fmri-play`` that are not a run: each is a command of its own, and nothing
-outside this package imports from it.
+"""The ``neuroimagym`` command (:mod:`.cli`), and the tools around ``neuroimagym play`` that are
+not a run: each is a subcommand of its own, and nothing outside this package imports from it.
 
-- ``rig-setup`` (:mod:`.rig_setup`): make, check and change a rig file, and measure the rig.
-- ``fmri-ses`` (:mod:`.session_script`): the next free session number, for a session script.
-- ``gamepad-calibration`` (:mod:`.gamepad_calibration`): calibrate a controller and see what
+- ``neuroimagym rig`` (:mod:`.rig_setup`): make, check and change a rig file, and measure the rig.
+- ``neuroimagym next-session`` (:mod:`.next_session`): the next free session number, for a
+  session script.
+- ``neuroimagym gamepad`` (:mod:`.gamepad_calibration`): calibrate a controller and see what
   it sends.
 - :mod:`.photodiode`: the flip-to-photon offset of a rig.
-- ``session-logger`` (:mod:`.session_logger`): a session's own recording, beside whatever it
+- ``neuroimagym record`` (:mod:`.session_logger`): a session's own recording, beside whatever it
   runs: every input device read from the OS with the OS's own time, marks, the clock.
 
 The windows import PySide6 at the top, so the commands import them only when they open one,

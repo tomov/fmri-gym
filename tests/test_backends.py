@@ -12,7 +12,7 @@ The checks per backend, each on the configs that stand for it (``tests/backends.
    the engine makes any, the savestates where the stride says.
 3. **replays** -- that log, rebuilt in a second process under another hash
    seed, matches bit for bit (``tests/verify_replay.py``).
-4. **runs** -- the real ``fmri-play`` loop plays the config headless, with a
+4. **runs** -- the real ``neuroimagym play`` loop plays the config headless, with a
    key script at the keyboard, and leaves a run folder a subject's would look
    like (``tests/headless.py``). The run is tapped (``tests/tap.py``) and held
    against its own log: every logged frame is the frame on screen when it was
@@ -205,7 +205,7 @@ def test_replays_bit_exact(recorded):
 
 @dataclass
 class Session:
-    """One smoke config's first game phase, played through ``fmri-play`` by a key script."""
+    """One smoke config's first game phase, played through ``neuroimagym play`` by a key script."""
 
     backend: str
     config: Path
@@ -245,7 +245,8 @@ def _headless(config: Path, data_root: Path, plan, tap: Path, backend: str,
 def _play(config: Path, data_root: Path, plan, tap: Path, backend: str, *more: str) -> Session:
     """:func:`_headless`, failing with its stderr if it fails."""
     done = _headless(config, data_root, plan, tap, backend, *more)
-    assert done.returncode == 0, f"fmri-play exited {done.returncode}:\n{done.stderr[-3000:]}"
+    assert done.returncode == 0, \
+        f"neuroimagym play exited {done.returncode}:\n{done.stderr[-3000:]}"
     runs = sorted(data_root.glob("sub-test/ses-001/beh/*/manifest.json"))
     return Session(backend, config, data_root, runs[-1].parent, json.loads(tap.read_text()),
                    not _fake_card(plan))

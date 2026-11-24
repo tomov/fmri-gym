@@ -13,7 +13,7 @@ Work on a branch off `main`, in a git worktree when the main checkout is in use 
 
 ```bash
 uv run pytest --changed
-uv run ruff check humans fmri_play.py agents tests gym/*/tests
+uv run ruff check humans agents tests gym/*/tests
 PYTHONPATH="$(printf '%s:' gym/*/)" uv run lint-imports   # who imports whom: pyproject.toml's contracts
 ```
 

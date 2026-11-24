@@ -13,11 +13,11 @@ uv run pytest --backend none             # the engine-free tests only
 
 | file | needs | checks |
 |---|---|---|
-| `test_configs.py` | nothing | every config under `configs/` validates as `fmri-play` would; each curriculum plays on its example rig (a `-GMPD3-` one on `gmpd3.json`, every other on `laptop.json`); no screen's text carries a `[KEY]` tag; every `get_adapter` backend has a row in `backends.py` |
+| `test_configs.py` | nothing | every config under `configs/` validates as `neuroimagym play` would; each curriculum plays on its example rig (a `-GMPD3-` one on `gmpd3.json`, every other on `laptop.json`); no screen's text carries a `[KEY]` tag; every `get_adapter` backend has a row in `backends.py` |
 | `test_core.py` | nothing | the logger's round trip (lines, pixels, savestates, sound), the keymaps, `validate_curriculum`, the change-to-backend map |
 | `test_rig.py` | nothing | the rig file: which rig is picked, the defaults it leaves out, and the files it refuses; the reports the `hid` trigger backend sends, on a fake hidapi |
 | `test_audio_stream.py` | nothing | the PortAudio callback splices queued chunks whole, once, in order, at the onset asked for |
-| `test_backends.py` | the backend | per selected backend, on its smoke configs: **playable** (the adapter builds, resets, steps its keys, renders RGB, captures JSON-able variables and a savestate, sounds PCM shaped `(samples, channels)`), **recorded** (a block by the random policy writes `game_events.jsonl`, `frames.h5`, `audio.h5` of the documented shape), **replays** (the block rebuilt in a second process under another `PYTHONHASHSEED` matches bit for bit), **runs** (the real `fmri-play` loop plays it headless with a key script and leaves a run folder; the run is tapped by `tap.py`, and its log holds the frames that were on screen, the PCM handed to the speakers and the samples they played, and replays bit for bit), **resumes** (a second run with `--resume` opens on the picture the first ended on, replays, and is the stopped episode played on, frame for frame) |
+| `test_backends.py` | the backend | per selected backend, on its smoke configs: **playable** (the adapter builds, resets, steps its keys, renders RGB, captures JSON-able variables and a savestate, sounds PCM shaped `(samples, channels)`), **recorded** (a block by the random policy writes `game_events.jsonl`, `frames.h5`, `audio.h5` of the documented shape), **replays** (the block rebuilt in a second process under another `PYTHONHASHSEED` matches bit for bit), **runs** (the real `neuroimagym play` loop plays it headless with a key script and leaves a run folder; the run is tapped by `tap.py`, and its log holds the frames that were on screen, the PCM handed to the speakers and the samples they played, and replays bit for bit), **resumes** (a second run with `--resume` opens on the picture the first ended on, replays, and is the stopped episode played on, frame for frame) |
 | `test_game_loads.py` | gym | a run builds each distinct game once before its window opens (a game played twice with two seeds once), says the seconds on the console, and stops on a game that cannot start, naming its phase |
 | `test_resume_between_phases.py` | gym | `--resume` of a run whose clock stopped it in a message after a finished game block: the next run starts at that message, from its beginning, after the `include_on_resume` phases, and does not play the block again |
 | `test_crafter_cues.py` | crafter | the adapter's predicted sound cue against the engine's own outcome, press by press |
@@ -38,7 +38,7 @@ uv run python -m tests.changed                                                  
 
 ## Selecting backends
 
-- `--changed [BASE]` (default base `origin/main`): the backends the branch's files touch, committed or not. An adapter, a `gym/<pkg>` package, a config or an `external/` checkout selects its backend *directly*; a change to the core (`humans/` outside the adapters, `fmri_play.py`, `agents/`, the dependencies, the tests) selects every backend.
+- `--changed [BASE]` (default base `origin/main`): the backends the branch's files touch, committed or not. An adapter, a `gym/<pkg>` package, a config or an `external/` checkout selects its backend *directly*; a change to the core (`humans/` outside the adapters, `agents/`, the dependencies, the tests) selects every backend.
 - `--backend NAME[,NAME]` / `--backend all` / `--backend none`.
 - Neither: every backend.
 

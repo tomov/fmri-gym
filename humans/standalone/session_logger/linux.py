@@ -49,7 +49,7 @@ class LinuxDevices:
         """
         implementation = time.get_clock_info("perf_counter").implementation
         if implementation != "clock_gettime(CLOCK_MONOTONIC)":
-            raise SessionLoggerError(f"session-logger: perf_counter reads {implementation}, "
+            raise SessionLoggerError(f"neuroimagym record: perf_counter reads {implementation}, "
                                     "not the kernel's CLOCK_MONOTONIC")
         #: each device's identity, by its index
         self._devices: list[dict[str, Any]] = []
@@ -67,7 +67,7 @@ class LinuxDevices:
                 self._open(device)
             except PermissionError:
                 self.close()
-                raise SessionLoggerError(f"session-logger: {device['path']} ({device['name']}) "
+                raise SessionLoggerError(f"neuroimagym record: {device['path']} ({device['name']}) "
                                          "cannot be read by this user") from None
 
     def record(self) -> dict[str, Any]:
@@ -148,8 +148,9 @@ class LinuxDevices:
                 if now - since < NEW_NODE_GRACE_S:
                     continue
                 self._refused.add(node)
-                index, error = len(self._devices), (f"session-logger: {node} ({device['name']}) "
-                                                    "cannot be read by this user")
+                index, error = len(self._devices), (f"neuroimagym record: {node} "
+                                                    f"({device['name']}) cannot be read by this "
+                                                    "user")
                 self._devices.append({**device, "error": error})
                 print(f"{error} (plugged in during the recording, as device {index})",
                       file=sys.stderr, flush=True)

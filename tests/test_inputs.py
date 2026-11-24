@@ -692,7 +692,7 @@ def test_a_rigs_controller_is_read_through_the_calibration_file_given(sdl, confi
         inputs.open_input_devices(["current_designs_gamepad3"], frozenset(), [given, given])
 
 
-# -- gamepad-calibration's window ---------------------------------------------------------------
+# -- neuroimagym gamepad's window ---------------------------------------------------------------
 
 
 @pytest.fixture
@@ -1031,7 +1031,7 @@ def test_a_recording_is_never_written_over(tmp_path, fake_devices):
 
 def test_a_recording_does_not_start_when_a_device_cannot_be_read(tmp_path, fake_devices):
     from humans.standalone import session_logger
-    fake_devices.setenv("FAKE_DEVICES_ERROR", "session-logger: the Pad cannot be read")
+    fake_devices.setenv("FAKE_DEVICES_ERROR", "neuroimagym record: the Pad cannot be read")
     with pytest.raises(session_logger.SessionLoggerError, match="the Pad cannot be read"):
         session_logger.start_recording(_rig(tmp_path), "sub-01", 1, os.getpid())
     beh = tmp_path / "data" / "sub-01" / "ses-001" / "beh"

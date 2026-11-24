@@ -1,4 +1,4 @@
-"""The rig form of ``rig-setup``: make, check and change a rig file, one step at a time, and
+"""The rig form of ``neuroimagym rig``: make, check and change a rig file, one step at a time, and
 measure the rig.
 
 A rig file (:mod:`humans.config.rig`) says how one rig plays every run: what
@@ -412,7 +412,8 @@ def pick_measurements(rig: rig_file.RigConfig, is_long: bool) -> tuple[str, ...]
 
 
 def run_rig_measurement(path: str, is_long: bool, measurement_names: tuple[str, ...]) -> str:
-    """Measure the rig whose file is at ``path``, as ``rig-setup --measure`` does; say how it went.
+    """Measure the rig whose file is at ``path``, as ``neuroimagym rig --measure`` does; say how
+    it went.
 
     :param is_long: the long rig measurement; otherwise the quick one.
     :param measurement_names: the measurements to take (:data:`~.measure.MEASUREMENTS`).
@@ -426,7 +427,7 @@ def run_rig_measurement(path: str, is_long: bool, measurement_names: tuple[str, 
     command = [sys.executable, "-m", "humans.standalone.rig_setup", "--rig", path, "--measure",
                *(["--long"] if is_long else []),
                "--measurements", ",".join(measurement_names)]
-    print("rig-setup: " + " ".join(command), file=sys.stderr)
+    print("neuroimagym rig: " + " ".join(command), file=sys.stderr)
     status = subprocess.run(command, check=False).returncode
     reports = glob.glob(os.path.join(rig.data_root, SUBJECT, f"ses-{ses:03d}", "*", "*",
                                      "report.html"))
@@ -605,7 +606,7 @@ class _RigWindow(QtWidgets.QDialog):
         self.has_triggers = "triggers" in values
         #: the controller plugged in (:func:`controller_status`); ``None`` until looked for
         self.controller: dict[str, Any] | None = None
-        self.setWindowTitle(f"rig-setup: {path}")
+        self.setWindowTitle(f"neuroimagym rig: {path}")
         self.setMinimumSize(800, 700)
         self.title = QtWidgets.QLabel()
         self.title.setStyleSheet("font-size: 16px; font-weight: 600")
@@ -853,8 +854,8 @@ class _RigWindow(QtWidgets.QDialog):
         self.dbp_meg_form.set(values.get("dbp_meg", {}) if isinstance(values.get("dbp_meg"),
                                                                      dict) else {})
         self.dbp_meg_form.changed.connect(self._check)
-        layout.addWidget(ui.group("Read by the DBP_MEG programs only: fmri-play does not use "
-                                  "these", self.dbp_meg_form))
+        layout.addWidget(ui.group("Read by the DBP_MEG programs only: neuroimagym play does not "
+                                  "use these", self.dbp_meg_form))
         layout.addStretch(1)
         return page
 
@@ -1111,7 +1112,7 @@ class _RigWindow(QtWidgets.QDialog):
         self.controller_text = QtWidgets.QLabel()
         self.controller_text.setWordWrap(True)
         self.calibrate = ui.button("Calibrate controller...", self._calibrate)
-        self.calibrate.setToolTip("Open gamepad-calibration on the controller plugged in: measure "
+        self.calibrate.setToolTip("Open neuroimagym gamepad on the controller plugged in: measure "
                                   "each stick axis and check every control, and "
                                   "see what it sends.")
         look = ui.button("Look again", self._look_for_controller)
@@ -1159,7 +1160,7 @@ class _RigWindow(QtWidgets.QDialog):
         self._check()
 
     def _calibrate(self) -> None:
-        """Run gamepad-calibration in its own window, on this rig's input devices; then look
+        """Run neuroimagym gamepad in its own window, on this rig's input devices; then look
         again, so the new calibration shows here."""
         command = [sys.executable, "-m", "humans.standalone.gamepad_calibration"]
         if os.path.isfile(self.path) and self.saved is not None:
@@ -1414,7 +1415,7 @@ class _RigWindow(QtWidgets.QDialog):
         self.eyelink_form.set(eyelink if isinstance(eyelink, dict) else {})
         self.eyelink_form.changed.connect(self._check)
         layout.addWidget(ui.group("EyeLink eye tracker: read by the eye-tracking programs, not "
-                                  "by fmri-play", self.eyelink_form))
+                                  "by neuroimagym play", self.eyelink_form))
         self.plan = QtWidgets.QLabel()
         self.plan.setObjectName("report")
         self.plan.setWordWrap(True)
@@ -1532,7 +1533,7 @@ class _RigWindow(QtWidgets.QDialog):
         try:
             rig_file.save(rig, self.path)
         except OSError as exc:
-            QtWidgets.QMessageBox.critical(self, "rig-setup", f"Could not save: {exc}")
+            QtWidgets.QMessageBox.critical(self, "neuroimagym rig", f"Could not save: {exc}")
             return
         self.saved = rig
         self._refresh_saved()
@@ -1591,7 +1592,7 @@ class _RigWindow(QtWidgets.QDialog):
         """Close, after asking when there are changes not saved."""
         if self._current() != (self.saved if self.saved is not None else self._opened):
             answer = QtWidgets.QMessageBox.question(
-                self, "rig-setup", "Close without saving your changes to the rig file?")
+                self, "neuroimagym rig", "Close without saving your changes to the rig file?")
             if answer != QtWidgets.QMessageBox.StandardButton.Yes:
                 return
         super().reject()
@@ -1624,7 +1625,7 @@ class _RigChooser(QtWidgets.QDialog):
         super().__init__()
         #: the rig file to open: the one picked, or a new one (not on disk until its Save)
         self.chosen = ""
-        self.setWindowTitle("rig-setup: pick a rig")
+        self.setWindowTitle("neuroimagym rig: pick a rig")
         self.setMinimumWidth(680)
         layout = QtWidgets.QVBoxLayout(self)
         intro = QtWidgets.QLabel(_CHOOSER_INTRO)
@@ -1741,6 +1742,6 @@ def edit_rigs(rig_path: str | None) -> None:
 def _edit(path: str) -> None:
     """The rig window on ``path``; says on the console what became of the file."""
     if fill_rig(rig_file.draft(path), path) is None:
-        print(f"rig-setup: {path} not saved", file=sys.stderr)
+        print(f"neuroimagym rig: {path} not saved", file=sys.stderr)
         return
     print(f"saved: {path} ({time.strftime('%H:%M')})")

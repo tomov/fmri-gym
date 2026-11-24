@@ -25,8 +25,7 @@ from humans.config.curriculum import is_common_file
 from tests.backends import BACKENDS, REPO, game_phases, phase_backend
 
 #: Paths (repo-relative prefixes) whose change concerns every backend.
-CORE_PREFIXES = ("humans/", "fmri_play.py", "agents/", "pyproject.toml", "uv.lock",
-                 "tests/", ".github/")
+CORE_PREFIXES = ("humans/", "agents/", "pyproject.toml", "uv.lock", "tests/", ".github/")
 
 
 @dataclass

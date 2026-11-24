@@ -1,4 +1,4 @@
-"""``bids-from-logs``: a behavioural BIDS dataset made from the runs' logs, and each run's
+"""``neuroimagym parse-logs``: a behavioural BIDS dataset made from the runs' logs, and each run's
 timeline in words, by hand.
 
 Each run that reached its trigger is read as one record -- its manifest with every log of it
@@ -20,7 +20,7 @@ import os
 import sys
 from collections import defaultdict
 from pathlib import Path
-from typing import NamedTuple
+from typing import NamedTuple, Sequence
 
 from ..config.rig import RigConfig
 from .events_table import write_events_table
@@ -52,17 +52,29 @@ class RunAttempt(NamedTuple):
                    manifest.get("log_format", {}).get("version", 1))
 
 
-def main(argv: list[str] | None = None) -> None:
-    """``bids-from-logs --rig <rig file> [--subject sub-..] [--out folder]``.
+def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
+    """The command line: the rig whose data root to convert, whose runs, and where to. Builds
+    nothing else.
 
-    :param argv: the command line; ``None`` reads the process's.
-    :raises SystemExit: when a run is ambiguous or in a log format not read, naming each.
+    :param prog: the command's name in its usage line; the program's own by default.
     """
-    parser = argparse.ArgumentParser(description="Write a behavioural BIDS dataset, and each "
-                                     "run's timeline, from the runs' logs in a rig's data root.")
+    parser = argparse.ArgumentParser(prog=prog, description="Write a behavioural BIDS dataset, "
+                                     "and each run's timeline, from the runs' logs in a rig's "
+                                     "data root.")
     parser.add_argument("--rig", required=True, help="the rig file: its data root holds the runs")
     parser.add_argument("--subject", help="convert this subject's runs only")
     parser.add_argument("--out", help="the dataset's folder (default: <data root>/bids)")
+    return parser
+
+
+def main(argv: Sequence[str] | None = None, prog: str | None = None) -> None:
+    """Convert the runs in the rig's data root.
+
+    :param argv: the command line; the process's by default.
+    :param prog: the command's name in its usage line and errors.
+    :raises SystemExit: when a run is ambiguous or in a log format not read, naming each.
+    """
+    parser = build_parser(prog)
     args = parser.parse_args(argv)
     data_root = RigConfig.open(args.rig).data_root
     attempts = find_run_attempts(data_root, args.subject)
@@ -72,7 +84,7 @@ def main(argv: list[str] | None = None) -> None:
     runs = [attempt for attempt in attempts if attempt.has_started]
     problems = run_problems(runs)
     if problems:
-        sys.exit("bids-from-logs: nothing was written:\n" + "\n".join(problems))
+        sys.exit(f"{parser.prog}: nothing was written:\n" + "\n".join(problems))
     write_dataset(runs, args.out or os.path.join(data_root, "bids"))
 
 
@@ -116,8 +128,8 @@ def write_dataset(runs: list[RunAttempt], dataset_folder: str) -> None:
     os.makedirs(timelines_folder, exist_ok=True)
     with open(os.path.join(dataset_folder, "README"), "w") as f:
         f.write("The behavioural events of fmri-gym runs, one events table per run, written from "
-                "the runs' logs by bids-from-logs; each run's timeline, for a person to read, is "
-                f"in {TIMELINES_FOLDER}.\n")
+                "the runs' logs by neuroimagym parse-logs; each run's timeline, for a person to "
+                f"read, is in {TIMELINES_FOLDER}.\n")
     with open(os.path.join(dataset_folder, "participants.tsv"), "w") as f:
         f.write("participant_id\n" + "".join(f"{s}\n" for s in sorted({r.subject for r in runs})))
     for run in runs:

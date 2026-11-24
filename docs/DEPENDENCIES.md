@@ -4,7 +4,8 @@ The package is a stack of layers, and an import only ever points down, type hint
 
 ```mermaid
 flowchart TD
-    standalone["standalone/"] --> runLayer["run.py, popup.py"]
+    standalone["standalone/"] --> play["play.py"]
+    play --> runLayer["run.py, popup.py"]
     runLayer --> config["config/"]
     config --> adapters["adapters/"]
     adapters --> keymaps["keymaps/"]
@@ -21,11 +22,12 @@ flowchart TD
 
 From the top:
 
-1. **`standalone/`**: the commands that are not a run (rig setup, gamepad calibration, the next session number, the photodiode test, the session logger). They may import anything below them; nothing outside `standalone/` imports from it.
-2. **`run.py`, then `popup.py`**: one run's loop, and the pop-ups it opens (the pause menu, the hint).
-3. **`config/`**: the curriculum, the rig config and the run config, checked against the leaves below.
-4. **The leaves, an ordered stack**: `adapters/` over `outputs/` over `sync/` over `save/`; `keymaps/` sits beside `outputs/` and imports only `inputs/`, which sits beside `sync/` and imports none of them. Each leaf imports only the leaves below it, so `save/` and `inputs/` can be read, tested and reused alone. `save/` only writes and reads the data: what it writes is handed to it, times included, by the layers above, which are given the run's `Logger` when they are built.
-5. **Below `adapters/`**: the game engines and the `gym/` packages, which only `adapters/` imports. A `gym/` package imports no `humans` and no other `gym/` package but the one it is built on (`coom_gym` on `vizdoom_gym`). Only a `gym/` package reads `external/`, which is reached by path or compiled rather than imported by name, so the linter cannot see it and the rule is kept by review.
+1. **`standalone/`**: the `neuroimagym` command (`cli.py`) and the tools that are not a run (rig setup, gamepad calibration, the next session number, the photodiode test, the session recording). They may import anything below them; nothing outside `standalone/` imports from it.
+2. **`play.py`**: the command line of one run, `neuroimagym play`.
+3. **`run.py`, then `popup.py`**: one run's loop, and the pop-ups it opens (the pause menu, the hint).
+4. **`config/`**: the curriculum, the rig config and the run config, checked against the leaves below.
+5. **The leaves, an ordered stack**: `adapters/` over `outputs/` over `sync/` over `save/`; `keymaps/` sits beside `outputs/` and imports only `inputs/`, which sits beside `sync/` and imports none of them. Each leaf imports only the leaves below it, so `save/` and `inputs/` can be read, tested and reused alone. `save/` only writes and reads the data: what it writes is handed to it, times included, by the layers above, which are given the run's `Logger` when they are built.
+6. **Below `adapters/`**: the game engines and the `gym/` packages, which only `adapters/` imports. A `gym/` package imports no `humans` and no other `gym/` package but the one it is built on (`coom_gym` on `vizdoom_gym`). Only a `gym/` package reads `external/`, which is reached by path or compiled rather than imported by name, so the linter cannot see it and the rule is kept by review.
 
 The top-level `humans/__init__.py` imports nothing, so importing one leaf loads only that leaf and the ones below it.
 
@@ -67,7 +69,7 @@ Thinking of each folder as a C++ library is a useful test: a library includes on
 flowchart TB
     widgets --> forms
 
-    subgraph rig_setup["rig_setup/: the rig-setup command"]
+    subgraph rig_setup["rig_setup/: the neuroimagym rig command"]
         cli --> report --> measure
         cli --> rig_window["window"]
         rig_window --> measure
@@ -79,7 +81,7 @@ flowchart TB
     measure --> photodiode
 ```
 
-Each of these also imports from the layers below: `rig_setup/measure.py` reaches into the display, audio, triggers and inputs to time them, and `session_script.py` reads a rig and the data folder (`config/rig`, `save/bids`).
+Each of these also imports from the layers below: `rig_setup/measure.py` reaches into the display, audio, triggers and inputs to time them, and `next_session.py` reads a rig and the data folder (`config/rig`, `save/bids`).
 
 ## Keeping it this way
 

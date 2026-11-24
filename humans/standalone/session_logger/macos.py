@@ -256,7 +256,7 @@ def _seconds_per_mach_tick() -> float:
     seconds_per_tick = timebase.numer / timebase.denom / 1e9
     gap = time.perf_counter() - _mach_absolute_time() * seconds_per_tick
     if abs(gap) > 1e-3:
-        raise SessionLoggerError(f"session-logger: perf_counter is {gap:+.3f} s off mach "
+        raise SessionLoggerError(f"neuroimagym record: perf_counter is {gap:+.3f} s off mach "
                                 "absolute time, the clock of IOKit's stamps")
     return seconds_per_tick
 
@@ -274,10 +274,10 @@ def _open_device(device: int) -> None:
     """
     opened = _IOHIDDeviceOpen(device, 0)
     if opened == _NOT_PERMITTED:
-        raise SessionLoggerError("session-logger: this app lacks the Input Monitoring "
+        raise SessionLoggerError("neuroimagym record: this app lacks the Input Monitoring "
                                 "permission, which reading a keyboard-type device takes")
     if opened != 0:
-        raise SessionLoggerError(f"session-logger: IOKit would not open "
+        raise SessionLoggerError(f"neuroimagym record: IOKit would not open "
                                 f"{_string_property(device, 'Product')!r} (IOReturn {opened:#x})")
 
 

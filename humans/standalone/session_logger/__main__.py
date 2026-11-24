@@ -1,4 +1,4 @@
-"""``python -m humans.standalone.session_logger``: the ``session-logger`` command."""
+"""``python -m humans.standalone.session_logger``: the ``neuroimagym record`` command."""
 
 from . import main
 

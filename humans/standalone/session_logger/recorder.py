@@ -106,7 +106,7 @@ def open_devices() -> OpenDevices:
     if sys.platform == "win32":
         from .windows import WindowsDevices
         return WindowsDevices()
-    raise SessionLoggerError(f"session-logger: no device reader for {sys.platform}")
+    raise SessionLoggerError(f"neuroimagym record: no device reader for {sys.platform}")
 
 
 def front_application_reader() -> Callable[[], FrontApplication | None] | None:
@@ -256,7 +256,7 @@ def _sources(devices: OpenDevices,
         "stall": f"a {1000 * HEARTBEAT_S:g} ms sleep woken over "
                  f"{1000 * STALL_THRESHOLD_S:g} ms late",
         "clock": f"every {CLOCK_INTERVAL_S:g} s",
-        "mark": "session-logger mark, stamped when it ran",
+        "mark": "neuroimagym record mark, stamped when it ran",
         "session_ended": f"the session's own process seen gone, looked at every "
                          f"{SESSION_POLL_S:g} s"}
 

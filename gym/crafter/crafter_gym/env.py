@@ -36,7 +36,7 @@ def import_crafter() -> Any:
     Old ``gym`` is optional to crafter, which falls back to namedtuples for its
     spaces when it is absent, but that fallback is guarded by ``ImportError``
     alone. fmri-gym keeps its Gymnasium envs in a directory called ``gym/``, so
-    anything started from the repo root (``python fmri_play.py ...``) puts that
+    anything started from the repo root (``python -m humans.play ...``) puts that
     directory first on ``sys.path``, and with no real ``gym`` installed -- the
     ``crafter`` extra alone pulls none -- ``import gym`` succeeds as an empty
     namespace package and crafter raises ``AttributeError`` on ``gym.spaces``
