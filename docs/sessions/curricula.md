@@ -112,8 +112,8 @@ A curriculum belongs to the participant, who works through its levels at their o
 Two runs of one long curriculum in a session look like this:
 
 ```bash
-uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/rushhour/all.json
-uv run nigym play --subject sub-01 --ses 1 --run 2 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/rushhour/all.json
+uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/rushhour/library.json
+uv run nigym play --subject sub-01 --ses 1 --run 2 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/rushhour/library.json
 ```
 
 A run stopped with CTRL+ESCAPE keeps its place in the same way. The curriculum may change between runs, as long as each game phase still plays the same game. A block's length, its episodes, its instructions, its controls and its pop-ups may change; any other change to the last game phase played stops the run, which names the fields that changed.
