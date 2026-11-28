@@ -85,6 +85,7 @@ def check_block(block: str) -> dict[str, Any]:
         mismatch's whereabouts, and ``pass``.
     """
     from humans.adapters import get_adapter
+    from humans.adapters.base import Latency
     from humans.save.logging import read_events, read_frames
     from humans.save.replay import reconstruct_episode
 
@@ -99,7 +100,9 @@ def check_block(block: str) -> dict[str, Any]:
     audio = _read_audio(block)
     tally = {"frames": 0, "frame_mismatches": 0, "anchors": 0, "anchor_mismatches": 0,
              "audio_chunks": 0, "first_mismatch": None}
-    adapter = get_adapter(start["backend"], start["phase"])
+    # As the run built it: a block logged before "latency" existed had none.
+    adapter = get_adapter(start["backend"], start["phase"],
+                          Latency.from_record(start.get("latency")))
     try:
         for episode_id in sorted({e["episode_id"] for e in lines}):
             episode = [e for e in lines if e["episode_id"] == episode_id]
@@ -132,6 +135,7 @@ def check_resumed(stopped: str, resumed: str) -> dict[str, Any]:
     :return: the same counts as :func:`check_block`.
     """
     from humans.adapters import get_adapter
+    from humans.adapters.base import Latency
     from humans.save.logging import read_events, read_frames
     from humans.save.replay import reconstruct_episode
 
@@ -148,7 +152,8 @@ def check_resumed(stopped: str, resumed: str) -> dict[str, Any]:
     pixels = {int(i): frames[k] for k, i in enumerate(index)}
     tally = {"frames": len(first), "frame_mismatches": 0, "anchors": 0, "anchor_mismatches": 0,
              "audio_chunks": 0, "first_mismatch": None}
-    adapter = get_adapter(events[0]["backend"], events[0]["phase"])
+    adapter = get_adapter(events[0]["backend"], events[0]["phase"],
+                          Latency.from_record(events[0].get("latency")))
     try:
         reconstruct_episode(stopped, None, adapter=adapter)
         tally["frame_mismatches"] = _step_and_compare(adapter, first, pixels,

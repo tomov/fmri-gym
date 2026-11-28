@@ -26,7 +26,8 @@ source; the logger converts no time) and the folder name of the block open when 
 written (``block``, ``None`` outside one). A block's ``game_events.jsonl`` starts with
 ``block_start`` (``format``, ``version``, ``subject``, ``block_index``, ``backend``,
 ``game``, ``phase``: the config, ``base_seed``, then what :meth:`Logger.open_block` is
-given besides: a run's ``run_time``) and ends with ``block_end``
+given besides: a run's ``run_time``, and its ``latency``, what the block's game was told
+of when the rig shows and sounds a frame) and ends with ``block_end``
 (whatever summary :meth:`Logger.close_block` is given); each ``frame`` line is stamped with its
 index in the block, also ``frame``; the other lines are written as given.
 

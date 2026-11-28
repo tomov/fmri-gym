@@ -478,6 +478,12 @@ class RigConfig:
         return (f"{self.path} has no measured latencies beside it: when a frame's light and "
                 "sound reach the participant on this rig is not known")
 
+    @property
+    def measured_latencies(self) -> MeasuredLatencies | None:
+        """What the last rig measurement filed of when a frame reaches the participant
+        (:func:`measured_latencies`); ``None`` when nothing was measured on this rig."""
+        return measured_latencies(self.path)
+
 
 def fixation_warning(modality: str | None, start: float | None,
                      end: float | None) -> str | None:
@@ -492,6 +498,47 @@ def fixation_warning(modality: str | None, start: float | None,
         return None
     return (f"the rig's modality is {modality}, but it has no {' and no '.join(missing)}: its "
             "runs have no fixation baseline there (10 s each is usual for fMRI)")
+
+
+@dataclass(frozen=True, slots=True)
+class MeasuredLatencies:
+    """When a frame reaches the participant on a rig, as its last rig measurement filed it
+    beside the rig file (:func:`measured_latency_files`), in seconds from the flip: its light
+    leaving the screen (the photodiode) and its sound going from the sound card to the ear
+    (the microphone); ``None`` where that measurement did not measure it."""
+
+    #: the file the values are read from
+    path: str
+    #: seconds from a flip to its light leaving the screen; ``None`` when not measured
+    photon: float | None
+    #: seconds from a sound leaving the sound card to its reaching the ear; ``None`` when not
+    acoustic: float | None
+
+
+def measured_latencies(rig_path: str) -> MeasuredLatencies | None:
+    """The latencies the last rig measurement filed beside the rig file at ``rig_path``;
+    ``None`` when nothing was measured on the rig.
+
+    :raises ValueError: a file beside the rig that is not one the rig measurement writes.
+    """
+    files = measured_latency_files(rig_path)
+    if not files:
+        return None
+    path = files[-1]
+    try:
+        with open(path) as f:
+            latency = json.load(f)["latency"]
+        return MeasuredLatencies(path=path, photon=_seconds(latency["flip_to_photon"]),
+                                 acoustic=_seconds(latency["dac_to_ear"]))
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        raise ValueError(f"{path}: not a file the rig measurement writes ({e!r}); move it "
+                         "away, or measure the rig again") from e
+
+
+def _seconds(summary: dict | None) -> float | None:
+    """An offset's summary as the rig measurement files it (``median_ms``, ...), in seconds;
+    ``None`` for none."""
+    return None if summary is None else summary["median_ms"] / 1000
 
 
 def measured_latency_files(rig_path: str) -> list[str]:

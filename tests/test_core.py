@@ -16,7 +16,8 @@ from gymnasium import spaces
 
 from humans.outputs.sound import Sound
 from humans.save.bids import task_label
-from humans.adapters.base import EnvAdapter, HudSettings
+from humans.adapters import get_adapter
+from humans.adapters.base import EnvAdapter, HudSettings, Latency
 from humans.keymaps import ContinuousBoxKeymap, DiscreteBoxKeymap, make_keymap
 from humans.config.curriculum import (
     check_shape, game_changes, is_common_file, load_curriculum, validate_curriculum,
@@ -33,6 +34,23 @@ from tests.changed import select
 GEOMETRY = {"width_cm": 28.6, "height_cm": 17.9, "distance_cm": 50.0}
 PHASE = {"type": "game", "backend": "gym", "game": "CartPole-v1", "fps": 30,
          "controls": {"": 0, "LEFT": 0, "RIGHT": 1}, "mode": "episode", "n_episodes": 1}
+
+
+def test_a_block_logs_the_latency_its_game_was_told_and_a_replay_tells_it_again(tmp_path):
+    latency = Latency(photon=0.018, dac=0.030, acoustic=None)
+    logger = Logger(str(tmp_path), "sub-test", [PHASE])
+    name = logger.open_block(0, "gym", "CartPole-v1", PHASE, base_seed=7, run_time=0.5,
+                             latency=latency.record())
+    logger.log(type="episode_start", episode_id=0, seed=7)
+    logger.close_block(n_episodes=0, n_frames=0, extra=None, run_time=1.0, audio=None)
+    logger.close()
+    start = read_events(str(tmp_path / name))[0]
+    assert Latency.from_record(start["latency"]) == latency
+    assert Latency.from_record(None) is None    # a block logged before the field existed
+    adapter = get_adapter("gym", PHASE, Latency.from_record(start["latency"]))
+    assert adapter.latency == latency
+    adapter.close()
+    assert get_adapter("gym", PHASE).latency is None
 
 
 def test_logger_round_trip(tmp_path):

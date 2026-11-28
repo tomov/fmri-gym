@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import json
 import sys
+from pathlib import Path
 
 import pytest
 
@@ -34,6 +35,31 @@ def write(name: str, **values) -> str:
     path = f"site1/{name}.json"
     rig.save({**FIELDS, "rig": name, "screen": {"geometry": GEOMETRY}, **values}, path)
     return path
+
+
+def measured_file(**latency_ms) -> dict:
+    """A measured file as the rig measurement writes it, with these latencies (ms)."""
+    def summary(ms):
+        return None if ms is None else {"n": 10, "n_matched": 10, "median_ms": ms, "sd_ms": 0.5}
+    return {"date": "2026-10-20T10:00:00-04:00",
+            "latency": {k: summary(latency_ms.get(k)) for k in
+                        ("flip_to_photon", "flip_to_dac", "dac_to_ear")}}
+
+
+def test_what_the_last_rig_measurement_filed_is_what_a_run_tells_its_games():
+    path = write("desk")
+    assert RigConfig.open(path).measured_latencies is None
+    folder = Path(rig.next_measured_latency_file(path)).parent
+    folder.mkdir()
+    for n, photon_ms in ((1, 25.0), (2, 18.0)):
+        (folder / f"desk-{n}.json").write_text(json.dumps(measured_file(flip_to_photon=photon_ms,
+                                                                         flip_to_dac=30.0)))
+    measured = RigConfig.open(path).measured_latencies
+    assert (measured.photon, measured.acoustic) == (0.018, None)
+    assert measured.path == str(folder / "desk-2.json")
+    (folder / "desk-3.json").write_text("{}")
+    with pytest.raises(ValueError, match="measure the rig again"):
+        RigConfig.open(path).measured_latencies
 
 
 def test_defaults_fill_what_the_file_leaves_out():
