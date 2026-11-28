@@ -13,18 +13,31 @@ strict: true
 
 theme:
   name: material
+  icon:
+    logo: material/brain
   features:
+    # The sections of the site as tabs, each with its pages in the left column
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
     - navigation.indexes
     - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
     - content.code.copy
     - content.tabs.link
-    - search.highlight
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
+      primary: indigo
+      accent: indigo
       toggle: {icon: material/brightness-7, name: Dark mode}
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
+      primary: indigo
+      accent: indigo
       toggle: {icon: material/brightness-4, name: Light mode}
 
 plugins:
@@ -48,9 +61,13 @@ extra_css:
 markdown_extensions:
   - admonition
   - attr_list
+  - md_in_html
   - tables
   - toc: {permalink: true}
   - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
   - pymdownx.superfences:
       custom_fences:
         - name: mermaid
@@ -66,7 +83,8 @@ nav:
       - Features: overview/features.md
       - Concepts: overview/concepts.md
       - Principles and recommendations: overview/principles.md
-  - Getting started:
+      - How it works: explanation/how-it-works.md
+  - Get started:
       - Installation: setup/install.md
       - Your first run: tutorial/first-run.md
   - The rig:
@@ -86,15 +104,15 @@ nav:
       - From the logs to BIDS: data/parse-logs.md
       - Replay and savestates: data/replay.md
       - Timing: data/timing.md
-  - Backends: backends/index.md
-  - Playing with a model: agents/models.md
-  - How it works: explanation/how-it-works.md
+  - Backends and models:
+      - backends/index.md
+      - Playing with a model: agents/models.md
   - Reference:
       - Commands: reference/cli.md
       - Curriculum format: reference/curriculum.md
       - The configs folder: reference/configs-layout.md
       - Glossary: reference/glossary.md
-  - Troubleshooting: troubleshooting.md
+      - Troubleshooting: troubleshooting.md
   - Contributing:
       - contributing/index.md
       - Architecture: contributing/architecture.md
