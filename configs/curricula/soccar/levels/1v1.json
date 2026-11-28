@@ -1,0 +1,8 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/soccar.json",
+      "instructions": {"title": "Soccar: 1v1"}
+    }
+  ]
+}

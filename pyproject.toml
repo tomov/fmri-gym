@@ -64,6 +64,11 @@ boardgames = ["boardgames-gym; python_version >= '3.11'"]
 # SuperTuxKart; the package brings the game itself. It needs a real GL display,
 # because the observation is the game's own rendering.
 stk = ["supertuxkart-gym>=0.1.5"]
+# Soccar, Rocket League's game mode, against bots: RocketSim's physics, the match's rules
+# and frames drawn offscreen with OpenGL 3.3, from hyruuk/soccar-gym (see tool.uv.sources).
+# RocketSim has wheels for macOS 14+ on arm64, Linux (x86_64, aarch64) and Windows x86_64;
+# on Linux the frames need Mesa's EGL (libegl1 libegl-mesa0 libgl1-mesa-dri).
+soccar = ["soccar-gym; python_version >= '3.11'", "replay-state-gym"]
 # `gym` backend families beyond classic_control / toy_text (which ship with gymnasium):
 # `Box2D` is the module gymnasium's box2d envs import. gymnasium[box2d] would
 # get it from box2d-py, an sdist-only 2018 release that must compile (swig +
@@ -85,7 +90,7 @@ dbp = [
     "fmri-gym[vizdoom,coom,aigamestore,crafter,rushhour,baba_auto,minihack,stk]",
 ]
 all = [
-    "fmri-gym[dbp,ale,retro,nethack,nethack_gym,vgdl,arc3,boardgames,box2d,mujoco,shimmy,tilematch,triggers,gui]",
+    "fmri-gym[dbp,ale,retro,nethack,nethack_gym,vgdl,arc3,boardgames,soccar,box2d,mujoco,shimmy,tilematch,triggers,gui]",
 ]
 
 [project.scripts]
@@ -158,6 +163,7 @@ arc3-gym = { path = "gym/arc3", editable = true }
 replay-state-gym = { path = "gym/replay_state", editable = true }
 boardgames-gym = { git = "https://github.com/hyruuk/boardgames-gym", rev = "736a77af2e3186452005fa0573019bf70e54bf0b" }
 vizdoom-gym = { path = "gym/vizdoom", editable = true }
+soccar-gym = { git = "https://github.com/hyruuk/soccar-gym", rev = "6675fca12673402aed108a15d93d67928cadb71e" }
 
 # Who may import whom (docs/DEPENDENCIES.md), checked by `lint-imports` in CI. The gym/
 # packages are read from their folders, so run it as
@@ -189,7 +195,7 @@ source_modules = [
 ]
 forbidden_modules = [
     "ale_py", "stable_retro", "vizdoom", "minihack", "nle", "crafter", "stk_gym",
-    "rushhour_gym", "shimmy", "Box2D", "mujoco", "boardgames_gym", "chess",
+    "rushhour_gym", "shimmy", "Box2D", "mujoco", "boardgames_gym", "chess", "RocketSim", "soccar_gym",
     "aigamestore_gym", "arc3_gym", "baba_gym", "baba_auto_gym", "coom_gym", "crafter_gym",
     "minihack_levels", "nethack_gym", "replay_state_gym", "vgdl_gym", "vizdoom_gym",
 ]

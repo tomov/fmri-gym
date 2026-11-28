@@ -69,6 +69,9 @@ def get_adapter(backend: str, spec: dict) -> EnvAdapter:
     if backend == "nethack_gym":
         from .nethack_gym import NetHackGymAdapter
         return NetHackGymAdapter(spec)
+    if backend == "soccar":
+        from .soccar import SoccarAdapter
+        return SoccarAdapter(spec)
     if backend in ("aigamestore", "p5"):
         from .aigamestore import AIGameStoreAdapter
         return AIGameStoreAdapter(spec)

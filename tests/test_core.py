@@ -580,7 +580,7 @@ def test_include_refuses(tmp_path, include, shared, problem):
     (["agents/agent_play.py", "README.md"], set(), True),
     (["gym/replay_state/replay_state_gym/wrappers.py"],
      {"minihack", "nethack", "vizdoom", "coom", "baba_auto",
-      "rushhour", "aigamestore"},
+      "rushhour", "aigamestore", "soccar"},
      False),
     (["gym/crafter/pyproject.toml"], {"crafter"}, False),
     (["external/coom"], {"coom"}, False),
