@@ -75,7 +75,7 @@ def test_every_page_is_in_the_site_menu():
 
 @pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
 def test_a_former_name_is_mentioned_only_to_say_what_it_became(document):
-    # An address is not a mention: the fork is still github.com/hyruuk/fmri-gym.
+    # An address is not a mention: a clone from before the rename, an issue of upstream.
     stale = [line for line in document.read_text().splitlines()
              if FORMER_NAMES.search(_URL.sub("", line)) and not ABOUT_THE_RENAME.search(line)]
     assert not stale, f"{document.relative_to(REPO)}: {stale}"
