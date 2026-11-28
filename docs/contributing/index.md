@@ -1,6 +1,6 @@
 # Contributing
 
-This page says how to change NeuroimaGym: what to change where, how to set a checkout up for it, the three checks before every push, and what a pull request says. The rules every change follows, by people and coding agents alike, are in [`AGENTS.md`](https://github.com/tomov/neuroimagym/blob/main/AGENTS.md); read it before writing code.
+This page says how to change NeuroimaGym: what to change where, how to set a checkout up for it, the three checks before every push, and what a pull request says. The rules every change follows, by people and coding agents alike, are in [`AGENTS.md`](https://github.com/hyruuk/fmri-gym/blob/main/AGENTS.md); read it before writing code.
 
 ## What goes where
 
@@ -8,12 +8,12 @@ This page says how to change NeuroimaGym: what to change where, how to set a che
 - **A curriculum** for a game a backend already plays: a file in `configs/curricula/<backend>/`, its shared phase in `common/`, which the test suite validates and plays ([Curricula](../sessions/curricula.md)).
 - **A new game engine**: a backend, by its checklist ([Adding a backend](add-a-backend.md)).
 - **The code**: under the rules of `AGENTS.md`, and the layers of [Architecture](architecture.md).
-- **A problem or an idea**: an issue on [GitHub](https://github.com/tomov/neuroimagym/issues), with the run's manifest and the console's lines when a run is involved.
+- **A problem or an idea**: an issue on [GitHub](https://github.com/hyruuk/fmri-gym/issues), with the run's manifest and the console's lines when a run is involved.
 
 ## Set up a checkout
 
 ```bash
-git clone --recursive https://github.com/tomov/neuroimagym
+git clone --recursive https://github.com/hyruuk/fmri-gym
 cd neuroimagym
 uv sync --extra <backend> --extra gui
 ```
@@ -48,11 +48,11 @@ The procedures are skills, one Markdown file each, which coding agents load (Cla
 
 | skill | the procedure |
 |---|---|
-| [`testing`](https://github.com/tomov/neuroimagym/blob/main/.claude/skills/testing/SKILL.md) | run the suite, read a failure, what CI runs |
-| [`add-backend`](https://github.com/tomov/neuroimagym/blob/main/.claude/skills/add-backend/SKILL.md) | the checklist of a new backend, and its traps |
-| [`pull-request`](https://github.com/tomov/neuroimagym/blob/main/.claude/skills/pull-request/SKILL.md) | from a branch to a merged pull request |
-| [`controls-images`](https://github.com/tomov/neuroimagym/blob/main/.claude/skills/controls-images/SKILL.md) | draw a game's controls image, and keep it in step with its curriculum |
-| [`troubleshooting`](https://github.com/tomov/neuroimagym/blob/main/.claude/skills/troubleshooting/SKILL.md) | each error that stops a run, and its fix |
+| [`testing`](https://github.com/hyruuk/fmri-gym/blob/main/.claude/skills/testing/SKILL.md) | run the suite, read a failure, what CI runs |
+| [`add-backend`](https://github.com/hyruuk/fmri-gym/blob/main/.claude/skills/add-backend/SKILL.md) | the checklist of a new backend, and its traps |
+| [`pull-request`](https://github.com/hyruuk/fmri-gym/blob/main/.claude/skills/pull-request/SKILL.md) | from a branch to a merged pull request |
+| [`controls-images`](https://github.com/hyruuk/fmri-gym/blob/main/.claude/skills/controls-images/SKILL.md) | draw a game's controls image, and keep it in step with its curriculum |
+| [`troubleshooting`](https://github.com/hyruuk/fmri-gym/blob/main/.claude/skills/troubleshooting/SKILL.md) | each error that stops a run, and its fix |
 
 Claude Code reads `AGENTS.md` through `CLAUDE.md`; personal instructions go in `CLAUDE.local.md`, which git ignores.
 

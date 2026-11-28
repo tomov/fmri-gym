@@ -1,10 +1,10 @@
 # COOM curricula
 
-The `coom` backend's curricula: one per scenario of [COOM](https://github.com/TTomilin/COOM), the Doom continual-RL suite (its own scenarios, not the stock ViZDoom ones, which the `vizdoom` backend plays). Each includes `common/coom.json` (audio on, EFX off, 300 s at 35 fps) and states its scenario, instructions and keys ([Shared phases](https://github.com/tomov/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
+The `coom` backend's curricula: one per scenario of [COOM](https://github.com/TTomilin/COOM), the Doom continual-RL suite (its own scenarios, not the stock ViZDoom ones, which the `vizdoom` backend plays). Each includes `common/coom.json` (audio on, EFX off, 300 s at 35 fps) and states its scenario, instructions and keys ([Shared phases](https://github.com/hyruuk/fmri-gym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
 
 ## Setup
 
-Needs TTomilin/COOM, the `external/coom` submodule, at its pinned commit (see [the installation page](https://github.com/tomov/neuroimagym/blob/main/docs/setup/install.md)); without it, the run stops at start-up. COOM's own Python package pins gymnasium 0.28.1, older than the one every other backend here shares, so it is never installed or imported. The `coom` extra (also in `dbp`) installs coom-gym (`gym/coom/`) instead, which drives `vizdoom.DoomGame` on the checkout's scenario assets directly: `<repo>/COOM/env/scenarios/<scenario>/conf.cfg` and `<task>.wad`, where `<repo>` is the checkout, or the one the phase's `repo` names. Install it with `uv sync --extra coom`, together with every other extra you use, and play a scenario:
+Needs TTomilin/COOM, the `external/coom` submodule, at its pinned commit (see [the installation page](https://github.com/hyruuk/fmri-gym/blob/main/docs/setup/install.md)); without it, the run stops at start-up. COOM's own Python package pins gymnasium 0.28.1, older than the one every other backend here shares, so it is never installed or imported. The `coom` extra (also in `dbp`) installs coom-gym (`gym/coom/`) instead, which drives `vizdoom.DoomGame` on the checkout's scenario assets directly: `<repo>/COOM/env/scenarios/<scenario>/conf.cfg` and `<task>.wad`, where `<repo>` is the checkout, or the one the phase's `repo` names. Install it with `uv sync --extra coom`, together with every other extra you use, and play a scenario:
 
 ```bash
 uv run neuroimagym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/coom/levels/pitfall.json

@@ -3,7 +3,7 @@
 # Build the HTML and PDF versions:  ./build_docs.sh
 site_name: NeuroimaGym
 site_description: Any Gymnasium-compatible game as a neuroimaging task, for people and for models
-repo_url: https://github.com/tomov/neuroimagym
+repo_url: https://github.com/hyruuk/fmri-gym
 edit_uri: edit/main/docs/
 docs_dir: docs
 # The figures' TikZ sources: tools/docs_images.py makes the SVG files the pages show.

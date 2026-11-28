@@ -1,6 +1,6 @@
 # Architecture
 
-How the code is laid out, and why: the folders of the `humans` package and the layers they form, the seam between a run and the game engines, and the three layers a game goes through to reach a run. The rules that keep it this way are in [`AGENTS.md`](https://github.com/tomov/neuroimagym/blob/main/AGENTS.md).
+How the code is laid out, and why: the folders of the `humans` package and the layers they form, the seam between a run and the game engines, and the three layers a game goes through to reach a run. The rules that keep it this way are in [`AGENTS.md`](https://github.com/hyruuk/fmri-gym/blob/main/AGENTS.md).
 
 ## The package
 
@@ -156,4 +156,4 @@ Most games need only the adapter: a package already gives the environment. Code 
 
 ## Rule 1: the game lives in its environment
 
-Models are evaluated on the same Gymnasium environments people play in the scanner. If an adapter added rules, affordances, scoring or a renderer of its own, people and models would no longer play the same game, and the comparison would mean nothing. So an adapter is thin glue, ideally under about 150 lines: it builds the environment, says what its action indices mean, produces its frame and its sound, reads its engine's rate and pulls out the variables to log. Rules, a board, a selection cursor, legal moves or trial sequencing belong in the environment, upstream, in a fork, or in a thin `gymnasium.Wrapper` shipped with it, where the models get them too ([`AGENTS.md`](https://github.com/tomov/neuroimagym/blob/main/AGENTS.md), rule 1).
+Models are evaluated on the same Gymnasium environments people play in the scanner. If an adapter added rules, affordances, scoring or a renderer of its own, people and models would no longer play the same game, and the comparison would mean nothing. So an adapter is thin glue, ideally under about 150 lines: it builds the environment, says what its action indices mean, produces its frame and its sound, reads its engine's rate and pulls out the variables to log. Rules, a board, a selection cursor, legal moves or trial sequencing belong in the environment, upstream, in a fork, or in a thin `gymnasium.Wrapper` shipped with it, where the models get them too ([`AGENTS.md`](https://github.com/hyruuk/fmri-gym/blob/main/AGENTS.md), rule 1).

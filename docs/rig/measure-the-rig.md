@@ -33,7 +33,7 @@ The rig form's last step runs the same measurements once the rig file is saved (
 | Photodiode and sound | a few flashes | hundreds of flashes: the offsets to a fraction of a millisecond, and their drift |
 | Filed as the task | `rigMeasurement` | `rigMeasurementLong` |
 
-The numbers are in [`humans/standalone/rig_setup/measure.py`](https://github.com/tomov/neuroimagym/blob/main/humans/standalone/rig_setup/measure.py).
+The numbers are in [`humans/standalone/rig_setup/measure.py`](https://github.com/hyruuk/fmri-gym/blob/main/humans/standalone/rig_setup/measure.py).
 
 ## What it tests
 
@@ -107,7 +107,7 @@ The flip time a run stamps on each frame is when the computer handed the frame t
 The rig's `photodiode_patch` puts a square under the diode in every run, white and black in turn from one game frame to the next, so that each game frame's flip is an edge in the diode's signal. The rig measurement flashes the same square:
 
 - read on this computer's sound card (`soundcard`), the measurement reports the offset itself;
-- read by the MEG or EEG recording (`recording`), each white flash carries a frame code: match the codes to the diode's edges in the recording, with `match_edges(trigger_times, edge_times)` from [`humans/standalone/photodiode.py`](https://github.com/tomov/neuroimagym/blob/main/humans/standalone/photodiode.py).
+- read by the MEG or EEG recording (`recording`), each white flash carries a frame code: match the codes to the diode's edges in the recording, with `match_edges(trigger_times, edge_times)` from [`humans/standalone/photodiode.py`](https://github.com/hyruuk/fmri-gym/blob/main/humans/standalone/photodiode.py).
 
 The photodiode task measures the offset on its own, with the trigger line of a rig file:
 

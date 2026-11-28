@@ -18,7 +18,7 @@ The games come from 15 backends: Atari (`ale`), consoles (`retro`), any Gymnasiu
 ## Install
 
 ```bash
-git clone --recursive https://github.com/tomov/neuroimagym
+git clone --recursive https://github.com/hyruuk/fmri-gym
 cd neuroimagym
 uv sync --extra dbp --extra gui --extra triggers
 ```

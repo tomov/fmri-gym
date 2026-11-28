@@ -1,10 +1,10 @@
 # VGDL curricula
 
-The `vgdl` backend's curricula: one per game, plus `all.json`, every game for 15 s in a row. Each game's phase lives once in `common/<game>.json` (keys, level 0, `block_size` 25, 15 fps), which its own curriculum and `all.json` both include ([Shared phases](https://github.com/tomov/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
+The `vgdl` backend's curricula: one per game, plus `all.json`, every game for 15 s in a row. Each game's phase lives once in `common/<game>.json` (keys, level 0, `block_size` 25, 15 fps), which its own curriculum and `all.json` both include ([Shared phases](https://github.com/hyruuk/fmri-gym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
 
 ## Setup
 
-The games come from [tomov/language_and_experience @ dbp](https://github.com/tomov/language_and_experience/tree/dbp), a fork whose `dbp` branch ports VGDL to gymnasium, so VGDL runs on gymnasium and numpy 2 in the same environment as every other backend. The fork is the `external/vgdl` submodule, at its pinned commit on that branch (see [the installation page](https://github.com/tomov/neuroimagym/blob/main/docs/setup/install.md)). A game's files are `<repo>/games/<game>_v0/<game>.txt` and `<game>_lvl<level>.txt`, where `<repo>` is that checkout, or the one the phase's `repo` names.
+The games come from [tomov/language_and_experience @ dbp](https://github.com/tomov/language_and_experience/tree/dbp), a fork whose `dbp` branch ports VGDL to gymnasium, so VGDL runs on gymnasium and numpy 2 in the same environment as every other backend. The fork is the `external/vgdl` submodule, at its pinned commit on that branch (see [the installation page](https://github.com/hyruuk/fmri-gym/blob/main/docs/setup/install.md)). A game's files are `<repo>/games/<game>_v0/<game>.txt` and `<game>_lvl<level>.txt`, where `<repo>` is that checkout, or the one the phase's `repo` names.
 
 The `vgdl` extra installs vgdl-gym (`gym/vgdl/`), the standard Gymnasium env over the fork's `VGDLEnv`: a game name and level in, `reset(seed=)`, an offscreen `render()`; it puts the checkout on `sys.path` itself. Install it with `uv sync --extra vgdl`, together with every other extra you use (without uv, `pip install -e gym/vgdl`), and play a VGDL curriculum:
 

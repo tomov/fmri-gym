@@ -1,6 +1,6 @@
 # AI GameStore curricula
 
-The `aigamestore` backend's curricula: the ten public [AI GameStore](https://aigamestore.org) games, LLM-generated browser games (plain HTML and JavaScript; p5.js, and three.js for game3), one file per game with one game phase per level, plus `all.json`, all ten for 15 s each. Every game has `common/<game>.json`, which its phases include (`common/<game>.json`), stating only the level and its title ([Shared phases](https://github.com/tomov/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
+The `aigamestore` backend's curricula: the ten public [AI GameStore](https://aigamestore.org) games, LLM-generated browser games (plain HTML and JavaScript; p5.js, and three.js for game3), one file per game with one game phase per level, plus `all.json`, all ten for 15 s each. Every game has `common/<game>.json`, which its phases include (`common/<game>.json`), stating only the level and its title ([Shared phases](https://github.com/hyruuk/fmri-gym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
 
 ## Setup
 
@@ -27,20 +27,20 @@ A game phase's own fields are `game` (`"game1"`…`"game10"`, plus `/level<N>` t
 
 ## Keys
 
-The env's action is MultiBinary over the game's keys, in `aigamestore_gym.GAME_KEYS` order, so a phase's `controls` values are those indices (the JSON key is what the participant presses: game1's `{"B": 2}` puts the game's SPACE on the B key), and held keys combine. The env relabels the on-canvas hints to the pressed key; the instructions' Controls text is kept in sync with `controls` by hand. The curricula are keyboard curricula. Game1, game4, game7 and game8 also come in two for a Current Designs GMPD3 ([The rig file](https://github.com/tomov/neuroimagym/blob/main/docs/rig/rig-file.md)), each a curriculum and its `common/` file: `*-GMPD3-ABXY-nav` moves on the face buttons, and `*-GMPD3-stick-nav` on the stick, with the face buttons for the rest (game7's take cover and weapon keys have no button there). They play on a rig whose `"inputs"` list the GMPD3 or an Xbox controller.
+The env's action is MultiBinary over the game's keys, in `aigamestore_gym.GAME_KEYS` order, so a phase's `controls` values are those indices (the JSON key is what the participant presses: game1's `{"B": 2}` puts the game's SPACE on the B key), and held keys combine. The env relabels the on-canvas hints to the pressed key; the instructions' Controls text is kept in sync with `controls` by hand. The curricula are keyboard curricula. Game1, game4, game7 and game8 also come in two for a Current Designs GMPD3 ([The rig file](https://github.com/hyruuk/fmri-gym/blob/main/docs/rig/rig-file.md)), each a curriculum and its `common/` file: `*-GMPD3-ABXY-nav` moves on the face buttons, and `*-GMPD3-stick-nav` on the stick, with the face buttons for the rest (game7's take cover and weapon keys have no button there). They play on a rig whose `"inputs"` list the GMPD3 or an Xbox controller.
 
 | game | `GAME_KEYS` order | reference |
 |---|---|---|
-| game1 | 0=LEFT, 1=RIGHT, 2=SPACE, 3=Z | [input.js](https://github.com/tomov/neuroimagym/blob/main/gym/aigamestore/game1/input.js) |
-| game2 | 0=LEFT, 1=RIGHT, 2=UP, 3=DOWN, 4=SPACE, 5=Z | [input.js](https://github.com/tomov/neuroimagym/blob/main/gym/aigamestore/game2/input.js) |
-| game3 | 0=W, 1=A, 2=S, 3=D, 4=LEFT, 5=RIGHT, 6=UP, 7=DOWN, 8=SPACE, 9=Z, 10=LSHIFT | [input.js](https://github.com/tomov/neuroimagym/blob/main/gym/aigamestore/game3/input.js) |
-| game4 | 0=SPACE, 1=UP | [input.js](https://github.com/tomov/neuroimagym/blob/main/gym/aigamestore/game4/input.js) |
-| game5 | 0=LEFT, 1=RIGHT, 2=UP | [controls.js](https://github.com/tomov/neuroimagym/blob/main/gym/aigamestore/game5/controls.js) |
-| game6 | 0=LEFT, 1=RIGHT, 2=UP, 3=SPACE, 4=Z | [input.js](https://github.com/tomov/neuroimagym/blob/main/gym/aigamestore/game6/input.js) |
-| game7 | 0=LEFT, 1=RIGHT, 2=UP, 3=DOWN, 4=Z, 5=SPACE, 6=LSHIFT, 7=1, 8=2, 9=3, 10=4, 11=5, 12=X (next weapon) | [input.js](https://github.com/tomov/neuroimagym/blob/main/gym/aigamestore/game7/input.js) |
-| game8 | 0=LEFT, 1=RIGHT, 2=SPACE, 3=Z | [input.js](https://github.com/tomov/neuroimagym/blob/main/gym/aigamestore/game8/input.js) |
-| game9 | 0=LEFT, 1=RIGHT, 2=UP, 3=DOWN, 4=Z, 5=SPACE, 6=LSHIFT | [input.js](https://github.com/tomov/neuroimagym/blob/main/gym/aigamestore/game9/input.js) |
-| game10 | 0=LEFT, 1=RIGHT, 2=UP, 3=DOWN, 4=LSHIFT, 5=SPACE, 6=Z | [game.js](https://github.com/tomov/neuroimagym/blob/main/gym/aigamestore/game10/game.js) |
+| game1 | 0=LEFT, 1=RIGHT, 2=SPACE, 3=Z | [input.js](https://github.com/hyruuk/fmri-gym/blob/main/gym/aigamestore/game1/input.js) |
+| game2 | 0=LEFT, 1=RIGHT, 2=UP, 3=DOWN, 4=SPACE, 5=Z | [input.js](https://github.com/hyruuk/fmri-gym/blob/main/gym/aigamestore/game2/input.js) |
+| game3 | 0=W, 1=A, 2=S, 3=D, 4=LEFT, 5=RIGHT, 6=UP, 7=DOWN, 8=SPACE, 9=Z, 10=LSHIFT | [input.js](https://github.com/hyruuk/fmri-gym/blob/main/gym/aigamestore/game3/input.js) |
+| game4 | 0=SPACE, 1=UP | [input.js](https://github.com/hyruuk/fmri-gym/blob/main/gym/aigamestore/game4/input.js) |
+| game5 | 0=LEFT, 1=RIGHT, 2=UP | [controls.js](https://github.com/hyruuk/fmri-gym/blob/main/gym/aigamestore/game5/controls.js) |
+| game6 | 0=LEFT, 1=RIGHT, 2=UP, 3=SPACE, 4=Z | [input.js](https://github.com/hyruuk/fmri-gym/blob/main/gym/aigamestore/game6/input.js) |
+| game7 | 0=LEFT, 1=RIGHT, 2=UP, 3=DOWN, 4=Z, 5=SPACE, 6=LSHIFT, 7=1, 8=2, 9=3, 10=4, 11=5, 12=X (next weapon) | [input.js](https://github.com/hyruuk/fmri-gym/blob/main/gym/aigamestore/game7/input.js) |
+| game8 | 0=LEFT, 1=RIGHT, 2=SPACE, 3=Z | [input.js](https://github.com/hyruuk/fmri-gym/blob/main/gym/aigamestore/game8/input.js) |
+| game9 | 0=LEFT, 1=RIGHT, 2=UP, 3=DOWN, 4=Z, 5=SPACE, 6=LSHIFT | [input.js](https://github.com/hyruuk/fmri-gym/blob/main/gym/aigamestore/game9/input.js) |
+| game10 | 0=LEFT, 1=RIGHT, 2=UP, 3=DOWN, 4=LSHIFT, 5=SPACE, 6=Z | [game.js](https://github.com/hyruuk/fmri-gym/blob/main/gym/aigamestore/game10/game.js) |
 
 ## Levels
 

@@ -175,7 +175,7 @@ Shared phases live in folders named `common`, which hold no curricula. Includes 
 
 A game phase's `controls` maps controls to the actions the environment's `step` takes, written in JSON. There is no default: the file says what every key and button does, and a phase without `controls` is refused.
 
-- A **control** is a name from [`humans/inputs/control_names.py`](https://github.com/tomov/neuroimagym/blob/main/humans/inputs/control_names.py): a keyboard key (`UP`, `SPACE`, `A` to `Z`, `0` to `9`, `KP0` to `KP9`, ...) or a controller's control (`CONTROLLER_BUTTON_A`, `CONTROLLER_AXIS_LEFTY_UP`, ...). Controls joined with `+` are a combination (`"UP+SPACE"`). A name no device has is refused, and so is an experimenter's key: RETURN, ESCAPE, the function keys `F1` to `F12` and the modifiers `LSHIFT`, `RSHIFT`, `LCTRL`, `RCTRL`, `LALT`, `RALT`.
+- A **control** is a name from [`humans/inputs/control_names.py`](https://github.com/hyruuk/fmri-gym/blob/main/humans/inputs/control_names.py): a keyboard key (`UP`, `SPACE`, `A` to `Z`, `0` to `9`, `KP0` to `KP9`, ...) or a controller's control (`CONTROLLER_BUTTON_A`, `CONTROLLER_AXIS_LEFTY_UP`, ...). Controls joined with `+` are a combination (`"UP+SPACE"`). A name no device has is refused, and so is an experimenter's key: RETURN, ESCAPE, the function keys `F1` to `F12` and the modifiers `LSHIFT`, `RSHIFT`, `LCTRL`, `RCTRL`, `LALT`, `RALT`.
 - The **action** follows the environment's action space, which picks the keymap:
 
 | action space | a control's value | `""`, nothing held |
@@ -218,20 +218,20 @@ The keys of a game phase beyond those above are read by its backend's adapter. `
 
 | backend | its keys |
 |---|---|
-| [`gym`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/gym/common/README.md) | `env_kwargs`; `import_module` (a module imported first, which registers the id); `legacy_gym` (`true`: an old-`gym` id, through shimmy) |
-| [`ale`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/ale/common/README.md) | `save_pixels` (also log the indexed screen) |
-| [`retro`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/retro/README.md) | `state` (a named savestate or level), `scenario`, `save_pixels` |
-| [`crafter`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/crafter/common/README.md) | `env_kwargs`, `show_achievements`, `cues`, `cue_overlay`; `game` is `Crafter-v0` or `CrafterMenu-v0` |
-| [`minihack`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/minihack/common/README.md) | `observation_keys` |
-| [`nethack`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/nethack/README.md) | `cell_px` (pixels per terminal cell, 10) |
-| [`vgdl`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/vgdl/common/README.md) | `level` (0), `block_size` (pixels per cell, 25), `repo` |
-| [`vizdoom`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/vizdoom/common/README.md) | `env_kwargs` |
-| [`coom`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/coom/common/README.md) | `env_kwargs` (`task`, `seed`, `audio_buffer_enabled`, `audio_efx`), `repo` |
-| [`baba`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/baba/README.md) | none |
-| [`baba_auto`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/baba_auto/common/README.md) | `repo` |
-| [`rushhour`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/rushhour/common/README.md) | `env_kwargs`; `game` is `RushHourHuman-v0` |
-| [`aigamestore`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/aigamestore/common/README.md) | `game_keys`, `frame_skip` (6), `headed`, `browser_channel` (`"chrome"`), `games_dir` |
-| [`arc3`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/arc3/common/README.md) | `environments_dir`, `cell_px` |
-| [`stk`](https://github.com/tomov/neuroimagym/blob/main/configs/curricula/stk/common/README.md) | `action_mode` (required), `track`, `laps`, `num_karts`, `difficulty`, `frame_skip` (2), `screensize` (`"640x360"`), `binary` |
+| [`gym`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/gym/common/README.md) | `env_kwargs`; `import_module` (a module imported first, which registers the id); `legacy_gym` (`true`: an old-`gym` id, through shimmy) |
+| [`ale`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/ale/common/README.md) | `save_pixels` (also log the indexed screen) |
+| [`retro`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/retro/README.md) | `state` (a named savestate or level), `scenario`, `save_pixels` |
+| [`crafter`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/crafter/common/README.md) | `env_kwargs`, `show_achievements`, `cues`, `cue_overlay`; `game` is `Crafter-v0` or `CrafterMenu-v0` |
+| [`minihack`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/minihack/common/README.md) | `observation_keys` |
+| [`nethack`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/nethack/README.md) | `cell_px` (pixels per terminal cell, 10) |
+| [`vgdl`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/vgdl/common/README.md) | `level` (0), `block_size` (pixels per cell, 25), `repo` |
+| [`vizdoom`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/vizdoom/common/README.md) | `env_kwargs` |
+| [`coom`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/coom/common/README.md) | `env_kwargs` (`task`, `seed`, `audio_buffer_enabled`, `audio_efx`), `repo` |
+| [`baba`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/baba/README.md) | none |
+| [`baba_auto`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/baba_auto/common/README.md) | `repo` |
+| [`rushhour`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/rushhour/common/README.md) | `env_kwargs`; `game` is `RushHourHuman-v0` |
+| [`aigamestore`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/aigamestore/common/README.md) | `game_keys`, `frame_skip` (6), `headed`, `browser_channel` (`"chrome"`), `games_dir` |
+| [`arc3`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/arc3/common/README.md) | `environments_dir`, `cell_px` |
+| [`stk`](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/stk/common/README.md) | `action_mode` (required), `track`, `laps`, `num_karts`, `difficulty`, `frame_skip` (2), `screensize` (`"640x360"`), `binary` |
 
 `repo` names a checkout of the game's repository other than the one under `external/` ([External checkouts](../setup/install.md#external-checkouts)).

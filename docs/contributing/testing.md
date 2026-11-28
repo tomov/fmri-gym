@@ -1,6 +1,6 @@
 # Tests and CI
 
-The test suite answers one question per backend: can a session be run on it and trusted afterwards? It plays each selected game through the chain a session depends on, and refuses to vouch for a backend it could not play. [`tests/README.md`](https://github.com/tomov/neuroimagym/blob/main/tests/README.md) is its own map; the [`testing` skill](https://github.com/tomov/neuroimagym/blob/main/.claude/skills/testing/SKILL.md) says how to read a failure.
+The test suite answers one question per backend: can a session be run on it and trusted afterwards? It plays each selected game through the chain a session depends on, and refuses to vouch for a backend it could not play. [`tests/README.md`](https://github.com/hyruuk/fmri-gym/blob/main/tests/README.md) is its own map; the [`testing` skill](https://github.com/hyruuk/fmri-gym/blob/main/.claude/skills/testing/SKILL.md) says how to read a failure.
 
 ```bash
 uv run pytest --changed             # before pushing: the backends the branch touches

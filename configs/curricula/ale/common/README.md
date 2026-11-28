@@ -1,6 +1,6 @@
 # Atari (ALE) curricula
 
-The `ale` backend's curricula: ten Atari 2600 games, one file each (300 s of play), and `all.json`, the ten for 15 s each. A game's file and `all.json` both include `common/<game>.json` (its env id, mode and fps) and state their own keys and duration ([Shared phases](https://github.com/tomov/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
+The `ale` backend's curricula: ten Atari 2600 games, one file each (300 s of play), and `all.json`, the ten for 15 s each. A game's file and `all.json` both include `common/<game>.json` (its env id, mode and fps) and state their own keys and duration ([Shared phases](https://github.com/hyruuk/fmri-gym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
 
 ## Setup
 
@@ -8,7 +8,7 @@ The `ale` backend's curricula: ten Atari 2600 games, one file each (300 s of pla
 
 ## Keys
 
-A phase's `controls` values are indices into the game's own action set, which differs per game. Read it with `gym.make("ALE/Pong-v5").unwrapped.get_action_meanings()` ([Controls](https://github.com/tomov/neuroimagym/blob/main/docs/reference/curriculum.md#controls)): for Pong, `['NOOP', 'FIRE', 'RIGHT', 'LEFT', 'RIGHTFIRE', 'LEFTFIRE']`, so RIGHT=2, LEFT=3, and `""` (no key held) is 0.
+A phase's `controls` values are indices into the game's own action set, which differs per game. Read it with `gym.make("ALE/Pong-v5").unwrapped.get_action_meanings()` ([Controls](https://github.com/hyruuk/fmri-gym/blob/main/docs/reference/curriculum.md#controls)): for Pong, `['NOOP', 'FIRE', 'RIGHT', 'LEFT', 'RIGHTFIRE', 'LEFTFIRE']`, so RIGHT=2, LEFT=3, and `""` (no key held) is 0.
 
 ## Curricula
 

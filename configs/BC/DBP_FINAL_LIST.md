@@ -9,7 +9,7 @@ The games settled on for the DBP study, and how each runs in **neuroimagym**. Al
 | Action/shooter | **COOM** | `vizdoom` (COOM's exact Doom engine) | `curricula/vizdoom/levels/defend_center.json` … (9 stock scenarios + 1 pair) | ✅ |
 | Action/shooter, Puzzle | **AI GameStore** | `aigamestore` (p5.js via headless browser) | `curricula/aigamestore/game1.json` … | ✅ |
 | Building/open-world | **Crafter** | `crafter` (crafter-gym, `gym/crafter/`, over crafter's old-gym env) | `curricula/crafter/levels/L4.json` | ✅ |
-| Building/open-world | **Craftium** | `gym` + `import_module` (Luanti voxel) | none (see [Games without a curriculum](https://github.com/tomov/neuroimagym/blob/main/docs/backends/index.md#games-without-a-curriculum)) | ✅ |
+| Building/open-world | **Craftium** | `gym` + `import_module` (Luanti voxel) | none (see [Games without a curriculum](https://github.com/hyruuk/fmri-gym/blob/main/docs/backends/index.md#games-without-a-curriculum)) | ✅ |
 | Puzzle | **Rush Hour** | `rushhour` (Go engine + colored board) | `curricula/rushhour/levels/easy.json` | ✅ |
 | Language | **Baba Is Auto** (Baba Is You original levels) | `baba_auto` (baba-auto-gym, `gym/baba_auto/`, over baba-is-auto's C++ engine) | `curricula/baba_auto/levels/baba_is_you.json`, `all.json` | ✅ |
 | Adventure | **MiniHack** | `minihack` | `curricula/minihack/levels/room5x5.json` | ✅ |

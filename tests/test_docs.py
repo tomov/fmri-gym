@@ -30,6 +30,7 @@ FORMER_NAMES = re.compile(r"fmri-play|fmri-ses|rig-setup|gamepad-calibration|ses
 #: How a line that mentions a former name says it is about the rename.
 ABOUT_THE_RENAME = re.compile(r"[Rr]enamed from|before 0\.2\.0|before version 0\.2\.0")
 _LINK = re.compile(r"\]\(([^)\s]+)\)")
+_URL = re.compile(r"https?://\S+")
 _FENCE = re.compile(r"^```(\w*)\n(.*?)^```", re.MULTILINE | re.DOTALL)
 
 
@@ -74,9 +75,27 @@ def test_every_page_is_in_the_site_menu():
 
 @pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
 def test_a_former_name_is_mentioned_only_to_say_what_it_became(document):
+    # An address is not a mention: the fork is still github.com/hyruuk/fmri-gym.
     stale = [line for line in document.read_text().splitlines()
-             if FORMER_NAMES.search(line) and not ABOUT_THE_RENAME.search(line)]
+             if FORMER_NAMES.search(_URL.sub("", line)) and not ABOUT_THE_RENAME.search(line)]
     assert not stale, f"{document.relative_to(REPO)}: {stale}"
+
+
+#: A link into the repository: a README beside the curricula, a source file, a page.
+_REPOSITORY_LINK = re.compile(r"https://github\.com/(?:tomov|hyruuk)/(?:fmri-gym|neuroimagym)/blob/main/")
+
+
+def test_every_link_into_the_repository_shares_one_address():
+    """Every link into the repository starts with tools/docs_tables.py's REPOSITORY_FILES, so
+    that moving the repository (the fork today, tomov's once it is neuroimagym) is one
+    constant and one substitution."""
+    tool = (REPO / "tools" / "docs_tables.py").read_text()
+    address = re.search(r'^REPOSITORY_FILES = "([^"]+)"', tool, re.MULTILINE)[1]
+    assert _REPOSITORY_LINK.fullmatch(address), address
+    documents = [*DOCUMENTS, *sorted((REPO / "configs").rglob("README.md"))]
+    elsewhere = {f"{d.relative_to(REPO)}: {link}" for d in documents
+                 for link in _REPOSITORY_LINK.findall(d.read_text()) if link != address}
+    assert not elsewhere, sorted(elsewhere)
 
 
 def test_the_generated_parts_are_what_the_code_gives():

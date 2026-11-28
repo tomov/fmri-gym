@@ -1,6 +1,6 @@
 # ARC-AGI-3 curricula
 
-The `arc3` backend's curricula: six [ARC-AGI-3](https://arcprize.org/arc-agi/3) games, turn-based puzzles in several levels, one file each. Every game phase includes `common/arc3.json` (the menu, the blocking mode, the turn-based pace) and states its game, keys and instructions ([Shared phases](https://github.com/tomov/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
+The `arc3` backend's curricula: six [ARC-AGI-3](https://arcprize.org/arc-agi/3) games, turn-based puzzles in several levels, one file each. Every game phase includes `common/arc3.json` (the menu, the blocking mode, the turn-based pace) and states its game, keys and instructions ([Shared phases](https://github.com/hyruuk/fmri-gym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
 
 ## Setup
 

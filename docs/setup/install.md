@@ -14,7 +14,7 @@ This page installs NeuroimaGym from its repository, with the games and the tools
 3. Clone the repository with the game repositories it pins, and install:
 
     ```bash
-    git clone --recursive https://github.com/tomov/neuroimagym
+    git clone --recursive https://github.com/hyruuk/fmri-gym
     cd neuroimagym
     uv sync --extra dbp --extra gui --extra triggers
     ```
