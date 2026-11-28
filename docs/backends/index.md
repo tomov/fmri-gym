@@ -24,6 +24,7 @@ Each backend's own documentation is the README beside its curricula: it says wha
 | `aigamestore` | `aigamestore` | yes | [AI GameStore curricula](aigamestore.md) |
 | `arc3` | `arc3` | yes | [ARC-AGI-3 curricula](arc3.md) |
 | `stk` | `stk` | no: the game renders through a real GL display, which a hosted runner lacks | [SuperTuxKart curricula](stk.md) |
+| `soccar` | `soccar` | yes | [Soccar curricula](soccar.md) |
 <!-- generated:backends end -->
 
 What each plays, and what it needs beyond its extra:
@@ -45,6 +46,7 @@ What each plays, and what it needs beyond its extra:
 | `aigamestore` | the ten AI GameStore browser games, stepped frame by frame | Google Chrome, or Playwright's Chromium |
 | `arc3` | ARC-AGI-3 grid puzzles | Python 3.12 or later; each game's files fetched once, with the network on (`uv run python -m arc3_gym <game>`); a game that needs a click is refused |
 | `stk` | SuperTuxKart races | a real OpenGL display; the game, downloaded on first use for Linux x86-64 and macOS; elsewhere, `STK_ENV_BIN` |
+| `soccar` | Soccar, Rocket League's game mode, 1v1, 2v2 or 3v3 against bots on a homemade arena | Python 3.11 or later. RocketSim's wheel: Apple-silicon macOS 14 or later, Linux, Windows x86-64. OpenGL 3.3, on Linux through Mesa's EGL (`libegl1 libegl-mesa0 libgl1-mesa-dri`), with no display |
 
 `aigamestore` also answers to the name `p5`. [External checkouts](../setup/install.md#external-checkouts) describes the checkouts, and [Outside the repository](../setup/install.md#outside-the-repository) the variables.
 

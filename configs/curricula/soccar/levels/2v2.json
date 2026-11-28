@@ -1,0 +1,9 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/soccar.json",
+      "env_kwargs": {"team_size": 2},
+      "instructions": {"title": "Soccar: 2v2"}
+    }
+  ]
+}

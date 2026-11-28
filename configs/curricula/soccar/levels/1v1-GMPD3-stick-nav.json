@@ -1,0 +1,8 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/soccar-GMPD3-stick-nav.json",
+      "instructions": {"title": "Soccar: 1v1"}
+    }
+  ]
+}
