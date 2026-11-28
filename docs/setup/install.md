@@ -1,6 +1,6 @@
 # Installation
 
-This page installs neuroimagym from its repository, with the games and the tools a lab uses. At the end, `uv run neuroimagym` lists the commands and the test suite plays a game on this machine.
+This page installs NeuroimaGym from its repository, with the games and the tools a lab uses. At the end, `uv run neuroimagym` lists the commands and the test suite plays a game on this machine.
 
 ## Install
 

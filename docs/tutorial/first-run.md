@@ -1,6 +1,6 @@
 # Your first run
 
-In this tutorial you make a mock rig, play a MiniHack level on it, play it again the way a session plays it, and read the data the runs wrote. It takes about ten minutes on any computer with neuroimagym [installed](../setup/install.md); MiniHack comes with the `dbp` extra.
+In this tutorial you make a mock rig, play a MiniHack level on it, play it again the way a session plays it, and read the data the runs wrote. It takes about ten minutes on any computer with NeuroimaGym [installed](../setup/install.md); MiniHack comes with the `dbp` extra.
 
 ## 1. Make a mock rig
 
@@ -77,7 +77,7 @@ uv run python -m json.tool data/sub-test/ses-001/beh/sub-test_ses-001_task-minih
 | `curriculum` | the phases as played, each with its seed, and the shared phase each includes written out |
 | `rig` | the rig file as the run read it, every default written out |
 | `dummy_trigger` | `true`: a test run |
-| `versions` | neuroimagym's version and commit (`-dirty` when the code was edited), Python, numpy, pygame, SDL |
+| `versions` | NeuroimaGym's version and commit (`-dirty` when the code was edited), Python, numpy, pygame, SDL |
 | `phases` | each phase played: its onset and offset in seconds from the trigger, the block's outcomes, its folder |
 
 How a run ended is the last line of its log: `tail -n 1` on `pygame_events.jsonl` shows a `run_end` line whose `how` is `finished` for the first run and `quit` for the second. Every field is described in [Output and data format](../data/output.md).

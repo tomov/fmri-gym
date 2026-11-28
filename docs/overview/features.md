@@ -1,6 +1,6 @@
 # Features
 
-What neuroimagym does, item by item. Each item links to the page that explains it.
+What NeuroimaGym does, item by item. Each item links to the page that explains it.
 
 ## Playing
 

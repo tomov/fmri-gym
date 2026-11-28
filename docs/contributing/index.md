@@ -1,6 +1,6 @@
 # Contributing
 
-This page says how to change neuroimagym: what to change where, how to set a checkout up for it, the three checks before every push, and what a pull request says. The rules every change follows, by people and coding agents alike, are in [`AGENTS.md`](https://github.com/tomov/neuroimagym/blob/main/AGENTS.md); read it before writing code.
+This page says how to change NeuroimaGym: what to change where, how to set a checkout up for it, the three checks before every push, and what a pull request says. The rules every change follows, by people and coding agents alike, are in [`AGENTS.md`](https://github.com/tomov/neuroimagym/blob/main/AGENTS.md); read it before writing code.
 
 ## What goes where
 

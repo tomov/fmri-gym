@@ -1,7 +1,7 @@
 # The documentation website, built from the Markdown files in docs/.
 # Preview it on your computer:  uvx --with mkdocs-material --with mkdocs-print-site-plugin mkdocs serve
 # Build the HTML and PDF versions:  ./build_docs.sh
-site_name: neuroimagym
+site_name: NeuroimaGym
 site_description: Any Gymnasium-compatible game as a neuroimaging task, for people and for models
 repo_url: https://github.com/tomov/neuroimagym
 edit_uri: edit/main/docs/

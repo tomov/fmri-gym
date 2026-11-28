@@ -72,7 +72,7 @@ uv run python agents/agent_replay.py --block data/sub-01/ses-001/beh/<run>/<bloc
 | `--max-steps` | the whole block | stop after this many frames |
 | `--token-budget` | `8000` | the notes' size cap, in estimated tokens: past it the oldest are dropped, the last ten kept; `0` keeps them all |
 
-Each backend needs packages beyond neuroimagym's, listed in `agents/vlm/backends/requirements.txt`. Install them with `uv pip install`; they are not in the lock file, so the next `uv sync` removes them.
+Each backend needs packages beyond NeuroimaGym's, listed in `agents/vlm/backends/requirements.txt`. Install them with `uv pip install`; they are not in the lock file, so the next `uv sync` removes them.
 
 ## When it fails
 

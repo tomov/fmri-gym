@@ -152,7 +152,7 @@ Another experiment program on the same setup can take its screen, geometry and t
 
 A minimal rig file leaves most keys out: `configs/examples/rigs/minimal.json` holds a screen geometry and nothing else. A program that reads the file must apply the defaults a run applies (`DEFAULTS` in [`humans/config/rig.py`](https://github.com/tomov/neuroimagym/blob/main/humans/config/rig.py), and the trigger defaults in [`humans/sync/triggers.py`](https://github.com/tomov/neuroimagym/blob/main/humans/sync/triggers.py)), or require the keys it reads and refuse a file without them. The geometry has no default: refuse a rig without one, never assume one.
 
-A program in Python can let neuroimagym read the file: `RigConfig.open(<path>)`, in `humans/config/rig.py`, checks it as a run does, refusing what a run refuses, and fills in every default; its `record()` is the rig with every default written out, as a run's manifest keeps it.
+A program in Python can let NeuroimaGym read the file: `RigConfig.open(<path>)`, in `humans/config/rig.py`, checks it as a run does, refusing what a run refuses, and fills in every default; its `record()` is the rig with every default written out, as a run's manifest keeps it.
 
 TODO: a JSON Schema of the rig file is planned, for programs in other languages to check a file against.
 

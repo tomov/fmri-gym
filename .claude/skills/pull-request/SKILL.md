@@ -1,6 +1,6 @@
 ---
 name: pull-request
-description: Take an neuroimagym change from a branch to a merged pull request on tomov/neuroimagym: the worktree, the local test run, the lint, what the PR description must say (core changes, backends not played locally), draft versus ready for review, and watching CI. Use when asked to open, update or finish a PR, or to push a branch.
+description: Take a NeuroimaGym change from a branch to a merged pull request on tomov/neuroimagym: the worktree, the local test run, the lint, what the PR description must say (core changes, backends not played locally), draft versus ready for review, and watching CI. Use when asked to open, update or finish a PR, or to push a branch.
 ---
 
 # From a branch to a merged PR

@@ -6,7 +6,7 @@ neuroimagym plays **environments** to **participants** in fMRI, MEG, EEG and beh
 
 **Environment.** A task with the [Gymnasium](https://gymnasium.farama.org) interface: it is reset with a seed, then stepped with actions, and each step gives a new frame. Most environments are games: Atari and console games, first-person games, puzzles, open-world games. The environment knows nothing about the experiment; everything about scanners, participants and triggers lives around it.
 
-**Backend.** neuroimagym's integration of one engine that produces environments: an emulator, a game engine, a browser. Each phase of a curriculum names its backend (`"backend": "vizdoom"`). The [backends](../backends/index.md) are listed with what each needs.
+**Backend.** NeuroimaGym's integration of one engine that produces environments: an emulator, a game engine, a browser. Each phase of a curriculum names its backend (`"backend": "vizdoom"`). The [backends](../backends/index.md) are listed with what each needs.
 
 **Step.** One transition of an environment, shown as one frame. An environment advances in steps in one of two ways:
 
@@ -61,7 +61,7 @@ Neither the curriculum nor the rig names the other: the same curriculum plays on
 
 | Say | Not | Because |
 |---|---|---|
-| backend | platform, family, engine | an engine is the program that runs the game; the backend is neuroimagym's integration of it |
+| backend | platform, family, engine | an engine is the program that runs the game; the backend is NeuroimaGym's integration of it |
 | curriculum | config | "config" could be any file; a curriculum is the file a run plays |
 | participant | subject (except in BIDS labels: `sub-`, `--subject`) | the person, as opposed to the label |
 | control | key (for a button or a stick) | a key is a keyboard's; a control is any device's |

@@ -58,7 +58,7 @@ The manifest is written first, as soon as the run's folder is made. It is rewrit
 | `dummy_trigger`, `skip_load_games` | the test switches |
 | `duration`, `loop` | the run's `--duration` and `--loop` |
 | `resumed_from` | for a run with `--resume`, the run it carried on and where; `null` otherwise |
-| `versions` | neuroimagym's version, its git commit (`-dirty` when files were edited), and the versions of Python, numpy, pygame and SDL |
+| `versions` | NeuroimaGym's version, its git commit (`-dirty` when files were edited), and the versions of Python, numpy, pygame and SDL |
 | `platform` | the operating system, the machine, its host name, and the clock behind `perf_counter` |
 | `audio` | the sound output, its measured delay and the delay chosen, or that sound is off |
 | `inputs` | the input devices opened, each controller with its calibration file and that file's contents, and any joystick ignored |

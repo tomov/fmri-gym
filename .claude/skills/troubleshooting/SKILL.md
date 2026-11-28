@@ -1,6 +1,6 @@
 ---
 name: troubleshooting
-description: What to do when neuroimagym play, neuroimagym rig, neuroimagym gamepad or a session script stops before the run starts, or neuroimagym record stops, or neuroimagym parse-logs writes nothing, with an error about the rig file, the curriculum, a controller or its calibration, the triggers, the audio output, a game that cannot start, --resume or --loop. Use when a run refuses to start, when asked what an neuroimagym error means, or how to fix one.
+description: What to do when neuroimagym play, neuroimagym rig, neuroimagym gamepad or a session script stops before the run starts, or neuroimagym record stops, or neuroimagym parse-logs writes nothing, with an error about the rig file, the curriculum, a controller or its calibration, the triggers, the audio output, a game that cannot start, --resume or --loop. Use when a run refuses to start, when asked what a NeuroimaGym error means, or how to fix one.
 ---
 
 # When a run will not start

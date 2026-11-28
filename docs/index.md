@@ -1,4 +1,4 @@
-# neuroimagym
+# NeuroimaGym
 
 neuroimagym plays any Gymnasium-compatible game to a participant in an fMRI, MEG, EEG or behavioural session, and records every frame, press, flip and trigger, so that each moment of a run can be placed on the brain recording's time and every run can be replayed exactly. Artificial agents play the same curricula, with the same seeds and the same records.
 

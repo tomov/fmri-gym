@@ -11,7 +11,7 @@ uv run neuroimagym play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig c
 uv run neuroimagym play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/rushhour/all.json          # the program's session, then the rest of the library's first block: 49 puzzles, one block each
 ```
 
-To develop Rush-Hour and neuroimagym together, install the package editable from a Rush-Hour checkout and point at the engine built there, which the adapter then uses. The engine's default Go build is headless (no SDL, no C toolchain), so it needs only the Go compiler:
+To develop Rush-Hour and NeuroimaGym together, install the package editable from a Rush-Hour checkout and point at the engine built there, which the adapter then uses. The engine's default Go build is headless (no SDL, no C toolchain), so it needs only the Go compiler:
 
 ```bash
 RH=/path/to/Rush-Hour

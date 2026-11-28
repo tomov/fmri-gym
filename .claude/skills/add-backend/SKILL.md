@@ -1,6 +1,6 @@
 ---
 name: add-backend
-description: Add a new game engine (backend) to neuroimagym, or wrap a game that has no Gymnasium env: the adapter, the gym/ package, the config, the pyproject extra, the tests row, and the traps that make a backend look fine and replay wrong. Use when asked to add, port or wire up a game.
+description: Add a new game engine (backend) to NeuroimaGym, or wrap a game that has no Gymnasium env: the adapter, the gym/ package, the config, the pyproject extra, the tests row, and the traps that make a backend look fine and replay wrong. Use when asked to add, port or wire up a game.
 ---
 
 # Adding a backend

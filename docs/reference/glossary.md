@@ -10,9 +10,9 @@ The words of this documentation, in alphabetical order. [Concepts](../overview/c
 
 **Agent.** An artificial policy that plays a curriculum, as opposed to a participant. See [Playing with a model](../agents/models.md).
 
-**Backend.** neuroimagym's integration of one engine that produces environments: an emulator, a game engine, a browser. A phase names it (`"backend"`). See [Backends](../backends/index.md).
+**Backend.** NeuroimaGym's integration of one engine that produces environments: an emulator, a game engine, a browser. A phase names it (`"backend"`). See [Backends](../backends/index.md).
 
-**BIDS.** The Brain Imaging Data Structure, the layout neuroimagym's data follows and the format `neuroimagym parse-logs` writes. See [From the logs to BIDS](../data/parse-logs.md).
+**BIDS.** The Brain Imaging Data Structure, the layout NeuroimaGym's data follows and the format `neuroimagym parse-logs` writes. See [From the logs to BIDS](../data/parse-logs.md).
 
 **Block.** An environment phase as played in a run, with its own folder of logs.
 

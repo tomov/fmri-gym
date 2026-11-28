@@ -1,6 +1,6 @@
 # Session launchers
 
-A session launcher runs a [session script](session-scripts.md) for you: it starts each run, shows which runs are done, and logs them. This page compares the two launchers, shows how each takes a session script, and lists where they and neuroimagym's scripts do not fit together yet. You do not need a launcher: `sh <script>` plays a whole session on its own.
+A session launcher runs a [session script](session-scripts.md) for you: it starts each run, shows which runs are done, and logs them. This page compares the two launchers, shows how each takes a session script, and lists where they and NeuroimaGym's scripts do not fit together yet. You do not need a launcher: `sh <script>` plays a whole session on its own.
 
 ## What each adds
 
@@ -33,6 +33,6 @@ Each line below the script's `# Runs, one per line` marker becomes an entry. A s
 - For the same reason, the head's recording lines start a recording before each entry and stop it after the entry. Each run gets a recording of its own, and so does the check when the session opens; nothing records the time between runs.
 - session-menu refuses to play an entry from a script that sets the participant plainly (`SUBJECT=sub-01`), as the committed examples do, because that would replace the participant typed into the menu. It marks the entry `✗ exit 3`. A run quit with CTRL+ESCAPE is also marked `✗ exit 3`; the terminal shows which of the two happened.
 - When a script's file name starts with `sub-<ID>`, session-menu fills its participant field with `<ID>` alone (`01` for `sub-01_...`). `neuroimagym play` refuses that, so type the whole label over it.
-- The scheduler loads back only the scripts it recognises by its own header line, which a script written from neuroimagym's examples does not have. Neither a session it runs nor a script it saves starts the [session recording](recording.md). It writes and runs each neuroimagym run with the command of the versions before 0.2.0, which version 0.2.0 does not install.
+- The scheduler loads back only the scripts it recognises by its own header line, which a script written from neuroimagym's examples does not have. Neither a session it runs nor a script it saves starts the [session recording](recording.md). It writes and runs each NeuroimaGym run with the command of the versions before 0.2.0, which version 0.2.0 does not install.
 
-TODO: aligning both launchers with neuroimagym's session scripts is planned, so that both play a script written from the examples as it is, recording included.
+TODO: aligning both launchers with NeuroimaGym's session scripts is planned, so that both play a script written from the examples as it is, recording included.

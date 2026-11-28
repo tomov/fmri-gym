@@ -1,4 +1,4 @@
-# Contributing to neuroimagym (humans and agents)
+# Contributing to NeuroimaGym (humans and agents)
 
 Please read this before writing code.
 

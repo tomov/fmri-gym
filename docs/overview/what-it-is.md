@@ -2,7 +2,7 @@
 
 ## What it is
 
-neuroimagym is software for neuroimaging experiments in which a participant plays: a game, a puzzle, any task written as a [Gymnasium](https://gymnasium.farama.org) environment. It runs in fMRI, MEG, EEG and behavioural sessions, on Linux, macOS and Windows (a few backends are not available on all three: see [Backends](../backends/index.md)).
+NeuroimaGym is software for neuroimaging experiments in which a participant plays: a game, a puzzle, any task written as a [Gymnasium](https://gymnasium.farama.org) environment. It runs in fMRI, MEG, EEG and behavioural sessions, on Linux, macOS and Windows (a few backends are not available on all three: see [Backends](../backends/index.md)).
 
 It does three things around the environment.
 

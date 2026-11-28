@@ -1,4 +1,4 @@
-# neuroimagym
+# NeuroimaGym
 
 **Any Gymnasium-compatible game as a neuroimaging task.** A participant plays it in an fMRI, MEG, EEG or behavioural session; every frame, press, flip and trigger is recorded, every run replays bit for bit, and artificial agents play the same curricula with the same seeds and records.
 
@@ -64,4 +64,4 @@ To preview the site: `uvx --with mkdocs-material --with mkdocs-print-site-plugin
 
 ## Licence and citation
 
-The licence is not chosen yet. A methods paper describing neuroimagym is in preparation.
+The licence is not chosen yet. A methods paper describing NeuroimaGym is in preparation.
