@@ -96,7 +96,18 @@ def _stk() -> str | None:
             "STK_ENV_BIN names a binary of your own")
 
 
-_RUNTIME_NEEDS = {"aigamestore": _chrome, "arc3": _arc3_files, "stk": _stk}
+def _stepmania() -> str | None:
+    """stepmania needs the game: a pack for this platform, or a build of its own."""
+    if os.environ.get("ITGMANIA_GYM_BIN"):
+        return None
+    if (platform.system(), platform.machine()) in (("Darwin", "arm64"), ("Linux", "x86_64")):
+        return None
+    return (f"itgmania-gym has no game pack for {platform.system()} {platform.machine()}; "
+            "ITGMANIA_GYM_BIN names a build of your own")
+
+
+_RUNTIME_NEEDS = {"aigamestore": _chrome, "arc3": _arc3_files, "stk": _stk,
+                  "stepmania": _stepmania}
 
 _C = "configs/curricula/"
 BACKENDS: dict[str, Backend] = {b.name: b for b in (
@@ -130,6 +141,11 @@ BACKENDS: dict[str, Backend] = {b.name: b for b in (
     Backend("arc3", "arc3", "arc3_gym", (_C + "arc3/levels/ls20.json",), gym_dirs=("arc3",)),
     Backend("stk", "stk", "stk_gym", (_C + "stk/levels/hacienda.json",),
             ci="the game renders through a real GL display, which a hosted runner lacks",
+            needs_display=True),
+    Backend("stepmania", "stepmania", "itgmania_gym", (_C + "stepmania/levels/mechatribe.json",),
+            gym_dirs=("replay_state",),
+            ci="the game needs an OpenGL display (xvfb-run on a hosted runner), which these "
+               "jobs do not start",
             needs_display=True),
 )}
 

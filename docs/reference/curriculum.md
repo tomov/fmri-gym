@@ -233,5 +233,6 @@ The backend's adapter reads the other keys of a game phase. For the backends tha
 | [`aigamestore`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/aigamestore/common/README.md) | `game_keys`, `frame_skip` (6), `headed`, `browser_channel` (`"chrome"`), `games_dir` |
 | [`arc3`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/arc3/common/README.md) | `environments_dir`, `cell_px` |
 | [`stk`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/stk/common/README.md) | `action_mode` (required), `track`, `laps`, `num_karts`, `difficulty`, `frame_skip` (2), `screensize` (`"640x360"`), `binary` |
+| [`stepmania`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/stepmania/common/README.md) | `env_kwargs` (`song`, `difficulty`, `speed`, `fail`, `music_rate`, `mods`, `theme`, `game_mode`, `prefs`, `songs_dir`, `screensize`); `game` is `itgmania` |
 
 `repo` names a checkout of the game's repository other than the one under `external/` ([External checkouts](../setup/install.md#external-checkouts)).

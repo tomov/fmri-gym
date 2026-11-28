@@ -99,7 +99,7 @@ No extra is installed by default: a plain `uv sync` installs the engine-agnostic
 | `tilematch` | `tile-match-gym` |
 | `triggers` | `pylsl`, `pyserial`, `pyparallel`, `hidapi`: the trigger lines ([Triggers and sync](../rig/triggers.md)) |
 | `gui` | PySide6: the window of `nigym rig` |
-| `dbp` | a set of games one study uses: `vizdoom`, `coom`, `aigamestore`, `crafter`, `rushhour`, `baba_auto`, `minihack`, `stk` |
+| `dbp` | a set of games one study uses: `vizdoom`, `coom`, `aigamestore`, `crafter`, `rushhour`, `baba_auto`, `minihack`, `stk`, `stepmania` |
 | `all` | every extra above but `baba` |
 
 Extras combine: `uv sync --extra dbp --extra vgdl --extra gui`.

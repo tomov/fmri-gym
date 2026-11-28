@@ -47,6 +47,9 @@ def get_adapter(backend: str, spec: dict, latency: Latency | None = None) -> Env
     if backend == "rushhour":
         from .rushhour import RushHourAdapter
         return RushHourAdapter(spec, latency)
+    if backend == "stepmania":
+        from .stepmania import StepManiaAdapter
+        return StepManiaAdapter(spec, latency)
     if backend == "baba":
         from .baba import BabaAdapter
         return BabaAdapter(spec, latency)

@@ -1219,6 +1219,29 @@ wheels = [
 ]
 
 [[package]]
+name = "itgmania-gym"
+version = "0.1.0"
+source = { url = "https://github.com/hyruuk/itgmania/releases/download/gym-v0.1.0/itgmania_gym-0.1.0-py3-none-any.whl" }
+dependencies = [
+    { name = "gymnasium" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+]
+wheels = [
+    { url = "https://github.com/hyruuk/itgmania/releases/download/gym-v0.1.0/itgmania_gym-0.1.0-py3-none-any.whl", hash = "sha256:9dde5d75b5a812620a5ff4c26f725aaadaca1e452172ac3195629616007f9c14" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "gymnasium", specifier = ">=1.0" },
+    { name = "numpy", specifier = ">=1.21" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0" },
+    { name = "pytest-timeout", marker = "extra == 'dev'", specifier = ">=2.0" },
+]
+provides-extras = ["dev"]
+
+[[package]]
 name = "itsdangerous"
 version = "2.2.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1629,6 +1652,7 @@ all = [
     { name = "crafter-gym" },
     { name = "gymnasium", extra = ["mujoco"] },
     { name = "hidapi" },
+    { name = "itgmania-gym" },
     { name = "minihack" },
     { name = "minihack-levels" },
     { name = "nle" },
@@ -1674,6 +1698,7 @@ dbp = [
     { name = "baba-auto-gym" },
     { name = "coom-gym" },
     { name = "crafter-gym" },
+    { name = "itgmania-gym" },
     { name = "minihack" },
     { name = "minihack-levels" },
     { name = "nle" },
@@ -1709,6 +1734,10 @@ rushhour = [
 ]
 shimmy = [
     { name = "shimmy" },
+]
+stepmania = [
+    { name = "itgmania-gym" },
+    { name = "replay-state-gym" },
 ]
 stk = [
     { name = "supertuxkart-gym" },
@@ -1754,11 +1783,12 @@ requires-dist = [
     { name = "gymnasium", extras = ["mujoco"], marker = "extra == 'mujoco'" },
     { name = "h5py" },
     { name = "hidapi", marker = "extra == 'triggers'" },
+    { name = "itgmania-gym", marker = "extra == 'stepmania'", url = "https://github.com/hyruuk/itgmania/releases/download/gym-v0.1.0/itgmania_gym-0.1.0-py3-none-any.whl" },
     { name = "minihack", marker = "extra == 'minihack'" },
     { name = "minihack-levels", marker = "extra == 'minihack'", editable = "gym/minihack" },
     { name = "minihack-levels", marker = "extra == 'nethack'", editable = "gym/minihack" },
     { name = "neuroimagym", extras = ["dbp", "ale", "retro", "nethack", "vgdl", "arc3", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui"], marker = "extra == 'all'" },
-    { name = "neuroimagym", extras = ["vizdoom", "coom", "aigamestore", "crafter", "rushhour", "baba-auto", "minihack", "stk"], marker = "extra == 'dbp'" },
+    { name = "neuroimagym", extras = ["vizdoom", "coom", "aigamestore", "crafter", "rushhour", "baba-auto", "minihack", "stk", "stepmania"], marker = "extra == 'dbp'" },
     { name = "nle", marker = "extra == 'minihack'", specifier = ">=1.3" },
     { name = "nle", marker = "extra == 'nethack'", specifier = ">=1.3" },
     { name = "numpy" },
@@ -1776,6 +1806,7 @@ requires-dist = [
     { name = "replay-state-gym", marker = "extra == 'minihack'", editable = "gym/replay_state" },
     { name = "replay-state-gym", marker = "extra == 'nethack'", editable = "gym/replay_state" },
     { name = "replay-state-gym", marker = "extra == 'rushhour'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'stepmania'", editable = "gym/replay_state" },
     { name = "replay-state-gym", marker = "extra == 'vizdoom'", editable = "gym/replay_state" },
     { name = "rushhour-gym", marker = "extra == 'rushhour'", specifier = ">=0.8.0" },
     { name = "setuptools", specifier = "<81" },
@@ -1789,7 +1820,7 @@ requires-dist = [
     { name = "vizdoom-gym", marker = "extra == 'coom'", editable = "gym/vizdoom" },
     { name = "vizdoom-gym", marker = "extra == 'vizdoom'", editable = "gym/vizdoom" },
 ]
-provides-extras = ["ale", "retro", "crafter", "baba", "baba-auto", "vgdl", "minihack", "nethack", "aigamestore", "arc3", "vizdoom", "coom", "rushhour", "stk", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui", "dbp", "all"]
+provides-extras = ["ale", "retro", "crafter", "baba", "baba-auto", "vgdl", "minihack", "nethack", "aigamestore", "arc3", "vizdoom", "coom", "rushhour", "stk", "stepmania", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui", "dbp", "all"]
 
 [package.metadata.requires-dev]
 dev = [

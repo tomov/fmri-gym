@@ -1,0 +1,8 @@
+{
+  "type": "game", "backend": "stepmania", "game": "itgmania",
+  "instructions": {"align": "left", "controls_to_dismiss": ["SPACE"]},
+  "controls": {"Z": 0, "X": 1, "C": 2, "V": 3},
+  "env_kwargs": {"difficulty": "Medium", "speed": "M250", "fail": "off", "screensize": "854x480", "game_mode": "ITG"},
+  "seed": 1, "mode": "episode", "n_episodes": 1, "duration": 240.0,
+  "fps": 60, "frame_stride": 60
+}
