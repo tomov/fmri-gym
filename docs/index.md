@@ -7,7 +7,7 @@ New here? Read [What it is](overview/what-it-is.md) and [Concepts](overview/conc
 ## 1. Install
 
 ```bash
-git clone --recursive https://github.com/hyruuk/fmri-gym
+git clone --recursive https://github.com/hyruuk/neuroimagym
 cd neuroimagym
 uv sync --extra dbp --extra gui --extra triggers
 ```

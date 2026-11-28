@@ -16,7 +16,7 @@ A controller SDL has a mapping for is read through that mapping, since its raw b
 
 ## Control names
 
-A control has one name, the same on every device that has it, after pygame's constant for it. The full list is [`humans/inputs/control_names.py`](https://github.com/hyruuk/fmri-gym/blob/main/humans/inputs/control_names.py).
+A control has one name, the same on every device that has it, after pygame's constant for it. The full list is [`humans/inputs/control_names.py`](https://github.com/hyruuk/neuroimagym/blob/main/humans/inputs/control_names.py).
 
 | Control | Its name | Its value |
 |---|---|---|

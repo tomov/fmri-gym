@@ -145,12 +145,12 @@ Another experiment program on the same setup can take its screen, geometry and t
 | the participant's monitor | `screen.monitor` | an index, 0 the first |
 | the image's size, and the eye's distance to it | `screen.geometry.width_cm`, `height_cm`, `distance_cm` | centimetres |
 | how a run starts | `triggers.sync.mode` | `wait`, `send` or `none` |
-| the key the scanner's trigger box types | `triggers.sync.key` | a key's name as [`humans/inputs/control_names.py`](https://github.com/hyruuk/fmri-gym/blob/main/humans/inputs/control_names.py) writes it: `EQUALS`, `5` |
+| the key the scanner's trigger box types | `triggers.sync.key` | a key's name as [`humans/inputs/control_names.py`](https://github.com/hyruuk/neuroimagym/blob/main/humans/inputs/control_names.py) writes it: `EQUALS`, `5` |
 | the trigger line | `triggers.backend`, `triggers.port` | a backend's name; a port |
 | the fixations | `start_fixation`, `end_fixation` | seconds, or `null` for none |
 | the eye tracker | `eyelink.host_ip` | an IP address |
 
-A minimal rig file leaves most keys out: `configs/examples/rigs/minimal.json` holds a screen geometry and nothing else. A program that reads the file must apply the defaults a run applies (`DEFAULTS` in [`humans/config/rig.py`](https://github.com/hyruuk/fmri-gym/blob/main/humans/config/rig.py), and the trigger defaults in [`humans/sync/triggers.py`](https://github.com/hyruuk/fmri-gym/blob/main/humans/sync/triggers.py)), or require the keys it reads and refuse a file without them. The geometry has no default: refuse a rig without one, never assume one.
+A minimal rig file leaves most keys out: `configs/examples/rigs/minimal.json` holds a screen geometry and nothing else. A program that reads the file must apply the defaults a run applies (`DEFAULTS` in [`humans/config/rig.py`](https://github.com/hyruuk/neuroimagym/blob/main/humans/config/rig.py), and the trigger defaults in [`humans/sync/triggers.py`](https://github.com/hyruuk/neuroimagym/blob/main/humans/sync/triggers.py)), or require the keys it reads and refuse a file without them. The geometry has no default: refuse a rig without one, never assume one.
 
 A program in Python can let NeuroimaGym read the file: `RigConfig.open(<path>)`, in `humans/config/rig.py`, checks it as a run does, refusing what a run refuses, and fills in every default; its `record()` is the rig with every default written out, as a run's manifest keeps it.
 

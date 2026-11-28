@@ -27,7 +27,7 @@ from tests.backends import BACKENDS  # noqa: E402
 #: The width help text is wrapped at, whatever the terminal, so every machine writes the same.
 HELP_WIDTH = 100
 #: Where a repository file is read on the web, for a page of the site that links to it.
-REPOSITORY_FILES = "https://github.com/hyruuk/fmri-gym/blob/main/"
+REPOSITORY_FILES = "https://github.com/hyruuk/neuroimagym/blob/main/"
 
 
 def cli_reference() -> str:

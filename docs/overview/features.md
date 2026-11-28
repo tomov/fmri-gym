@@ -67,4 +67,4 @@ What NeuroimaGym does, item by item. Each item links to the page that explains i
 
 ## Experimental
 
-- A controller for OBS, to compare screen recordings with the run's own record ([`tools/recording_obs.md`](https://github.com/hyruuk/fmri-gym/blob/main/tools/recording_obs.md)).
+- A controller for OBS, to compare screen recordings with the run's own record ([`tools/recording_obs.md`](https://github.com/hyruuk/neuroimagym/blob/main/tools/recording_obs.md)).

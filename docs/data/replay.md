@@ -22,7 +22,7 @@ A **savestate** is a snapshot from which an environment is restored exactly. The
 
 ## Savestates by replay
 
-Most engines keep their state where Python cannot reach it (a library loaded for each environment, a game process, a browser page) and offer no snapshot. Every one of them is deterministic, though, from its reset's seed and its actions. For those engines, `ReplayState`, from the package `replay_state_gym` in [`gym/replay_state/`](https://github.com/hyruuk/fmri-gym/blob/main/gym/replay_state/README.md), wraps the environment. It records the episode's seed and every action: `get_state()` returns them as bytes, and `set_state()` resets with that seed and replays the actions.
+Most engines keep their state where Python cannot reach it (a library loaded for each environment, a game process, a browser page) and offer no snapshot. Every one of them is deterministic, though, from its reset's seed and its actions. For those engines, `ReplayState`, from the package `replay_state_gym` in [`gym/replay_state/`](https://github.com/hyruuk/neuroimagym/blob/main/gym/replay_state/README.md), wraps the environment. It records the episode's seed and every action: `get_state()` returns them as bytes, and `set_state()` resets with that seed and replays the actions.
 
 A restore by replay costs one reset and one step per recorded action, and the state grows with the episode. So these backends write no savestate in their `frame` lines. They write one at the end of the block instead, in the `block_end` line's `extra.state`. If the run crashes inside such a block, the block has no savestate, but it still replays from its seeds and actions.
 

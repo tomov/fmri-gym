@@ -40,7 +40,7 @@ It prints the refresh rate, the flip intervals and a verdict. If flips are not l
 
 ## Pacing
 
-In a fixed-rate block, the steps are paced from the flip that shows each episode's first frame: one step every `1/fps` seconds. A flip that lands more than a frame behind schedule, after a stall, restarts the schedule from that flip. The lost time is not caught up with a burst of short frames, so the participant never sees the game run fast. Each restart is a `pacing_reset` line in the block's log, with how late the flip was, and `n_pacing_resets` counts them per episode and per block. A clean block has none. Why frames sometimes fall behind is still being investigated ([issue #43](https://github.com/hyruuk/fmri-gym/issues/43)).
+In a fixed-rate block, the steps are paced from the flip that shows each episode's first frame: one step every `1/fps` seconds. A flip that lands more than a frame behind schedule, after a stall, restarts the schedule from that flip. The lost time is not caught up with a burst of short frames, so the participant never sees the game run fast. Each restart is a `pacing_reset` line in the block's log, with how late the flip was, and `n_pacing_resets` counts them per episode and per block. A clean block has none. Why frames sometimes fall behind is still being investigated ([issue #43](https://github.com/hyruuk/neuroimagym/issues/43)).
 
 A turn-based block steps once per press. While it waits, it shows the standing frame again a few times a second, so that the status strip's clock keeps up. These redraws are flips in the run log, but they are not steps: no `frame` line, no code, no sound.
 

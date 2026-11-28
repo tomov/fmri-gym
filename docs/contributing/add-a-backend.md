@@ -1,6 +1,6 @@
 # Adding a backend
 
-This page outlines how to add a game engine as a backend, and how to check that its blocks replay. The full checklist, with the traps that make a backend look fine and replay wrong, is the [`add-backend` skill](https://github.com/hyruuk/fmri-gym/blob/main/.claude/skills/add-backend/SKILL.md); follow it step by step. Read rule 1 of [`AGENTS.md`](https://github.com/hyruuk/fmri-gym/blob/main/AGENTS.md) first ([Architecture](architecture.md#rule-1-the-game-lives-in-its-environment)): it decides where every line goes.
+This page outlines how to add a game engine as a backend, and how to check that its blocks replay. The full checklist, with the traps that make a backend look fine and replay wrong, is the [`add-backend` skill](https://github.com/hyruuk/neuroimagym/blob/main/.claude/skills/add-backend/SKILL.md); follow it step by step. Read rule 1 of [`AGENTS.md`](https://github.com/hyruuk/neuroimagym/blob/main/AGENTS.md) first ([Architecture](architecture.md#rule-1-the-game-lives-in-its-environment)): it decides where every line goes.
 
 ## Steps
 

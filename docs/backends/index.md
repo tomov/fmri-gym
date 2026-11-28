@@ -9,21 +9,21 @@ The table below lists each backend, the extra that installs it, whether the test
 <!-- generated:backends start -->
 | Backend | Extra | Played in CI | Its documentation |
 |---|---|---|---|
-| `gym` | none: the core | yes | [Gymnasium curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/gym/common/README.md) |
-| `ale` | `ale` | yes | [Atari (ALE) curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/ale/common/README.md) |
-| `retro` | `retro` | no: game ROMs have to be imported by hand (configs/curricula/retro/README.md) | [stable-retro curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/retro/README.md) |
-| `crafter` | `crafter` | yes | [Crafter curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/crafter/common/README.md) |
-| `minihack` | `minihack` | yes | [MiniHack curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/minihack/common/README.md) |
-| `nethack` | `nethack` | yes | [NetHack curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/nethack/README.md) |
-| `vizdoom` | `vizdoom` | yes | [ViZDoom curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/vizdoom/common/README.md) |
-| `coom` | `coom` | yes | [COOM curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/coom/common/README.md) |
-| `vgdl` | `vgdl` | yes | [VGDL curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/vgdl/common/README.md) |
-| `baba` | `baba` | yes | [Baba Is AI curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/baba/README.md) |
-| `baba_auto` | `baba_auto` | yes | [Baba Is Auto curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/baba_auto/common/README.md) |
-| `rushhour` | `rushhour` | yes | [Rush Hour curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/rushhour/common/README.md) |
-| `aigamestore` | `aigamestore` | yes | [AI GameStore curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/aigamestore/common/README.md) |
-| `arc3` | `arc3` | yes | [ARC-AGI-3 curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/arc3/common/README.md) |
-| `stk` | `stk` | no: the game renders through a real GL display, which a hosted runner lacks | [SuperTuxKart curricula](https://github.com/hyruuk/fmri-gym/blob/main/configs/curricula/stk/common/README.md) |
+| `gym` | none: the core | yes | [Gymnasium curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/gym/common/README.md) |
+| `ale` | `ale` | yes | [Atari (ALE) curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/ale/common/README.md) |
+| `retro` | `retro` | no: game ROMs have to be imported by hand (configs/curricula/retro/README.md) | [stable-retro curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/retro/README.md) |
+| `crafter` | `crafter` | yes | [Crafter curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/crafter/common/README.md) |
+| `minihack` | `minihack` | yes | [MiniHack curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/minihack/common/README.md) |
+| `nethack` | `nethack` | yes | [NetHack curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/nethack/README.md) |
+| `vizdoom` | `vizdoom` | yes | [ViZDoom curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/vizdoom/common/README.md) |
+| `coom` | `coom` | yes | [COOM curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/coom/common/README.md) |
+| `vgdl` | `vgdl` | yes | [VGDL curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/vgdl/common/README.md) |
+| `baba` | `baba` | yes | [Baba Is AI curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/baba/README.md) |
+| `baba_auto` | `baba_auto` | yes | [Baba Is Auto curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/baba_auto/common/README.md) |
+| `rushhour` | `rushhour` | yes | [Rush Hour curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/rushhour/common/README.md) |
+| `aigamestore` | `aigamestore` | yes | [AI GameStore curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/aigamestore/common/README.md) |
+| `arc3` | `arc3` | yes | [ARC-AGI-3 curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/arc3/common/README.md) |
+| `stk` | `stk` | no: the game renders through a real GL display, which a hosted runner lacks | [SuperTuxKart curricula](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/stk/common/README.md) |
 <!-- generated:backends end -->
 
 What each plays, and what it needs beyond its extra:
