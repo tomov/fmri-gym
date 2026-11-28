@@ -1,6 +1,6 @@
 # Command reference
 
-Every subcommand of `neuroimagym`, with its options, as `--help` prints them. Run them from the repository as `uv run neuroimagym <subcommand>`; `uv run neuroimagym` alone lists them, and `uv run neuroimagym --version` prints the version.
+Every subcommand of `neuroimagym`, with its options, as `--help` prints them. Run them from the repository as `uv run neuroimagym <subcommand>`; `uv run neuroimagym` alone lists them, and `uv run neuroimagym --version` prints the version. `nigym` is the same command under a shorter name: `uv run nigym play ...`.
 
 The text below is generated from the commands themselves by `tools/docs_tables.py`; the test suite fails when it is out of date.
 

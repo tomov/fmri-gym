@@ -89,6 +89,8 @@ all = [
 # run; rig, gamepad, next-session, record and parse-logs are the tools around a run, which
 # the run never imports. `neuroimagym` alone lists them.
 neuroimagym = "humans.standalone.cli:main"
+# The same command under a shorter name.
+nigym = "humans.standalone.cli:main"
 
 [tool.setuptools]
 packages = ["humans", "humans.adapters", "humans.config", "humans.inputs", "humans.keymaps",

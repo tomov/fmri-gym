@@ -3,6 +3,7 @@
 ``neuroimagym <subcommand> [options]`` runs the tool with the rest of the command line, and the
 tool's usage line and errors name it ``neuroimagym <subcommand>``. A tool is imported only when
 it is named, so a subcommand that opens no window and plays no game loads neither.
+``nigym`` is the same command under a shorter name.
 """
 
 from __future__ import annotations
