@@ -40,6 +40,7 @@ import pygame
 
 from .save import bids
 from .adapters import get_adapter
+from .adapters.base import Latency
 from .outputs.audio import Audio
 from .save.bids import BlockProgress, RunOutput, RunProgress
 from .save.provenance import platform_info, versions
@@ -512,6 +513,15 @@ class Run:
         logger.set_extra("display", display.describe())
         return cls(config, display, logger, audio, triggers, inputs, resume_from)
 
+    def _latency(self, game_phase: GamePhase) -> Latency:
+        """When this rig shows and sounds the block's frames: what its last rig measurement
+        filed, and the delay this run's audio output chose, for a block that plays sound."""
+        measured = self.config.rig.measured_latencies
+        plays_sound = game_phase.has_audio and self.audio.enabled
+        return Latency(photon=None if measured is None else measured.photon,
+                       dac=self.audio.delay if plays_sound else None,
+                       acoustic=None if measured is None else measured.acoustic)
+
     def close(self) -> None:
         """Close the logger, the inputs, the trigger line, the audio output and the window.
 
@@ -886,11 +896,13 @@ class Run:
         # Some backends (nle, browser games) take several seconds to start;
         # show a Loading screen so the previous fixation "+" doesn't freeze.
         self.display.draw_text(f"Loading {game_phase.text} …" if game_phase.text else "Loading …")
-        adapter = get_adapter(game_phase.backend, spec)
+        latency = self._latency(game_phase)
+        adapter = get_adapter(game_phase.backend, spec, latency)
         speed = ({} if game_phase.is_turn_based
                  else self._speed(adapter, game_phase.fps, index, game_phase.game))
         data_dir = self.logger.open_block(index, game_phase.backend, game_phase.game, spec,
-                                          game_phase.seed, run_time=self.clock.run_time())
+                                          game_phase.seed, run_time=self.clock.run_time(),
+                                          latency=latency.record())
 
         ## Init loop over episodes
         locked = self.display.vsync and self.display.refresh_rate
