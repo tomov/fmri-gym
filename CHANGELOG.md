@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- A new backend, `soccar`: Rocket League's soccar, 1v1, 2v2 or 3v3 against bots (a scripted one, or Beast from the East of the RLBot community), from [soccar-gym](https://github.com/hyruuk/soccar-gym). Its curricula are in `configs/curricula/soccar/`, on the keyboard and on a controller. `uv sync --extra soccar` installs it (Python 3.11 or later); `all` includes it.
+
 ## 0.2.0 (2026-11-28)
 
 **The project is NeuroimaGym.** The package, the command and the repository are `neuroimagym`. The command also answers to `nigym`.

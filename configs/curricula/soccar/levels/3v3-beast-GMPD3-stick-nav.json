@@ -1,0 +1,9 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/soccar-GMPD3-stick-nav.json",
+      "env_kwargs": {"team_size": 3, "bots": {"blue2": "beast", "blue3": "beast", "orange1": "beast", "orange2": "beast", "orange3": "beast"}},
+      "instructions": {"title": "Soccar: 3v3 with Beast"}
+    }
+  ]
+}
