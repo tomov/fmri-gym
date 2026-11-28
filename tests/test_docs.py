@@ -73,11 +73,25 @@ def test_every_page_is_in_the_site_menu():
     assert menu - pages == set(), "mkdocs.yml's nav names pages that do not exist"
 
 
+def _lines_that_mention_a_former_name_without_saying_what_it_became(document: Path) -> list[str]:
+    """A line is about the rename when it says so, or when it is a row of a table whose header
+    says so. An address is not a mention: a clone from before the rename, an issue of upstream."""
+    stale, in_a_table_about_the_rename = [], False
+    for line in document.read_text().splitlines():
+        is_a_table_row = line.lstrip("> ").startswith("|")
+        if is_a_table_row and ABOUT_THE_RENAME.search(line):
+            in_a_table_about_the_rename = True
+        elif not is_a_table_row:
+            in_a_table_about_the_rename = False
+        about_the_rename = in_a_table_about_the_rename or ABOUT_THE_RENAME.search(line)
+        if FORMER_NAMES.search(_URL.sub("", line)) and not about_the_rename:
+            stale.append(line)
+    return stale
+
+
 @pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
 def test_a_former_name_is_mentioned_only_to_say_what_it_became(document):
-    # An address is not a mention: a clone from before the rename, an issue of upstream.
-    stale = [line for line in document.read_text().splitlines()
-             if FORMER_NAMES.search(_URL.sub("", line)) and not ABOUT_THE_RENAME.search(line)]
+    stale = _lines_that_mention_a_former_name_without_saying_what_it_became(document)
     assert not stale, f"{document.relative_to(REPO)}: {stale}"
 
 

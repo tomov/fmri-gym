@@ -2,7 +2,18 @@
 
 **Any Gymnasium-compatible game as a neuroimaging task.** A participant plays it in an fMRI, MEG, EEG or behavioural session; every frame, press, flip and trigger is recorded, every run replays bit for bit, and artificial agents play the same curricula with the same seeds and records.
 
-> **Renamed from fmri-gym in 0.2.0.** One command replaces seven: `neuroimagym play` (was `fmri-play`), `neuroimagym rig` (`rig-setup`), `neuroimagym gamepad` (`gamepad-calibration`), `neuroimagym next-session` (`fmri-ses`), `neuroimagym record` (`session-logger`) and `neuroimagym parse-logs` (`bids-from-logs`); `neuroimagym` alone lists them, and `nigym` is the same command under a shorter name. After `git pull`, run `uv sync` with your extras. A session script of your own is updated with `sed -i.bak -e 's/uv run fmri-play/uv run neuroimagym play/g' -e 's/uv run fmri-ses/uv run neuroimagym next-session/g' -e 's/uv run session-logger/uv run neuroimagym record/g' -e 's/^# fmri-gym session:/# neuroimagym session:/' <script>`. Calibrations move to `~/.config/neuroimagym/pads/`; until they do, a run reads them where versions before 0.2.0 kept them, and says so.
+> **Renamed from fmri-gym in 0.2.0.** One command, `neuroimagym` (or `nigym`), replaces the seven commands of before; after `git pull`, run `uv sync` with your extras and make the same replacements in a session script of your own.
+>
+> | before 0.2.0 | 0.2.0 |
+> |---|---|
+> | `fmri-play` | `neuroimagym play` |
+> | `rig-setup` | `neuroimagym rig` |
+> | `gamepad-calibration` | `neuroimagym gamepad` |
+> | `fmri-ses` | `neuroimagym next-session` |
+> | `session-logger` | `neuroimagym record` |
+> | `bids-from-logs` | `neuroimagym parse-logs` |
+> | `# fmri-gym session:` heading a script | `# neuroimagym session:` |
+> | calibrations in `~/.config/fmri-gym/pads/` | `~/.config/neuroimagym/pads/` (the old folder is still read, and said) |
 
 ## What it does
 
