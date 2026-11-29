@@ -52,8 +52,8 @@ Run them as `uv run nigym <command>` from the repository; each has `--help`.
 
 The documentation is a website built from [`docs/`](docs/index.md), and readable here as Markdown.
 
-- [What it is](docs/overview/what-it-is.md), [Features](docs/overview/features.md), [Concepts](docs/overview/concepts.md), and [Principles and recommendations](docs/overview/principles.md): read the last before you operate NeuroimaGym, whether you are a person or an AI assistant.
-- [The rig](docs/rig/rig-file.md), [Sessions](docs/sessions/session-scripts.md), [Data](docs/data/output.md), [Backends](docs/backends/index.md), [Playing with a model](docs/agents/models.md).
+- [What it is](docs/overview/what-it-is.md), [Features](docs/overview/features.md), [How it works](docs/overview/how-it-works.md) and [Rules for reliable data](docs/overview/rules.md): read the last before you operate NeuroimaGym, whether you are a person or an AI assistant.
+- [The rig](docs/rig/rig-file.md), [Curricula](docs/sessions/curricula.md), [Sessions](docs/sessions/session-scripts.md), [Data](docs/data/output.md), [Backends](docs/backends/index.md), [Playing with a model](docs/agents/models.md).
 - [Troubleshooting](docs/troubleshooting.md): each message that stops a run, and its fix.
 
 Preview the site with `uvx --with mkdocs-material --with mkdocs-print-site-plugin mkdocs serve`, and build its HTML and PDF versions with `./build_docs.sh`.

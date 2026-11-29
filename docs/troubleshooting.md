@@ -1,8 +1,8 @@
 # Troubleshooting
 
-A run checks everything it can before the participant's screen opens, and stops at the first stage where something is wrong, with a message for the experimenter ([How it works](explanation/how-it-works.md)). The message says what is wrong in the terms of the part that found it. Find a message by its beginning: `<...>` stands for what changes from one message to the next. A curriculum's problems come together after its path, joined by `;`, and those of a curriculum on a rig after `<curriculum> on <rig>:`.
+A run checks everything it can before the participant's screen opens, and stops at the first stage where something is wrong, with a message for the experimenter ([What happens in a run](sessions/what-happens-in-a-run.md#before-the-window)). The message says what is wrong in the terms of the part that found it. Find a message by its beginning: `<...>` stands for what changes from one message to the next. A curriculum's problems come together after its path, joined by `;`, and those of a curriculum on a rig after `<curriculum> on <rig>:`.
 
-Fix the cause, never the message. Find out why the message came before you edit a rig file or a curriculum. An edit that only makes the message go away lets a session run with an invisible problem ([Principles](overview/principles.md)).
+Fix the cause, never the message. Find out why the message came before you edit a rig file or a curriculum. An edit that only makes the message go away lets a session run with an invisible problem ([Rules for reliable data](overview/rules.md#never-run-with-an-invisible-problem)).
 
 ## Installing
 

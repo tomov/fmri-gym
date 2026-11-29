@@ -85,9 +85,8 @@ nav:
   - Overview:
       - What it is: overview/what-it-is.md
       - Features: overview/features.md
-      - Concepts: overview/concepts.md
-      - Principles and recommendations: overview/principles.md
-      - How it works: explanation/how-it-works.md
+      - How it works: overview/how-it-works.md
+      - Rules for reliable data: overview/rules.md
   - Get started:
       - Installation: setup/install.md
       - Your first run: tutorial/first-run.md
@@ -99,12 +98,13 @@ nav:
       - Triggers and sync: rig/triggers.md
   - Curricula (Runs):
       - Curricula: sessions/curricula.md
+      - What happens in a run: sessions/what-happens-in-a-run.md
       - Curriculum format: reference/curriculum.md
   - Sessions:
       - Session scripts: sessions/session-scripts.md
-      - Session launchers: sessions/launchers.md
       - Running a session: sessions/run-a-session.md
       - The session recording: sessions/recording.md
+      - Session launchers: sessions/launchers.md
   - Data:
       - Output and data format: data/output.md
       - From the logs to BIDS: data/parse-logs.md

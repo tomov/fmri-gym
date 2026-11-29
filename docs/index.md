@@ -11,8 +11,8 @@ hide:
 NeuroimaGym plays a game to a participant in an fMRI, MEG, EEG or behavioural session. It records every frame, button press, flip and trigger, so that each moment of a run can be placed on the recording's time, and every run replays bit for bit. Artificial agents play the same curricula, with the same seeds and the same records.
 
 [What it is](overview/what-it-is.md){ .md-button }
-[Concepts](overview/concepts.md){ .md-button }
-[Principles and recommendations](overview/principles.md){ .md-button }
+[How it works](overview/how-it-works.md){ .md-button }
+[Rules for reliable data](overview/rules.md){ .md-button }
 
 ## 1. Install
 
@@ -62,7 +62,7 @@ Each run writes its own folder, with a manifest, the run's log, and one log per 
 
     ---
 
-    [The rig](rig/rig-file.md): the rig file, the form, the measurement, controllers, triggers. [Sessions](sessions/curricula.md): curricula, session scripts, launchers, the session itself. When a run refuses to start, [Troubleshooting](troubleshooting.md) has the fix for each message.
+    [The rig](rig/rig-file.md): the rig file, the form, the measurement, controllers, triggers. [Curricula](sessions/curricula.md): what a run plays, and how to write one. [Sessions](sessions/session-scripts.md): session scripts, the session itself, its recording. Before the first recording, read the [Rules for reliable data](overview/rules.md); when a run refuses to start, [Troubleshooting](troubleshooting.md) has the fix for each message.
 
 -   **Analysing the data, playing with models**
 
@@ -74,6 +74,6 @@ Each run writes its own folder, with a manifest, the run's log, and one log per 
 
     ---
 
-    [How it works](explanation/how-it-works.md) and the [Reference](reference/cli.md) (commands, curriculum format, the configs folder, glossary). [Contributing](contributing/index.md): architecture, adding a backend, tests and CI.
+    [What happens in a run](sessions/what-happens-in-a-run.md), from its first check to its exit status, and the [Reference](reference/cli.md): commands, the configs folder, the glossary. [Contributing](contributing/index.md): architecture, adding a backend, tests and CI.
 
 </div>

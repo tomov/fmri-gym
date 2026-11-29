@@ -1,16 +1,10 @@
-# How it works
+# What happens in a run
 
-A run is one process: `nigym play` plays one curriculum on one rig for one participant, writes one folder, and exits. A session is that command once per line of its script ([Session scripts](../sessions/session-scripts.md)). Every run therefore starts with a fresh interpreter, window and trigger line, and knows nothing of the runs before it.
+A run is one process: `nigym play` plays one curriculum on one rig for one participant, writes one folder, and exits. A session is that command once per line of its script ([Session scripts](session-scripts.md)). Every run therefore starts with a fresh interpreter, window and trigger line, and knows nothing of the runs before it.
 
 ## Three kinds of settings
 
-A run puts together three kinds of settings, kept apart because each is shared differently:
-
-- **The curriculum** says what is played: its phases, in order. It is the same for every participant on every rig.
-- **The rig file** says how this rig plays every run: its screen, input devices, sound, trigger line and data folder. It is the same for every participant and every curriculum played on it.
-- **The run**, its command line, says the rest: which participant, which session and run, how long, and the test switches.
-
-Neither file names the other, so whatever needs both is decided by the run, never by one file rewriting the other. For example, the run checks whether the rig's devices have every control the curriculum names, and whether a game phase binds the key the scanner types. It also decides whether a block plays sound, from its phase's `has_audio` and the rig's. The manifest records all three as the run read them. [Principles](../overview/principles.md) says what goes in which.
+A run puts together three kinds of settings ([How it works](../overview/how-it-works.md#the-three-files-of-an-experiment)). The curriculum says what is played, and the rig file how this rig plays every run; the run's command line says the rest: which participant, which session and run, how long, and the test switches. Neither file names the other, so whatever needs both is decided by the run, never by one file rewriting the other. For example, the run checks whether the rig's devices have every control the curriculum names, and whether a game phase binds the key the scanner types. It also decides whether a block plays sound, from its phase's `has_audio` and the rig's. The manifest records all three as the run read them.
 
 ## Before the window
 
@@ -74,7 +68,7 @@ Lines, frames and sound go to disk through a writer process that flushes every s
 | 3 | was quit: CTRL+ESCAPE, the window closed, or Ctrl+C in the terminal |
 | other | stopped on an error, at start-up or during the run, with the error's message |
 
-A session script that sets `set -e`, as the examples do, stops at the first line whose status is not 0. A run that was quit or failed therefore never starts the next one by itself, and the experimenter decides what comes next ([Running a session](../sessions/run-a-session.md)).
+A session script that sets `set -e`, as the examples do, stops at the first line whose status is not 0. A run that was quit or failed therefore never starts the next one by itself, and the experimenter decides what comes next ([Running a session](run-a-session.md)).
 
 ## The loop never knows the engine
 

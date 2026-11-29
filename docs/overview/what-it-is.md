@@ -31,7 +31,6 @@ It is used by labs that put games and tasks in the scanner or the MEG, and by la
 
 ## Where to go next
 
-- The words used everywhere: [Concepts](concepts.md).
-- What it can do, item by item: [Features](features.md).
-- How to use it well: [Principles and recommendations](principles.md).
-- To try it: [Installation](../setup/install.md), then [Your first run](../tutorial/first-run.md).
+- How a run, a session and a rig fit together: [How it works](how-it-works.md).
+- Before the first recording: [Rules for reliable data](rules.md).
+- To try it on your own computer: [Installation](../setup/install.md), then [Your first run](../tutorial/first-run.md).

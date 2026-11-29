@@ -50,7 +50,7 @@ Each block's `block_end` line, and its entry in the manifest, add the `policy` a
 
 ## The same worlds
 
-A participant's run derives each game phase's seed from the run's label, unless the curriculum pins a `"seed"`. `agent_play.py` has no run label, so it seeds a phase that pins none with 1000 plus the phase's index. An agent therefore meets the episodes a participant met only when the curriculum pins its seeds. Pin them in every curriculum that participants and agents must share ([Principles](../overview/principles.md)). The seeds each run played are in its manifest ([Output and data format](../data/output.md)).
+A participant's run derives each game phase's seed from the run's label, unless the curriculum pins a `"seed"`. `agent_play.py` has no run label, so it seeds a phase that pins none with 1000 plus the phase's index. An agent therefore meets the episodes a participant met only when the curriculum pins its seeds. Pin them in every curriculum that participants and agents must share ([Rules for reliable data](../overview/rules.md#participants-and-agents-play-the-same-environment)). The seeds each run played are in its manifest ([Output and data format](../data/output.md)).
 
 An agent can also start from a participant's own state rather than from a seed, by restoring a savestate of their block ([Replay and savestates](../data/replay.md)), though nothing in `agents/` does it.
 

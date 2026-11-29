@@ -1,6 +1,6 @@
 # Curriculum format
 
-[Curricula](../sessions/curricula.md) shows how to write a curriculum from the examples, and [Concepts](../overview/concepts.md) defines the words.
+[Curricula](../sessions/curricula.md) shows how to write a curriculum from the examples.
 
 ## The file
 

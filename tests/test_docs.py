@@ -105,7 +105,7 @@ _INSTRUCTION = re.compile(r"^\s*(?:\d+\.|[-*+] \[[ xX]\])\s")
 _ABOUT_ITSELF = re.compile(r"(?:^|[.!?:]\s+|^[-*+]\s+|^\d+\.\s+)This (?:page|section)\b|"
                            r"\bthis (?:page|section) (?:explains|shows|walks|lists|says|covers|"
                            r"describes|tells|gives|compares)\b|\bAt the end,? you have\b")
-#: One term per concept (docs/overview/concepts.md): the words the prose does not use instead.
+#: One term per concept (docs/reference/glossary.md): the words the prose does not use instead.
 WORDS_FOR_ANOTHER_TERM = {"participant": r"\b(subjects?|users?|people)\b", "rig": r"\bsetups?\b"}
 _FRONT_MATTER = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 _CODE_SPAN = re.compile(r"`[^`]*`")
@@ -165,7 +165,7 @@ def test_a_page_talks_about_its_subject_not_about_itself(document):
 
 @pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
 def test_one_term_per_concept(document):
-    """The prose keeps the vocabulary of docs/overview/concepts.md: no synonym for a term."""
+    """The prose keeps the vocabulary of docs/reference/glossary.md: no synonym for a term."""
     found = [f"{number}: {term}, not {match.group(0)!r}"
              for number, line in _prose(document, with_headings=True)
              for term, words in WORDS_FOR_ANOTHER_TERM.items()

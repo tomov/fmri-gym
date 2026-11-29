@@ -106,7 +106,7 @@ Extras combine: `uv sync --extra dbp --extra vgdl --extra gui`.
 
 ### `uv sync` and `uv run`
 
-- **`uv sync` installs exactly the extras it names**, and removes every other. Name all of them every time. Keep the line with the rig's notes ([Principles](../overview/principles.md)).
+- **`uv sync` installs exactly the extras it names**, and removes every other. Name all of them every time. Keep the line with the rig's notes ([Rules for reliable data](../overview/rules.md#install-what-you-use-and-name-all-of-it)).
 - **`uv run` removes nothing**: it adds what the lock file requires and leaves the extras where they are, so they survive every `uv run` until the next `uv sync` that leaves them out.
 - `uv sync` also installs the `dev` group (pytest, ruff, import-linter), which `--no-dev` leaves out.
 

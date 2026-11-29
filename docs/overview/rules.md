@@ -1,8 +1,6 @@
-# Principles and recommendations
+# Rules for reliable data
 
-These are the rules the software enforces, and the practice it expects from the experimenters and AI assistants who operate it. The code checks most of them: when one is broken, a run refuses to start and says how to fix it. The others are yours to keep.
-
-The words used here (environment, curriculum, run, session, rig, mock rig, acquisition rig) are defined in [Concepts](concepts.md).
+NeuroimaGym enforces most of these rules itself: when one is broken, a run refuses to start and says how to fix it. The rest are up to the experimenters and AI assistants who operate it.
 
 ## The rig file is the one description of a rig
 
@@ -140,7 +138,7 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 ## If you are an AI assistant operating these tools
 
-You are operating acquisition software that participants' time and data depend on. Read this page, [Concepts](concepts.md), [Running a session](../sessions/run-a-session.md) and [Troubleshooting](../troubleshooting.md) first. Read `AGENTS.md` only when you are asked to change the code.
+You are operating acquisition software that participants' time and data depend on. Read this page, [How it works](how-it-works.md), [Running a session](../sessions/run-a-session.md) and [Troubleshooting](../troubleshooting.md) first. Read `AGENTS.md` only when you are asked to change the code.
 
 - Never choose a rig, a participant label, a session number or a run number yourself. Take them from the session script, or ask. Use `uv run nigym next-session` for a new session. Never derive a number from the data folder.
 - Never pass `--dummy-trigger` or `--skip-load-games` unless the experimenter says this is a test. Never add them to a committed script.

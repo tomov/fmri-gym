@@ -1,6 +1,6 @@
 # Backends
 
-A **backend** is NeuroimaGym's integration of one engine that produces environments: an emulator, a game engine, a browser ([Concepts](../overview/concepts.md)). Each game phase of a curriculum names its backend (`"backend": "vizdoom"`), and each backend is installed by its extra ([Installation](../setup/install.md#extras)). A curriculum may mix backends, and only the backends it names need to be installed, because an adapter imports its engine only when it builds one of its games.
+A **backend** is NeuroimaGym's integration of one engine that produces environments: an emulator, a game engine, a browser ([How it works](../overview/how-it-works.md#what-is-played)). Each game phase of a curriculum names its backend (`"backend": "vizdoom"`), and each backend is installed by its extra ([Installation](../setup/install.md#extras)). A curriculum may mix backends, and only the backends it names need to be installed, because an adapter imports its engine only when it builds one of its games.
 
 ## The backends
 

@@ -130,7 +130,7 @@ triggers: wait for scanner key 'EQUALS' | no trigger codes sent (backend null) |
 
 When the `triggers` section leaves out `sync.mode` or `backend`, the run still plays with their defaults, waiting for `EQUALS` and sending no codes. The console line then ends with `NOT SET` and the settings left out, and the manifest records them too (`defaulted`). On an acquisition rig, `NOT SET` means the rig file is incomplete: stop, and set them in the rig form. After RETURN, the console says when the run waits for the scanner's key, or starts the recording.
 
-`--dummy-trigger` skips the waits for RETURN and for the scanner's key; the run says so on the console, and the manifest records it. It is a switch for tests, never for an acquisition ([Principles and recommendations](../overview/principles.md)).
+`--dummy-trigger` skips the waits for RETURN and for the scanner's key; the run says so on the console, and the manifest records it. It is a switch for tests, never for an acquisition ([Rules for reliable data](../overview/rules.md#never-run-with-an-invisible-problem)).
 
 ## Test the line
 

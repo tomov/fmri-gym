@@ -19,9 +19,9 @@ The site has four kinds of page:
 | a tutorial | Get started | a first run, step by step |
 | how-to pages | The rig, Curricula (Runs), Sessions | one task each: its steps, with "When it fails" as the last section |
 | reference pages | Reference, Curriculum format, the backends' pages | facts, tables and generated parts |
-| explanation pages | Overview, How it works | why things are as they are |
+| explanation pages | Overview, What happens in a run | how things work, and why they are as they are |
 
-Each page has one kind, and opens on its topic, never on a description of itself. Instructions (a numbered step, a checklist item, the fix for an error) are Simplified Technical English (ASD-STE100): one action per sentence, imperative, in fewer than 20 words. Everything else, from an introduction to the reasons behind a design, is plain, concise English that reads well. In a how-to page the normal path comes first, and a caveat goes under "When it fails" or in [Troubleshooting](../troubleshooting.md), never between the steps. A fact lives on the page that owns it, other pages link to it, and the words are those of [Concepts](../overview/concepts.md).
+Each page has one kind, and opens on its topic, never on a description of itself. Instructions (a numbered step, a checklist item, the fix for an error) are Simplified Technical English (ASD-STE100): one action per sentence, imperative, in fewer than 20 words. Everything else, from an introduction to the reasons behind a design, is plain, concise English that reads well. In a how-to page the normal path comes first, and a caveat goes under "When it fails" or in [Troubleshooting](../troubleshooting.md), never between the steps. A fact lives on the page that owns it, other pages link to it, and the words are those of the [Glossary](../reference/glossary.md).
 
 These are the rules of `AGENTS.md` (Rule 3), and `tests/test_docs.py` checks what it can of them: the length of instructions, the vocabulary, and that no page describes itself.
 
