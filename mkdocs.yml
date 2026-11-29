@@ -2,7 +2,7 @@
 # Preview it on your computer:  uvx --with mkdocs-material --with mkdocs-print-site-plugin mkdocs serve
 # Build the HTML and PDF versions:  ./build_docs.sh
 site_name: NeuroimaGym
-site_description: Any Gymnasium-compatible game as a neuroimaging task, for people and for models
+site_description: Video games as neuroimaging tasks: any Gymnasium environment in fMRI, MEG or EEG, recorded to the frame, replayed exactly, playable by AI agents.
 repo_url: https://github.com/hyruuk/neuroimagym
 edit_uri: edit/main/docs/
 docs_dir: docs

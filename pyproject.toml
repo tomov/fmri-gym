@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "neuroimagym"
 version = "0.2.0"
-description = "Any Gymnasium-compatible game as a neuroimaging task (fMRI, MEG, EEG, behaviour): every frame, press and trigger logged, every run replayable."
+description = "Video games as neuroimaging tasks: any Gymnasium environment in fMRI, MEG or EEG, recorded to the frame, replayed exactly, playable by AI agents."
 readme = "README.md"
 # nle>=1.3 needs >=3.10. The ceiling is what the backends ship wheels for, and
 # uv/pip pick the newest interpreter a project allows: nle and box2d have no

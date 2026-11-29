@@ -1,6 +1,6 @@
 # NeuroimaGym
 
-**Any Gymnasium-compatible game as a neuroimaging task.** A participant plays it in an fMRI, MEG, EEG or behavioural session; every frame, press, flip and trigger is recorded, every run replays bit for bit, and artificial agents play the same curricula with the same seeds and records.
+**Video games as neuroimaging tasks: recorded to the frame, replayed exactly, played by brains and machines alike.** A participant plays any Gymnasium environment in an fMRI, MEG, EEG or behavioural session; every frame, press, flip and trigger is recorded, every run replays bit for bit, and artificial agents play the same curricula with the same seeds and records.
 
 > **Renamed from fmri-gym in 0.2.0.** One command, `nigym` (`neuroimagym` in full), replaces the seven commands of before; after `git pull`, run `uv sync` with your extras and make the same replacements in a session script of your own.
 >

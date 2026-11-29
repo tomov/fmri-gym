@@ -6,7 +6,7 @@ hide:
 
 # NeuroimaGym
 
-**Any Gymnasium-compatible game as a neuroimaging task, for people and for models.**
+**Video games as neuroimaging tasks: recorded to the frame, replayed exactly, played by brains and machines alike.**
 
 NeuroimaGym plays a game to a participant in an fMRI, MEG, EEG or behavioural session and records every frame, press, flip and trigger, so that each moment of a run is placed on the recording's time and every run replays bit for bit. Artificial agents play the same curricula, with the same seeds and the same records.
 
