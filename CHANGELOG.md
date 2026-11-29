@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- A new backend, `stepmania`: ITGmania, the real game, played in lock step, from [hyruuk/itgmania](https://github.com/hyruuk/itgmania). Its curricula are in `configs/curricula/stepmania/`, on the keyboard and on the HHSC-2x2 button boxes. `uv sync --extra stepmania` installs it; `dbp` and `all` include it.
+- A run tells each game block the latencies the rig's last measurement filed. The block's log keeps them as `block_start`'s `latency`.
+
 ## 0.2.0 (2026-11-28)
 
 **The project is NeuroimaGym.** The package, the command and the repository are `neuroimagym`. The command also answers to `nigym`.
