@@ -1,6 +1,6 @@
 # DBP final game list — integration status
 
-The games settled on for the DBP study, and how each runs in **neuroimagym**. All 8 (excluding the `*` no-gymnasium ones) are verified working end-to-end — each renders a real frame and runs through the framework. (Zork and Stepmania have no Gymnasium interface; Overcooked's env is not a Gymnasium env.)
+The games settled on for the DBP study, and how each runs in **neuroimagym**. All 9 (excluding the `*` no-gymnasium ones) are verified working end-to-end — each renders a real frame and runs through the framework. (Zork has no Gymnasium interface; Overcooked's env is not a Gymnasium env.)
 
 ## Results
 
@@ -14,9 +14,9 @@ The games settled on for the DBP study, and how each runs in **neuroimagym**. Al
 | Language | **Baba Is Auto** (Baba Is You original levels) | `baba_auto` (baba-auto-gym, `gym/baba_auto/`, over baba-is-auto's C++ engine) | `curricula/baba_auto/levels/baba_is_you.json`, `all.json` | ✅ |
 | Adventure | **MiniHack** | `minihack` | `curricula/minihack/levels/room5x5.json` | ✅ |
 | Sports/racing | **SuperTuxKart** | `stk` (supertuxkart-gym's gym server, 3D) | `curricula/stk/levels/hacienda.json` (+ 4 more tracks) | ✅ |
+| Motor/music | **ITGmania** | `itgmania` (itgmania-gym, the real game in lock step) | `curricula/itgmania/levels/springtime_beginner.json` (3 songs, 5 charts each) | ✅ |
 | Interactive fiction | Zork* | — (no Gymnasium) | — | ⏭️ skipped |
 | Social | Overcooked* | — (`overcooked_ai` is not a Gymnasium env) | — | ⏭️ skipped |
-| Motor/music | Stepmania* | — (no Gymnasium) | — | ⏭️ skipped |
 
 Each was verified to render a real frame (PNG spot-checks for the SuperTuxKart 3D view, the Rush Hour board, and Craftium) and to run end-to-end.
 
