@@ -5,8 +5,9 @@
 
 A generated part sits between ``<!-- generated:<name> start -->`` and
 ``<!-- generated:<name> end -->`` in a Markdown file; what is outside the markers is written by
-hand. The parts: every subcommand's ``--help`` (``docs/reference/cli.md``), and the table of
-backends (``docs/backends/index.md``), from the test suite's list of backends. A generated page
+hand. The parts: every subcommand's ``--help`` (``docs/reference/cli.md``), the table of
+subcommands on the home page (``docs/index.md``), and the table of backends
+(``docs/backends/index.md``), from the test suite's list of backends. A generated page
 (``docs/backends/<backend>.md``, a backend's README as the site shows it) starts with a comment
 that says so, and is written whole.
 """
@@ -30,6 +31,15 @@ from tests.backends import BACKENDS  # noqa: E402
 HELP_WIDTH = 100
 #: Where a repository file is read on the web, for a page of the site that links to it.
 REPOSITORY_FILES = "https://github.com/hyruuk/neuroimagym/blob/main/"
+#: The page of the site that explains each subcommand, for the home page's table of them.
+GUIDE_OF_SUBCOMMAND = {
+    "play": "tutorial/first-run.md",
+    "rig": "rig/make-a-rig.md",
+    "gamepad": "rig/controllers.md",
+    "next-session": "sessions/session-scripts.md",
+    "record": "sessions/recording.md",
+    "parse-logs": "data/parse-logs.md",
+}
 
 
 def cli_reference() -> str:
@@ -48,6 +58,17 @@ def cli_reference() -> str:
                 sections += [f"### {sub.prog}\n\n```text\n{sub.format_help().rstrip()}\n```"
                              for sub in action.choices.values()]
     return "\n\n".join(sections)
+
+
+def command_table() -> str:
+    """One row per subcommand: what it does, the page that explains it, and its options."""
+    rows = ["| Command | What it does | Read more |", "|---|---|---|"]
+    for name, subcommand in SUBCOMMANDS.items():
+        page = GUIDE_OF_SUBCOMMAND[name]
+        summary = subcommand.summary[0].upper() + subcommand.summary[1:]
+        rows.append(f"| `nigym {name}` | {summary} | [{_title_of(REPO / 'docs' / page)}]({page}), "
+                    f"[options](reference/cli.md#nigym-{name}) |")
+    return "\n".join(rows)
 
 
 def backend_table() -> str:
@@ -89,6 +110,7 @@ def _title_of(readme: Path) -> str:
 #: Each generated part: the file it is in, and what writes it.
 PARTS: dict[str, tuple[str, Callable[[], str]]] = {
     "cli": ("docs/reference/cli.md", cli_reference),
+    "commands": ("docs/index.md", command_table),
     "backends": ("docs/backends/index.md", backend_table),
 }
 

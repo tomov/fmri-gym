@@ -54,6 +54,21 @@ sh configs/<team>/subjects/sub-01/ses-001/pilot.sh
 
 Each run writes its own folder, with a manifest, the run's log, and one log per block with its frames and sound; `uv run nigym parse-logs` turns these folders into a BIDS dataset. More: [Your first run](tutorial/first-run.md), [Session scripts](sessions/session-scripts.md), [Running a session](sessions/run-a-session.md), [Output and data format](data/output.md).
 
+## The commands
+
+Every tool is a subcommand of `nigym`, and `uv run nigym` alone lists them.
+
+<!-- generated:commands start -->
+| Command | What it does | Read more |
+|---|---|---|
+| `nigym play` | Play one run: a curriculum on a rig, for one participant | [Your first run](tutorial/first-run.md), [options](reference/cli.md#nigym-play) |
+| `nigym rig` | Make, check or change a rig file in a form; --measure measures the rig | [Making a rig file](rig/make-a-rig.md), [options](reference/cli.md#nigym-rig) |
+| `nigym gamepad` | Calibrate the controller plugged in, see what it sends, tune its sticks | [Controllers and calibration](rig/controllers.md), [options](reference/cli.md#nigym-gamepad) |
+| `nigym next-session` | Print a subject's next free session number, for a session script | [Session scripts](sessions/session-scripts.md), [options](reference/cli.md#nigym-next-session) |
+| `nigym record` | Record a session's input devices from the OS: start, mark, stop | [The session recording](sessions/recording.md), [options](reference/cli.md#nigym-record) |
+| `nigym parse-logs` | Write a behavioural BIDS dataset, and each run's timeline, from the runs' logs | [From the logs to BIDS](data/parse-logs.md), [options](reference/cli.md#nigym-parse-logs) |
+<!-- generated:commands end -->
+
 ## Find your way
 
 <div class="grid cards" markdown>
