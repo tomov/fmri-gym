@@ -1,29 +1,29 @@
 # Running a session
 
-This page walks through a session at the scanner or the MEG, from the day before to the copy of the data, as checklists to tick. At the end, the session's runs and its recording are in your storage, and you have a note of how each run went. It covers what the tool needs. Your site's own procedures (consent, safety screening, positioning the participant) fit around it.
+This page walks through a session at the scanner or the MEG, as checklists to tick. It goes from the day before to the copy of the data. At the end, the session's runs and its recording are in your storage. You also have a note of how each run went. The page covers what NeuroimaGym needs. Your site's own procedures (consent, safety screening, positioning the participant) fit around it.
 
 ## Before the day
 
-- [ ] The [session script](session-scripts.md) is ready for this participant and this session: their label, the session number, and the acquisition rig on the `RIG=` line.
-- [ ] The stimulus computer runs a clean checkout at a known commit, the same as for the participant's earlier sessions unless you updated it on purpose. `git describe --always --dirty` shows the commit; `-dirty` means files were edited, and every manifest records it.
-- [ ] Each curriculum of the session starts on the stimulus computer. A run on the mock rig builds every game before its window opens:
+- [ ] The [session script](session-scripts.md) is ready for this participant and this session. It holds their label and the session number. Its `RIG=` line names the acquisition rig.
+- [ ] The stimulus computer runs a clean checkout at a known commit. It is the same commit as for the participant's earlier sessions, unless you updated it on purpose. `git describe --always --dirty` shows the commit, with `-dirty` when files were edited. Every manifest records it.
+- [ ] Each curriculum of the session starts on the stimulus computer. A run on the mock rig builds every environment before its window opens:
 
 ```bash
 uv run nigym play --subject sub-test --ses 1 --run 1 --rig configs/<team>/rigs/<mock-rig>.json --dummy-trigger --curriculum <curriculum>
 ```
 
-- [ ] After any update of the stimulus computer, a demo session plays and the short rig measurement passes before the next participant.
-- [ ] On a machine's first session, the session recording has the operating system's permission to read the input devices ([The session recording](recording.md#before-the-first-session-on-a-machine)).
+- [ ] After any update of the stimulus computer, a demo session plays before the next participant. The short rig measurement also passes before then.
+- [ ] On a machine's first session, the session recording has the permission to read the input devices. The operating system gives this permission ([The session recording](recording.md#before-the-first-session-on-a-machine)).
 
 ## The room
 
-- [ ] The stimulus computer is on. The screen or projector is on, at the resolution and refresh rate the rig was measured at.
-- [ ] The response devices are plugged in, and every button answers. The short rig measurement asks for each one, and `uv run nigym gamepad` shows what a controller sends ([Controllers and calibration](../rig/controllers.md)).
+- [ ] The stimulus computer is on. The screen or projector is on, at the resolution and refresh rate that the rig measurement used.
+- [ ] The input devices are plugged in, and every button answers. The short rig measurement asks for each one. `uv run nigym gamepad` shows what a controller sends ([Controllers and calibration](../rig/controllers.md)).
 - [ ] The trigger line is connected and works ([Triggers and sync](../rig/triggers.md)):
     - in fMRI, the scanner's trigger box types the key in the rig file's `triggers.sync.key`;
-    - in MEG or EEG, a test code reaches the recording: in `uv run nigym rig --rig <rig>`, the Triggers step's **Test: send the run start code** sends one, and the recording should show it.
+    - in MEG or EEG, a test code reaches the recording. In `uv run nigym rig --rig <rig>`, the Triggers step's **Test: send the run start code** sends one. The recording should show it.
 - [ ] The photodiode is taped over its corner of the screen, if the rig has one.
-- [ ] The short rig measurement passes. If a test fails, note it and go on: a fault serious enough to spoil the data stops the run by itself ([Measuring the rig](../rig/measure-the-rig.md)).
+- [ ] The short rig measurement passes. If a test fails, note it and go on. A fault serious enough to spoil the data stops the run by itself ([Measuring the rig](../rig/measure-the-rig.md)).
 
 ```bash
 uv run nigym rig --rig configs/<team>/rigs/<rig>.json --measure
@@ -43,19 +43,19 @@ sh configs/<team>/subjects/sub-<label>/ses-<NNN>/<name>.sh
 | Line | What it says |
 |---|---|
 | `rig:` | the rig file, its window and monitor, its input devices, whether sound is on, the data folder, the fixations, and how a run starts; `rig: WARNING:` lines flag a rig without fixations at both ends, or without measured latencies |
-| `games:` | each game, built, reset and closed, with the seconds that took |
+| `games:` | each environment, built, reset and closed, with the seconds that took |
 | `output:` | the run's folder; a line before it says when the run already has data and this is another attempt |
-| `seeds:` | each environment phase's seed, `pinned` or `derived` |
+| `seeds:` | each game phase's seed, `pinned` or `derived` |
 | `triggers:` | how the run starts and which codes go out over which line; `NOT SET:` names what the rig file leaves out |
 | `audio:` | the sound output and how long after each flip its sound starts, or that sound is off |
 | `inputs:` | the input devices opened, and any controller ignored |
 | `>>> READY:` | the key that starts the run and the keys that stop it, with the trigger and audio settings again |
 
-- [ ] On an acquisition rig, a `NOT SET` trigger setting means the rig file is incomplete: stop and fix it. A console that announces a dummy trigger means a test run: stop, and remove `--dummy-trigger` from the script.
+- [ ] On an acquisition rig, a `NOT SET` trigger setting means the rig file is incomplete. Stop and fix it. A console that announces a dummy trigger means a test run. Stop, and remove `--dummy-trigger` from the script.
 
 ## Each run
 
-From the participant's side, a run is: a screen asking them to keep still, until the trigger; a fixation cross; each game's instructions, then the game; a closing fixation.
+From the participant's side, a run is a series of screens. First, a screen asks them to keep still, until the trigger. Then come a fixation cross, each game's instructions followed by the game, and a closing fixation.
 
 ![The participant's screens in a run: before the trigger, fixation, instructions, the game, fixation.](../images/screens/run.png)
 
@@ -73,21 +73,21 @@ From the participant's side, a run is: a screen asking them to keep still, until
 
 ## When a run stops
 
-A run stops early when the experimenter presses CTRL+ESCAPE (hold CTRL, then press ESCAPE), when its window is closed, when Ctrl+C is pressed in its terminal, or when it crashes. ESCAPE alone does nothing. The run keeps everything it recorded up to that point. A run that was quit exits with status 3. A crash exits with another status and prints its error on the console. Either way, `set -e` stops the script there, and the session recording stops with it.
+A run stops early when the experimenter presses CTRL+ESCAPE (hold CTRL, then press ESCAPE). It also stops when its window closes, on Ctrl+C in its terminal, or when it crashes. ESCAPE alone does nothing. The run keeps everything it recorded up to that point. A run that was quit exits with status 3. A crash exits with another status and prints its error on the console. Either way, `set -e` stops the script there, and the session recording stops with it.
 
 - [ ] Decide whether to play the run again, carry it on where it stopped, or skip it. The decision is yours.
 - [ ] Note which run stopped, when, why, and what you decided.
-- [ ] Go on with the session as [Resume a stopped session](session-scripts.md#resume-a-stopped-session) describes: comment out the lines already played, then start the script again in the same session. A run played again writes its data next to the first attempt (`_02`), and nothing is overwritten.
+- [ ] Go on with the session as [Resume a stopped session](session-scripts.md#resume-a-stopped-session) describes. Comment out the lines already played, then start the script again in the same session. A run played again writes its data next to the first attempt (`_02`) and overwrites nothing.
 
 ## After the session
 
-- [ ] The data are in the rig's data root, `<data root>/sub-<label>/ses-<NNN>/beh/`: one folder per run, a second folder for a run played again, and the session's recording ([Output and data format](../data/output.md)). Leave them as they are: never delete, rename or edit anything there by hand.
-- [ ] Each run's log, `pygame_events.jsonl`, ends with a `run_end` line that says how the run ended: `finished`, `time_up`, `quit`, or the error. Check these against your notes.
+- [ ] The data are in the rig's data root, `<data root>/sub-<label>/ses-<NNN>/beh/`. There is one folder per run, and a second folder for a run played again. The session's recording is there too ([Output and data format](../data/output.md)). Leave them as they are. Never delete, rename or edit anything there by hand.
+- [ ] Each run's log, `pygame_events.jsonl`, ends with a `run_end` line. That line says how the run ended: `finished`, `time_up`, `quit`, or the error. Check these against your notes.
 - [ ] Copy the session's folder off the stimulus computer to your storage.
-- [ ] Check the copy before anything is deleted from the stimulus computer: the same number of files and the same total size.
+- [ ] Check the copy before you delete anything from the stimulus computer. It must have the same number of files and the same total size.
 - [ ] Commit the session script as it was run, commented lines included.
 
-`uv run nigym parse-logs` later turns the runs into a BIDS dataset, with a timeline of each run for a person to check ([From the logs to BIDS](../data/parse-logs.md)).
+`uv run nigym parse-logs` later turns the runs into a BIDS dataset. It also writes a timeline of each run for a person to check ([From the logs to BIDS](../data/parse-logs.md)).
 
 ## When it fails
 

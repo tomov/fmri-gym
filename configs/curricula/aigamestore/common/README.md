@@ -1,14 +1,14 @@
 # AI GameStore curricula
 
-The `aigamestore` backend's curricula: the ten public [AI GameStore](https://aigamestore.org) games, LLM-generated browser games (plain HTML and JavaScript; p5.js, and three.js for game3), one file per game with one game phase per level, plus `all.json`, all ten for 15 s each. Every game has `common/<game>.json`, which its phases include (`common/<game>.json`), stating only the level and its title ([Shared phases](https://github.com/hyruuk/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
+The `aigamestore` backend's curricula: the ten public [AI GameStore](https://aigamestore.org) games. They are LLM-generated browser games (plain HTML and JavaScript; p5.js, and three.js for game3). There is one file per game, with one game phase per level. `all.json` plays all ten for 15 s each. Every game has `common/<game>.json`, which its phases include (`common/<game>.json`). Each phase states only the level and its title ([Shared phases](https://github.com/hyruuk/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
 
 ## Setup
 
-The paper's own model harness drives a game's page in real time and pauses the game while the model thinks, which can be neither stepped nor replayed. So the games ship here with a small Gymnasium env, aigamestore-gym (`gym/aigamestore/aigamestore_gym/`), which the backend wraps like any other env:
+The paper's own agent harness drives a game's page in real time. It pauses the game while the agent thinks. A game played this way can be neither stepped nor replayed. The games therefore ship here with a small Gymnasium environment, aigamestore-gym (`gym/aigamestore/aigamestore_gym/`). The backend wraps it like any other environment:
 
-- the page is still the game: Playwright opens it in Chrome (headless by default) from a small local server, since the games are ES modules, which need `http://`;
-- an init script, `lockstep.js`, takes over the page's clock (`requestAnimationFrame`, `setTimeout`, `performance.now`, `Date`) and seeds `Math.random`, so one `step()` holds a set of keys and advances the game by exactly `frame_skip` of its 60 Hz frames, then returns the canvas pixels and the game's own `getGameState()`. Nothing happens between steps: a model that deliberates for a minute and a participant at 10 Hz meet the same game, and `reset(seed)` and the actions replay an episode (the game state exactly; the pixels up to the GPU's rasterisation of gradients). So `fps` must equal 60 / `frame_skip` (10 with the default `frame_skip` 6), and the run refuses to start otherwise;
-- the reward is the change in the game's score, and `info["state"]` is the game's own `getGameState()`, each of whose top-level fields is logged as `state_<field>`.
+- The page is still the game. Playwright opens it in Chrome (headless by default) from a small local server. The games need the server because they are ES modules, which need `http://`.
+- An init script, `lockstep.js`, takes over the page's clock (`requestAnimationFrame`, `setTimeout`, `performance.now`, `Date`). It also seeds `Math.random`. One `step()` holds a set of keys and advances the game by exactly `frame_skip` of its 60 Hz frames. It then returns the canvas pixels and the game's own `getGameState()`. Nothing happens between steps. An agent that deliberates for a minute and a participant at 10 Hz meet the same game. `reset(seed)` and the actions replay an episode. The game state replays exactly. The pixels replay up to the GPU's rasterisation of gradients. `fps` must therefore equal 60 / `frame_skip` (10 with the default `frame_skip` 6). The run refuses to start otherwise.
+- The reward is the change in the game's score. `info["state"]` is the game's own `getGameState()`. The log records each of its top-level fields as `state_<field>`.
 
 ```python
 import gymnasium as gym, aigamestore_gym
@@ -17,17 +17,17 @@ obs, info = env.reset(seed=1)                   # obs: the 600x400 canvas, RGB, 
 obs, r, term, trunc, info = env.step([1, 0, 0, 0, 0, 0])  # hold LEFT (env.keys[0])
 ```
 
-The `aigamestore` extra (also in `dbp`) installs the env, editable from `gym/aigamestore`, where the games are vendored: `uv sync --extra aigamestore`, together with every other extra you use (without uv, `pip install -e gym/aigamestore`). It needs a Chromium browser, the system Chrome by default; for Playwright's bundled Chromium instead, run `uv run playwright install chromium` and set the phase's `"browser_channel": null`. The ten games then play in a row with:
+The `aigamestore` extra (also in `dbp`) installs the environment, editable from `gym/aigamestore`. `gym/aigamestore` also holds the vendored games. Install it with `uv sync --extra aigamestore`, together with every other extra you use (without uv, `pip install -e gym/aigamestore`). It needs a Chromium browser. By default, it uses the Chrome installed on the computer. Run `uv run playwright install chromium` to use Playwright's bundled Chromium instead. Then set the phase's `"browser_channel": null`. The ten games then play one after another with:
 
 ```bash
 uv run nigym play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/aigamestore/all.json
 ```
 
-A game phase's own fields are `game` (`"game1"`…`"game10"`, plus `/level<N>` to name the level, as in `"game2/level3"`, where a bare `"game2"` is level 1 and game4, which has no levels, takes none; or an `http(s)://…/index.html` URL, and then `game_keys` lists the keys that game listens for), `frame_skip` (default 6), `headed` (show the browser window), `browser_channel` (`"chrome"` by default, or `null` for the bundled Chromium) and `games_dir` (a folder of games in place of the vendored one).
+A game phase's own fields are `game`, `frame_skip`, `headed`, `browser_channel` and `games_dir`. `game` is `"game1"`…`"game10"`, plus `/level<N>` to name the level, as in `"game2/level3"`. A bare `"game2"` is level 1. Game4 has no levels, so it takes no `/level<N>`. `game` can also be an `http(s)://…/index.html` URL. In that case, `game_keys` lists the keys that game listens for. `frame_skip` defaults to 6. `headed` shows the browser window. `browser_channel` is `"chrome"` by default, or `null` for the bundled Chromium. `games_dir` names a folder of games in place of the vendored one.
 
 ## Keys
 
-The env's action is MultiBinary over the game's keys, in `aigamestore_gym.GAME_KEYS` order, so a phase's `controls` values are those indices (the JSON key is what the participant presses: game1's `{"B": 2}` puts the game's SPACE on the B key), and held keys combine. The env relabels the on-canvas hints to the pressed key; the instructions' Controls text is kept in sync with `controls` by hand. The curricula are keyboard curricula. Game1, game4, game7 and game8 also come in two for a Current Designs GMPD3 ([The rig file](https://github.com/hyruuk/neuroimagym/blob/main/docs/rig/rig-file.md)), each a curriculum and its `common/` file: `*-GMPD3-ABXY-nav` moves on the face buttons, and `*-GMPD3-stick-nav` on the stick, with the face buttons for the rest (game7's take cover and weapon keys have no button there). They play on a rig whose `"inputs"` list the GMPD3 or an Xbox controller.
+The environment's action is MultiBinary over the game's keys, in `aigamestore_gym.GAME_KEYS` order. A phase's `controls` values are therefore those indices. The JSON key is what the participant presses. For example, game1's `{"B": 2}` puts the game's SPACE on the B key. Held controls combine. The environment relabels the on-canvas hints to the pressed key. Keep the instructions' Controls text in sync with `controls` by hand. The curricula are keyboard curricula. Game1, game4, game7 and game8 also come in two versions for a Current Designs GMPD3 ([The rig file](https://github.com/hyruuk/neuroimagym/blob/main/docs/rig/rig-file.md)). Each version is a curriculum and its `common/` file. `*-GMPD3-ABXY-nav` moves on the face buttons. `*-GMPD3-stick-nav` moves on the stick and uses the face buttons for the rest. On a controller, game7's weapon keys 1 to 5 have no button. LT gives the next weapon. Take cover is on B in the stick version and has no button in the ABXY version. The controller versions play on a rig whose `"inputs"` list the GMPD3 or an Xbox controller.
 
 | game | `GAME_KEYS` order | reference |
 |---|---|---|
@@ -44,11 +44,11 @@ The env's action is MultiBinary over the game's keys, in `aigamestore_gym.GAME_K
 
 ## Levels
 
-An episode is one level: it ends on a win, a loss or a level clear, the same way in every game, and `reset()` restarts the same level afresh (score 0, full lives); `aigamestore_gym.GAME_LEVELS` has each game's count. Each level is one phase; drop or reorder them as the session needs. The blocks are blocking, as the games are: each is its level played until cleared (mode `episode`, `n_episodes` 1, `advance_on` `["won"]`); a loss restarts the same level, so the levels run back to back at the participant's own pace, and `duration` is the cap on a level nobody clears (game1, game7 and game8 set it longer than a run, so a level ends only when cleared, forfeited from the menu (game1 and game8; game7 has none), or at the end of the run). Three games differ:
+An episode is one level. It ends on a win, a loss or a level clear, the same way in every game. `reset()` restarts the same level afresh (score 0, full lives). `aigamestore_gym.GAME_LEVELS` has each game's number of levels. Each level is one phase. Drop or reorder the phases as the session needs. The blocks are blocking, as the games are. Each block is its level, played until cleared (mode `episode`, `n_episodes` 1, `advance_on` `["won"]`). A loss restarts the same level. The levels therefore follow one another at the participant's own pace. `duration` is the cap on a level nobody clears. Game1, game7 and game8 set it longer than a run. A level in these games therefore ends only when cleared, forfeited from the menu, or at the run's end. Of the three, game1 and game8 have that menu, and game7 has none. Three games differ:
 
-- **game4** (jetpack runner) has no levels and cannot be won: each episode is one run and ends when it is lost. Its block is in mode `duration`, long enough that runs follow one another until the run ends.
-- **game6** (shadow platformer) is one long level with checkpoints: the block is one attempt that counts only when won, a loss restarts it, and `duration` is 300 s.
-- **game7** (top-down extract shooter) generates levels without an upper bound; the first five are listed.
+- **game4** (jetpack runner) has no levels and cannot be won. Each episode is one attempt and ends when it is lost. Its block is in mode `duration`. The block is long enough that attempts follow one another until the run ends.
+- **game6** (shadow platformer) is one long level with checkpoints. The block is one attempt that counts only when won. A loss restarts it. `duration` is 300 s.
+- **game7** (top-down extract shooter) generates levels without an upper bound. Its curriculum lists the first five.
 
 ## Curricula
 
@@ -58,7 +58,7 @@ An episode is one level: it ends on a win, a loss or a level clear, the same way
 | `game1.json` | Water Sort, levels 1–9 |
 | `game2.json` | Angry-Birds-like, levels 1–9 |
 | `game3.json` | twin-stick / top-down shooter (Three.js + canvas HUD), levels 1–7 |
-| `game4.json` | jetpack runner, 10 runs |
+| `game4.json` | jetpack runner, one block of an hour |
 | `game5.json` | mouse / cheese platformer, levels 1–6 |
 | `game6.json` | shadow platformer, one long level |
 | `game7.json` | top-down extract shooter, levels 1–5 |

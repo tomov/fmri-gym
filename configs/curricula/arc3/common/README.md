@@ -1,18 +1,18 @@
 # ARC-AGI-3 curricula
 
-The `arc3` backend's curricula: six [ARC-AGI-3](https://arcprize.org/arc-agi/3) games, turn-based puzzles in several levels, one file each. Every game phase includes `common/arc3.json` (the menu, the blocking mode, the turn-based pace) and states its game, keys and instructions ([Shared phases](https://github.com/hyruuk/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
+The `arc3` backend's curricula: six [ARC-AGI-3](https://arcprize.org/arc-agi/3) games, turn-based puzzles in several levels, one file each. Every game phase includes `common/arc3.json` (the menu, the blocking mode, the turn-based pace). It states its game, controls and instructions ([Shared phases](https://github.com/hyruuk/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
 
 ## Setup
 
-The `arc3` extra installs arc3-gym (`gym/arc3/`), which runs the `arc-agi` toolkit offline: `uv sync --extra arc3`, together with every other extra you use. arc3-gym needs Python 3.12 or later, so on an older interpreter the extra skips it. Each game's files are fetched once, with the network on, by `uv run python -m arc3_gym <game>` (e.g. `ls20`), which puts them in `external/arc3` (gitignored); playing then makes no network call and needs no API key.
+The `arc3` extra installs arc3-gym (`gym/arc3/`). This package runs the `arc-agi` toolkit offline. Install it with `uv sync --extra arc3`, together with every other extra you use. The arc3-gym package needs Python 3.12 or later. On an older interpreter, the extra skips it. Run `uv run python -m arc3_gym <game>` (e.g. `ls20`) once per game, with the network on. It fetches the game's files into `external/arc3` (gitignored). Playing then makes no network call and needs no API key.
 
 ## Keys
 
-A game's `controls` index its simple actions in ascending order (`humans/adapters/arc3.py`): 0=ACTION1 (up), 1=ACTION2 (down), 2=ACTION3 (left), 3=ACTION4 (right), and, in a game that offers it, 4=ACTION5 (the game's interact action). g50t, re86 and wa30 offer ACTION1-5; ls20, tr87 and tu93 offer ACTION1-4. A game that offers a click (ACTION6) is refused at start-up, since the scanner has no pointer. The instructions' Controls text is kept in sync with `controls` by hand.
+A game's `controls` index its simple actions in ascending order (`humans/adapters/arc3.py`). The indices are 0=ACTION1 (up), 1=ACTION2 (down), 2=ACTION3 (left) and 3=ACTION4 (right). In a game that offers ACTION5 (the game's interact action), its index is 4. The games g50t, re86 and wa30 offer ACTION1-5. The games ls20, tr87 and tu93 offer ACTION1-4. At start-up, the run refuses a game that offers a click (ACTION6), because the scanner has no pointer. Keep the instructions' Controls text in sync with `controls` by hand.
 
 ## Blocking and the menu
 
-The block is the whole game played until won (mode `episode`, `n_episodes` 1, `advance_on` `["won"]`, `duration` 600 s); a GAME_OVER restarts it from level 1. A level can be a dead end (the game can end before it is solved; in ls20, when its energy runs out), so holding X for 5 s pauses the game and offers Restart / Give up / Resume (UP/DOWN to choose, SPACE to select; `humans/popup.py`).
+The block is the whole game, played until won (mode `episode`, `n_episodes` 1, `advance_on` `["won"]`, `duration` 600 s). A GAME_OVER restarts it from level 1. A level can be a dead end. The game can end before the level is complete. In ls20, this happens when the energy runs out. For this reason, holding X for 5 s pauses the game. The menu offers Restart / Give up / Resume (UP/DOWN to choose, SPACE to select; `humans/popup.py`).
 
 ## Curricula
 

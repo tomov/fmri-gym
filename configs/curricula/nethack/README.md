@@ -1,5 +1,5 @@
 # NetHack curricula
 
-`score.json` plays base NetHack (`NetHackScore-v0`), distinct from the `minihack` backend's tasks: the terminal's TTY grid is rendered to pixels; arrow keys move (vi-keys N/E/S/W) and SPACE sends ENTER, which confirms prompts.
+`score.json` plays base NetHack (`NetHackScore-v0`). This differs from the tasks of the `minihack` backend. The backend renders the terminal's TTY grid to pixels. The arrow keys move (vi-keys N/E/S/W). SPACE sends ENTER, which confirms prompts.
 
-**Setup.** `uv sync --extra nethack` (nle, which needs setuptools<81).
+**Installation.** `uv sync --extra nethack` installs nle. The nle package needs setuptools<81.

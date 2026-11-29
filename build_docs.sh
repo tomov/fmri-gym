@@ -6,7 +6,7 @@
 set -e
 cd "$(dirname "$0")"
 
-mkdocs() { uvx --with mkdocs-material --with mkdocs-print-site-plugin mkdocs "$@"; }
+mkdocs() { uvx --with mkdocs-material --with mkdocs-print-site-plugin --with mkdocs-git-revision-date-localized-plugin mkdocs "$@"; }
 rm -rf dist && mkdir -p dist
 
 # The HTML version: plain .html links and the offline search, so it works from a folder

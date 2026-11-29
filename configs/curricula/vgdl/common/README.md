@@ -1,22 +1,22 @@
 # VGDL curricula
 
-The `vgdl` backend's curricula: one per game, plus `all.json`, every game for 15 s in a row. Each game's phase lives once in `common/<game>.json` (keys, level 0, `block_size` 25, 15 fps), which its own curriculum and `all.json` both include ([Shared phases](https://github.com/hyruuk/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
+The `vgdl` backend's curricula: one per game, plus `all.json`, every game for 15 s in a row. Each game's phase is in one place, `common/<game>.json` (controls, level 0, `block_size` 25, 15 fps). Its own curriculum and `all.json` both include it ([Shared phases](https://github.com/hyruuk/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
 
 ## Setup
 
-The games come from [tomov/language_and_experience @ dbp](https://github.com/tomov/language_and_experience/tree/dbp), a fork whose `dbp` branch ports VGDL to gymnasium, so VGDL runs on gymnasium and numpy 2 in the same environment as every other backend. The fork is the `external/vgdl` submodule, at its pinned commit on that branch (see [the installation page](https://github.com/hyruuk/neuroimagym/blob/main/docs/setup/install.md)). A game's files are `<repo>/games/<game>_v0/<game>.txt` and `<game>_lvl<level>.txt`, where `<repo>` is that checkout, or the one the phase's `repo` names.
+The games come from [tomov/language_and_experience @ dbp](https://github.com/tomov/language_and_experience/tree/dbp). This fork's `dbp` branch ports VGDL to gymnasium. Thus VGDL runs on gymnasium and numpy 2, in the same Python environment as every other backend. The fork is the `external/vgdl` submodule, at its pinned commit on that branch (see [the installation page](https://github.com/hyruuk/neuroimagym/blob/main/docs/setup/install.md)). A game's files are `<repo>/games/<game>_v0/<game>.txt` and `<game>_lvl<level>.txt`. Here `<repo>` is that checkout, or the one that the phase's `repo` names.
 
-The `vgdl` extra installs vgdl-gym (`gym/vgdl/`), the standard Gymnasium env over the fork's `VGDLEnv`: a game name and level in, `reset(seed=)`, an offscreen `render()`; it puts the checkout on `sys.path` itself. Install it with `uv sync --extra vgdl`, together with every other extra you use (without uv, `pip install -e gym/vgdl`), and play a VGDL curriculum:
+The `vgdl` extra installs vgdl-gym (`gym/vgdl/`). This package is the standard Gymnasium environment over the fork's `VGDLEnv`. It takes a game name and a level. It offers `reset(seed=)` and an offscreen `render()`. It puts the checkout on `sys.path` itself. Install it with `uv sync --extra vgdl`, together with every other extra you use. Without uv, install it with `pip install -e gym/vgdl`. Then play a VGDL curriculum:
 
 ```bash
 uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/vgdl/all.json
 ```
 
-A VGDL block logs each frame's symbolic per-cell object grid (`symbolic_state`) and collision `events` as analysis variables, and an exact savestate (the env's `get_state`/`set_state`), so a frame is rebuilt from its state without relying on the game being deterministic.
+A VGDL block logs each frame's symbolic per-cell object grid (`symbolic_state`) and collision `events` as analysis variables. It also logs an exact savestate (the environment's `get_state`/`set_state`). This savestate is enough to rebuild its frame, even if the game is not deterministic.
 
 ## Keys
 
-Every game uses the same map: UP/DOWN/LEFT/RIGHT are actions 0/1/2/3, SPACE is 5, and no key held is 4.
+Every game uses the same map. UP/DOWN/LEFT/RIGHT are actions 0/1/2/3, SPACE is 5, and no key held is 4.
 
 ## Curricula
 

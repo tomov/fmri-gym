@@ -8,6 +8,7 @@ own parser, which builds nothing else.
 
 from __future__ import annotations
 
+import ast
 import importlib
 import re
 import shlex
@@ -23,7 +24,7 @@ REPO = Path(__file__).resolve().parent.parent
 DOCS = REPO / "docs"
 PAGES = sorted(DOCS.rglob("*.md"))
 #: The Markdown a reader meets: the site's pages and the repository's front door.
-DOCUMENTS = [*PAGES, REPO / "README.md"]
+DOCUMENTS = [*PAGES, REPO / "README.md", REPO / "CHANGELOG.md"]
 #: Names from before 0.2.0, which a document mentions only to say what they became.
 FORMER_NAMES = re.compile(r"fmri-play|fmri-ses|rig-setup|gamepad-calibration|session-logger|"
                           r"bids-from-logs|session-editor|fmri-gym|fmri_gym")
@@ -93,6 +94,137 @@ def _lines_that_mention_a_former_name_without_saying_what_it_became(document: Pa
 def test_a_former_name_is_mentioned_only_to_say_what_it_became(document):
     stale = _lines_that_mention_a_former_name_without_saying_what_it_became(document)
     assert not stale, f"{document.relative_to(REPO)}: {stale}"
+
+
+#: Simplified Technical English (ASD-STE100): a sentence has fewer words than this.
+MAX_WORDS_IN_A_SENTENCE = 20
+#: One term per concept (docs/overview/concepts.md): the words the prose does not use instead.
+WORDS_FOR_ANOTHER_TERM = {"participant": r"\b(subjects?|users?|people)\b", "rig": r"\bsetups?\b"}
+_FRONT_MATTER = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
+_CODE_SPAN = re.compile(r"`[^`]*`")
+_SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z`(\[*\"'])")
+_NOT_AN_END = re.compile(r"\b(e\.g|i\.e|vs|etc|cf|approx)\.")
+_LIST_MARK = re.compile(r"^(?:[-*+]|\d+\.)\s+")
+
+
+def _prose(document: Path) -> list[tuple[int, str]]:
+    """The document's prose lines, numbered: outside code blocks, generated parts and the
+    front matter; not tables, headings, HTML, pictures, rules and admonition titles."""
+    text = _FRONT_MATTER.sub(lambda m: "\n" * m.group(0).count("\n"), document.read_text())
+    lines, in_code, in_generated = [], False, False
+    for number, line in enumerate(text.split("\n"), 1):
+        stripped = line.strip()
+        if stripped.startswith("```"):
+            in_code = not in_code
+            continue
+        if stripped.startswith("<!-- generated:") and stripped.endswith("start -->"):
+            in_generated = True
+        if in_generated:
+            in_generated = not stripped.endswith("end -->")
+            continue
+        if in_code or not stripped or stripped.startswith(("|", "#", "<", "![", "---", "!!!", "???")):
+            continue
+        lines.append((number, line))
+    return lines
+
+
+def _sentences(line: str) -> list[str]:
+    """The sentences of a prose line, each code span and link target counted as one word."""
+    text = _LIST_MARK.sub("", line.strip().lstrip("> "))
+    text = _LINK.sub("]", _CODE_SPAN.sub("CODE", text)).replace("**", "")
+    text = _NOT_AN_END.sub(r"\1", text)
+    return [sentence for sentence in _SENTENCE_END.split(text) if sentence.strip()]
+
+
+@pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
+def test_every_sentence_is_short(document):
+    """Simplified Technical English: fewer than MAX_WORDS_IN_A_SENTENCE words a sentence."""
+    long = [f"{number}: {sentence[:80]}" for number, line in _prose(document)
+            for sentence in _sentences(line)
+            if len(sentence.split()) >= MAX_WORDS_IN_A_SENTENCE]
+    assert not long, (f"{document.relative_to(REPO)}: {len(long)} sentences of "
+                      f"{MAX_WORDS_IN_A_SENTENCE} words or more, e.g. {long[:3]}")
+
+
+@pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
+def test_one_term_per_concept(document):
+    """The prose keeps the vocabulary of docs/overview/concepts.md: no synonym for a term."""
+    found = [f"{number}: {term}, not {match.group(0)!r}"
+             for number, line in _prose(document)
+             for term, words in WORDS_FOR_ANOTHER_TERM.items()
+             for match in [re.search(words, _LINK.sub("]", _CODE_SPAN.sub("", line)), re.I)]
+             if match]
+    assert not found, f"{document.relative_to(REPO)}: {found[:5]}"
+
+
+@pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
+def test_a_paragraph_is_one_line(document):
+    """A paragraph is one line, however long: the viewer wraps it (AGENTS.md)."""
+    prose = dict(_prose(document))
+    wrapped = [number for number in prose
+               if number + 1 in prose and re.match(r"[A-Za-z*_\"'(]", prose[number])
+               and re.match(r"[A-Za-z*_\"'(]", prose[number + 1])]
+    assert not wrapped, f"{document.relative_to(REPO)}: paragraphs wrapped at lines {wrapped[:5]}"
+
+
+def _keys_of_the_tables_under(page: Path, heading: str) -> set[str]:
+    """The keys (in backticks) of the first cell of each row of the tables under ``heading``."""
+    section = page.read_text().split(f"\n{heading}\n", 1)[1].split("\n## ", 1)[0]
+    return {key for line in section.splitlines() if line.startswith("| `")
+            for key in re.findall(r"`([a-z_.]+)`", line.split("|")[1])}
+
+
+def test_the_rig_file_page_names_every_key_of_a_rig_file_and_only_those():
+    from humans.config import rig
+    page = DOCS / "rig" / "rig-file.md"
+    settings = _keys_of_the_tables_under(page, "## The settings")
+    assert _keys_of_the_tables_under(page, "## The notes") == set(rig.FIELDS)
+    assert {key.split(".")[0] for key in settings} == set(rig.DEFAULTS)
+    # A rig file's "screen" takes its defaults' keys and "geometry" (rig.screen_problems).
+    assert {key.split(".", 1)[1] for key in settings if key.startswith("screen.")} == {
+        *rig.DEFAULTS["screen"], "geometry"}
+
+
+#: Messages of other programs, which Troubleshooting quotes as they print them.
+OTHER_PROGRAMS = ("OSError: PortAudio library not found", "pip install -e .",
+                  "the following arguments are required")
+#: What a quoted message shows where the program fills a value in: <a placeholder>, [a list],
+#: an aside with "...", '...', a quoted name, N, a time, a number.
+_FILLED_IN = re.compile(r"<[^>]+>|\[[^\]]*\]|\([^)]*\.\.\.[^)]*\)|\.\.\.|…|'[^']*'|\"[^\"]*\"|"
+                        r"\bN\b|HH:MM:SS|\b\d+\b")
+
+
+def _string_literals_of_the_program() -> str:
+    """Every string literal of the program's code, each f-string's expressions cut out."""
+    parts = []
+    for path in [*REPO.glob("humans/**/*.py"), *REPO.glob("gym/*/*/*.py"),
+                 *REPO.glob("agents/**/*.py")]:
+        for node in ast.walk(ast.parse(path.read_text())):
+            if isinstance(node, ast.JoinedStr):
+                parts.append("\0".join(value.value if isinstance(value, ast.Constant) else ""
+                                       for value in node.values))
+            elif isinstance(node, ast.Constant) and isinstance(node.value, str):
+                parts.append(node.value)
+    return "\n".join(parts)
+
+
+def test_every_message_troubleshooting_quotes_is_one_the_program_prints():
+    """A quoted message is found by its words in the code: every run of three words or more
+    between the values the program fills in, and the tool it starts with."""
+    code = _string_literals_of_the_program()
+    messages = re.findall(r"^- \*\*`([^`]+)`", (DOCS / "troubleshooting.md").read_text(), re.M)
+    unprinted = []
+    for message in messages:
+        if message.startswith(OTHER_PROGRAMS):
+            continue
+        runs_of_words = [part.strip(" .,;:'()") for piece in _FILLED_IN.split(message)
+                         for part in piece.split(": ")]
+        runs_of_words = [run for run in runs_of_words if len(run.split()) >= 3]
+        tool = re.match(r"(nigym|neuroimagym) [a-z-]+:", message)
+        lost = [run for run in runs_of_words + ([tool.group(0)] if tool else []) if run not in code]
+        if lost:
+            unprinted.append(f"{message[:60]}: {lost[0]!r}")
+    assert not unprinted, unprinted
 
 
 #: A link into the repository: a README beside the curricula, a source file, a page.

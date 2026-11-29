@@ -29,6 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
       - run: ./build_docs.sh
       - uses: actions/upload-artifact@v4
@@ -43,8 +44,9 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
       - uses: astral-sh/setup-uv@v6
-      - run: uvx --with mkdocs-material --with mkdocs-print-site-plugin mkdocs build --site-dir site
+      - run: uvx --with mkdocs-material --with mkdocs-print-site-plugin --with mkdocs-git-revision-date-localized-plugin mkdocs build --site-dir site
       - uses: actions/upload-pages-artifact@v3
         with: {path: site}
   deploy:

@@ -1,8 +1,8 @@
 # The documentation website, built from the Markdown files in docs/.
-# Preview it on your computer:  uvx --with mkdocs-material --with mkdocs-print-site-plugin mkdocs serve
+# Preview it on your computer:  uvx --with mkdocs-material --with mkdocs-print-site-plugin --with mkdocs-git-revision-date-localized-plugin mkdocs serve
 # Build the HTML and PDF versions:  ./build_docs.sh
 site_name: NeuroimaGym
-site_description: Video games as neuroimaging tasks: any Gymnasium environment in fMRI, MEG or EEG, recorded to the frame, replayed exactly, playable by AI agents.
+site_description: "Video games as neuroimaging tasks: any Gymnasium environment in fMRI, MEG or EEG, recorded to the frame, replayed exactly, playable by AI agents."
 repo_url: https://github.com/hyruuk/neuroimagym
 edit_uri: edit/main/docs/
 docs_dir: docs
@@ -42,6 +42,10 @@ theme:
 
 plugins:
   - search
+  # Each page says when it last changed, from git; a page not committed yet says today.
+  - git-revision-date-localized:
+      type: date
+      fallback_to_build_date: true
   # Works from a folder opened with a browser, with no server (only for ./build_docs.sh)
   - offline:
       enabled: !ENV [OFFLINE, false]
@@ -93,8 +97,10 @@ nav:
       - Measuring the rig: rig/measure-the-rig.md
       - Controllers and calibration: rig/controllers.md
       - Triggers and sync: rig/triggers.md
-  - Sessions:
+  - Curricula (Runs):
       - Curricula: sessions/curricula.md
+      - Curriculum format: reference/curriculum.md
+  - Sessions:
       - Session scripts: sessions/session-scripts.md
       - Session launchers: sessions/launchers.md
       - Running a session: sessions/run-a-session.md
@@ -106,10 +112,24 @@ nav:
       - Timing: data/timing.md
   - Backends and models:
       - backends/index.md
+      - Gymnasium: backends/gym.md
+      - Atari (ALE): backends/ale.md
+      - stable-retro: backends/retro.md
+      - Crafter: backends/crafter.md
+      - MiniHack: backends/minihack.md
+      - NetHack: backends/nethack.md
+      - ViZDoom: backends/vizdoom.md
+      - COOM: backends/coom.md
+      - VGDL: backends/vgdl.md
+      - Baba Is AI: backends/baba.md
+      - Baba Is Auto: backends/baba_auto.md
+      - Rush Hour: backends/rushhour.md
+      - AI GameStore: backends/aigamestore.md
+      - ARC-AGI-3: backends/arc3.md
+      - SuperTuxKart: backends/stk.md
       - Playing with a model: agents/models.md
   - Reference:
       - Commands: reference/cli.md
-      - Curriculum format: reference/curriculum.md
       - The configs folder: reference/configs-layout.md
       - Glossary: reference/glossary.md
       - Troubleshooting: troubleshooting.md

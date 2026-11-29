@@ -1,6 +1,6 @@
 # Gymnasium curricula
 
-The `gym` backend's curricula: Gymnasium's own classic-control, Box2D and toy-text envs. Each game's phase (its id, keys and settings) is in `common/<game>.json`, shared by the game's own 300 s curriculum and by its family's sampler, which plays each game briefly in a row.
+The `gym` backend's curricula: Gymnasium's own classic-control, Box2D and toy-text environments. Each game's phase (its id, controls and settings) is in `common/<game>.json`. The game's own 300 s curriculum shares it with its family's sampler. The sampler plays each game of the family briefly, in a row.
 
 ## Setup
 
@@ -21,7 +21,7 @@ Classic control and toy text ship with gymnasium. Box2D (`lunarlander`, `bipedal
 | Taxi | Discrete(6) | arrows, SPACE pickup, X dropoff |
 | Blackjack | Discrete(2) | LEFT stick, RIGHT hit |
 
-Pendulum, MountainCarContinuous and BipedalWalker have continuous actions: pushing joints to their limits renders and logs fine, but they are not really keyboard-playable. The toy-text games are `is_turn_based`: one step per press, rendered as RGB by gymnasium's pygame renderers.
+Pendulum, MountainCarContinuous and BipedalWalker have continuous actions. Pushing joints to their limits renders and logs correctly. However, a keyboard cannot play them well. The toy-text games are `is_turn_based`: one step per button press. Gymnasium's pygame renderers draw them as RGB.
 
 ## Curricula
 
@@ -43,4 +43,4 @@ Pendulum, MountainCarContinuous and BipedalWalker have continuous actions: pushi
 | `classic_control.json` | the five classic-control games, one episode each |
 | `box2d.json` | the three Box2D games, one episode each |
 | `toy_text.json` | the five toy-text games, two episodes each |
-| `carracing-GMPD3-stick-nav.json` | CarRacing on a controller: the left stick steers, RT is gas and LT brakes, at 25 steps per second, which an Intel Mac keeps up with (needs the box2d extra) |
+| `carracing-GMPD3-stick-nav.json` | CarRacing on a controller: the left stick steers, RT is gas and LT brakes. It runs at 25 steps per second, which an Intel Mac keeps up with. It needs the box2d extra. |
