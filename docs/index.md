@@ -10,67 +10,49 @@ hide:
 
 NeuroimaGym plays a game to a participant in an fMRI, MEG, EEG or behavioural session and records every frame, press, flip and trigger, so that each moment of a run is placed on the recording's time and every run replays bit for bit. Artificial agents play the same curricula, with the same seeds and the same records.
 
-[Get started](setup/install.md){ .md-button .md-button--primary }
 [What it is](overview/what-it-is.md){ .md-button }
 [Concepts](overview/concepts.md){ .md-button }
+[Principles and recommendations](overview/principles.md){ .md-button }
 
-!!! tip "Operating it for someone else, person or AI assistant?"
+## 1. Install
 
-    Read [Principles and recommendations](overview/principles.md) first: what to check before a session, what never to do on a rig.
+```bash
+git clone --recursive https://github.com/hyruuk/neuroimagym
+cd neuroimagym
+uv sync --extra dbp --extra gui --extra triggers
+```
 
-## From a game to a dataset
+[uv](https://docs.astral.sh/uv/) brings the Python and the packages; each game is an extra. The command is `nigym`, or `neuroimagym` in full. More: [Installation](setup/install.md).
 
-<div class="grid cards" markdown>
+## 2. Set up the rig
 
--   :material-download:{ .lg .middle } **1. Install**
+A **rig file** describes one setup: its screen, input devices, trigger line and data folder. Start from an example, fill the form, and measure the rig where it is, at the scanner.
 
-    ---
+```bash
+mkdir -p configs/<team>/rigs
+cp configs/examples/rigs/laptop.json configs/<team>/rigs/<rig>.json
+uv run nigym rig --rig configs/<team>/rigs/<rig>.json             # the form
+uv run nigym rig --rig configs/<team>/rigs/<rig>.json --measure   # at the scanner
+```
 
-    Clone the repository and sync the extras of the games you play; uv brings the Python and the packages. A mock rig, a window and the keyboard, tries everything on any computer.
+More: [The rig file](rig/rig-file.md), [Making a rig file](rig/make-a-rig.md), [Measuring the rig](rig/measure-the-rig.md).
 
-    [:octicons-arrow-right-24: Installation](setup/install.md)
+## 3. Run a session
 
--   :material-monitor:{ .lg .middle } **2. Describe the rig**
+One run plays one **curriculum** on one rig for one participant; a **session script** is one such line per run, with the participant and the rig at its top. Copy an example, edit its top, start it.
 
-    ---
+```bash
+uv run nigym play --rig configs/<team>/rigs/<rig>.json --curriculum configs/curricula/minihack/levels/room5x5.json \
+    --subject sub-test --ses 1 --run 1 --dummy-trigger
+```
 
-    A rig file says what one setup is: its screen, input devices, trigger line and data folder. The acquisition rig is made and measured at the scanner, on the stimulus computer.
+```bash
+mkdir -p configs/<team>/subjects/sub-01/ses-001
+cp configs/examples/sessions/pilot.sh configs/<team>/subjects/sub-01/ses-001/pilot.sh
+sh configs/<team>/subjects/sub-01/ses-001/pilot.sh
+```
 
-    [:octicons-arrow-right-24: The rig file](rig/rig-file.md) · [Making a rig file](rig/make-a-rig.md) · [Measuring the rig](rig/measure-the-rig.md)
-
--   :material-play:{ .lg .middle } **3. Play a first run**
-
-    ---
-
-    One command plays one curriculum on one rig for one participant, with a test switch in place of the scanner's trigger.
-
-    [:octicons-arrow-right-24: Your first run](tutorial/first-run.md)
-
--   :material-format-list-numbered:{ .lg .middle } **4. Design the session**
-
-    ---
-
-    A curriculum says what a run plays; a session script lists the session's runs, one line each, with the participant and the rig at the top. Both are files you write from the examples.
-
-    [:octicons-arrow-right-24: Curricula](sessions/curricula.md) · [Session scripts](sessions/session-scripts.md)
-
--   :material-radiobox-marked:{ .lg .middle } **5. Acquire**
-
-    ---
-
-    Measure the rig, check the room, start the session script and watch the console; every input device is recorded for the whole session.
-
-    [:octicons-arrow-right-24: Running a session](sessions/run-a-session.md) · [The session recording](sessions/recording.md)
-
--   :material-database:{ .lg .middle } **6. Read the data**
-
-    ---
-
-    Each run writes its manifest, its log and one log per block, frames and sound included; one command turns them into a BIDS dataset, and any block replays.
-
-    [:octicons-arrow-right-24: Output and data format](data/output.md) · [From the logs to BIDS](data/parse-logs.md) · [Replay and savestates](data/replay.md)
-
-</div>
+Each run writes its own folder: a manifest, the run's log, one log per block with its frames and sound; `uv run nigym parse-logs` turns them into a BIDS dataset. More: [Your first run](tutorial/first-run.md), [Session scripts](sessions/session-scripts.md), [Running a session](sessions/run-a-session.md), [Output and data format](data/output.md).
 
 ## Find your way
 
