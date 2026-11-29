@@ -1,8 +1,24 @@
 {
   "type": "game", "backend": "stepmania", "game": "itgmania",
-  "instructions": {"align": "left", "controls_to_dismiss": ["SPACE"]},
+  "instructions": {
+    "align": "left", "controls_to_dismiss": ["SPACE"],
+    "text": [
+      "Arrows scroll up the screen. Press the matching key",
+      "when an arrow reaches the outlines at the top.",
+      "On a long arrow, keep the key down until it ends.",
+      "The song starts again each time it ends.",
+      "",
+      "Controls:",
+      "   Z   left",
+      "   X   down",
+      "   C   up",
+      "   V   right",
+      "",
+      "Press SPACE to start."
+    ]
+  },
   "controls": {"Z": 0, "X": 1, "C": 2, "V": 3},
-  "env_kwargs": {"difficulty": "Medium", "speed": "M250", "fail": "off", "screensize": "854x480", "game_mode": "ITG"},
-  "seed": 1, "mode": "episode", "n_episodes": 1, "duration": 240.0,
+  "env_kwargs": {"speed": "M250", "fail": "off", "screensize": "854x480", "game_mode": "ITG"},
+  "seed": 1, "mode": "duration", "duration": 600.0,
   "fps": 60, "frame_stride": 60
 }

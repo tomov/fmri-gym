@@ -1,0 +1,11 @@
+{
+  "curriculum": [
+    {"type": "fixation", "duration": 1.0, "include_on_resume": true},
+    {
+      "__include": "../common/song.json",
+      "instructions": {"title": "StepMania: Goin' Under, by NegaRen (Easy)"},
+      "env_kwargs": {"song": "StepMania 5/Goin' Under", "difficulty": "Easy"}
+    },
+    {"type": "fixation", "duration": 2.0}
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "curriculum": [
+    {"type": "fixation", "duration": 1.0, "include_on_resume": true},
+    {
+      "__include": "../common/song-HHSC-2x2.json",
+      "instructions": {"title": "StepMania: Mecha-Tribe Assault, by Kommisar (Beginner)"},
+      "env_kwargs": {"song": "StepMania 5/MechaTribe Assault", "difficulty": "Beginner"}
+    },
+    {"type": "fixation", "duration": 2.0}
+  ]
+}

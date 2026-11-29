@@ -1,6 +1,6 @@
 # StepMania curricula
 
-The `stepmania` backend's curricula: `levels/`, one per song. Each includes `common/song.json` and names its `song` and title ([Shared phases](https://github.com/hyruuk/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)). `common/song.json` sets the Medium dance-single chart, scroll speed M250 and no failing. It also sets Simply Love's ITG timing windows and 854x480 at 60 fps. It plays one episode of at most 240 s.
+The `stepmania` backend's curricula are in `levels/`, one per song and chart. Each plays its song again and again for 600 s. The keyboard set has all five charts of each song. The HHSC-2x2 set, for the HHSC-2x2 button boxes, has the Beginner charts. Each level includes a shared phase from `common/` and names its `song`, chart and title ([Shared phases](https://github.com/hyruuk/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)). The keyboard set includes `song.json`, the HHSC-2x2 set `song-HHSC-2x2.json`. Both set scroll speed M250, no failing, Simply Love's ITG timing windows and 854x480 at 60 fps.
 
 ## Installation
 
@@ -12,7 +12,7 @@ The songs are the three in ITGmania's `Songs/StepMania 5` folder, licensed CC-NC
 
 ## Controls
 
-The environment's action is MultiBinary(4) over the dance buttons, in dance-single's column order: 0=left, 1=down, 2=up, 3=right. Held controls combine (a jump is two). A control held over several frames holds a hold arrow. `song.json` maps the keys Z X C V to the dance buttons. A curriculum for a controller maps the controller's controls instead, such as `CONTROLLER_BUTTON_A` ([Controllers and calibration](https://github.com/hyruuk/neuroimagym/blob/main/docs/rig/controllers.md)). Keep each curriculum's Controls text in sync by hand.
+The environment's action is MultiBinary(4) over the dance buttons, in dance-single's column order: 0=left, 1=down, 2=up, 3=right. Held controls combine (a jump is two). A control held over several frames holds a hold arrow. `song.json` maps the keys Z X C V to the dance buttons. In the 932 interface's 2x2 mode, the HHSC-2x2 buttons type the keys 1 to 4. A rig therefore reads them as its keyboard. `song-HHSC-2x2.json` maps them, in order, to left, down, up and right. A button press on any of them ends the instructions. List these keys under the rig's `response_keys` ([The rig file](https://github.com/hyruuk/neuroimagym/blob/main/docs/rig/rig-file.md#the-settings)). A curriculum for a controller maps the controller's controls instead, such as `CONTROLLER_BUTTON_A` ([Controllers and calibration](https://github.com/hyruuk/neuroimagym/blob/main/docs/rig/controllers.md)). Keep each curriculum's Controls text in sync by hand.
 
 ## Timing
 
@@ -28,8 +28,12 @@ Per frame, the log holds the game's state after the step. Each entry of `judgmen
 
 ## Curricula
 
-| file | song | chart |
-|---|---|---|
-| `levels/springtime.json` | Springtime | Medium (6) |
-| `levels/mechatribe.json` | Mecha-Tribe Assault | Medium (8) |
-| `levels/goinunder.json` | Goin' Under | Medium (6) |
+A curriculum is one duration-mode block of 600 s. Each time the song ends, its outcome stays on screen for `show_outcome_duration`. Then the song starts again, in a fresh game. The instructions show once, before the block. Under `--duration`, the run's clock ends the block in time for the rig's end fixation. A run of up to 10 minutes therefore needs no `--loop` ([A curriculum longer than a run](https://github.com/hyruuk/neuroimagym/blob/main/docs/sessions/curricula.md#a-curriculum-longer-than-a-run)).
+
+The keyboard set is `levels/<song>-<chart>.json`, for example `levels/springtime-hard.json`. The HHSC-2x2 set is `levels/<song>-beginner-HHSC-2x2.json`. Each chart's difficulty rating:
+
+| `<song>` | song | `beginner` | `easy` | `medium` | `hard` | `challenge` |
+|---|---|---|---|---|---|---|
+| `springtime` | Springtime | 1 | 4 | 6 | 9 | 12 |
+| `mechatribe` | Mecha-Tribe Assault | 2 | 6 | 8 | 10 | 11 |
+| `goinunder` | Goin' Under | 1 | 3 | 6 | 8 | 10 |

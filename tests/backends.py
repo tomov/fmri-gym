@@ -142,7 +142,7 @@ BACKENDS: dict[str, Backend] = {b.name: b for b in (
     Backend("stk", "stk", "stk_gym", (_C + "stk/levels/hacienda.json",),
             ci="the game renders through a real GL display, which a hosted runner lacks",
             needs_display=True),
-    Backend("stepmania", "stepmania", "itgmania_gym", (_C + "stepmania/levels/mechatribe.json",),
+    Backend("stepmania", "stepmania", "itgmania_gym", (_C + "stepmania/levels/mechatribe-medium.json",),
             gym_dirs=("replay_state",),
             ci="the game needs an OpenGL display (xvfb-run on a hosted runner), which these "
                "jobs do not start",
