@@ -104,6 +104,7 @@ nav:
       - Session scripts: sessions/session-scripts.md
       - Running a session: sessions/run-a-session.md
       - The session recording: sessions/recording.md
+      - Eye tracking: sessions/eye-tracking.md
       - Session launchers: sessions/launchers.md
   - Data:
       - Output and data format: data/output.md

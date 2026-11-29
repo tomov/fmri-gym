@@ -48,7 +48,7 @@ uv run nigym play --subject $SUBJECT --ses $SES --run 2 --rig "$RIG" --duration 
 | a run line commented out with `#` | a run that is skipped |
 | any other line | a command of your own, run as typed |
 
-A command of your own can play another program between two runs. To note in the recording what it played, add a `uv run nigym record mark "$RECORDING" "<text>"` line next to it.
+A command of your own can play another program between two runs. To note in the recording what it played, add a `uv run nigym record mark "$RECORDING" "<text>"` line next to it. A program can also run alongside each run, as the eye tracker does ([Eye tracking](eye-tracking.md)).
 
 ## Who, where, and which numbers
 

@@ -52,6 +52,7 @@
 - The next free session number for a participant (`nigym next-session`).
 - A [recording of the whole session](../sessions/recording.md): every input device the operating system sees, with its own timestamps, plus the application in focus, the machine's stalls and the session's marks.
 - Compatible with [session launchers](../sessions/launchers.md) that manage a script's runs.
+- [Eye tracking](../sessions/eye-tracking.md) with an EyeLink, through eyelink-track: calibrated before the first run, then recorded during each run from the same trigger.
 
 ## Agents
 
