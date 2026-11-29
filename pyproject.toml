@@ -60,6 +60,12 @@ rushhour = ["rushhour-gym>=0.8.0", "replay-state-gym"]
 # SuperTuxKart; the package brings the game itself. It needs a real GL display,
 # because the observation is the game's own rendering.
 stk = ["supertuxkart-gym>=0.1.5"]
+# StepMania: ITGmania with a lock-step gym mode, from the fork hyruuk/itgmania.
+# Its wheel (tool.uv.sources: the fork's gym-v<version> release) is pure
+# Python; it fetches the game from the same release on first use, into
+# ~/.cache/itgmania-gym: a pack for macOS arm64 (257 MB) or Linux x86_64
+# (155 MB). ITGMANIA_GYM_BIN names a build of your own.
+stepmania = ["itgmania-gym", "replay-state-gym"]
 # `gym` backend families beyond classic_control / toy_text (which ship with gymnasium):
 # `Box2D` is the module gymnasium's box2d envs import. gymnasium[box2d] would
 # get it from box2d-py, an sdist-only 2018 release that must compile (swig +
@@ -78,7 +84,7 @@ gui = ["PySide6-Essentials>=6.6"]
 # therefore not listed: craftium (prebuilt wheel on its GitHub releases) and
 # the VGDL games (the vgdl extra, on the external/vgdl checkout; configs/curricula/vgdl/common/README.md).
 dbp = [
-    "neuroimagym[vizdoom,coom,aigamestore,crafter,rushhour,baba_auto,minihack,stk]",
+    "neuroimagym[vizdoom,coom,aigamestore,crafter,rushhour,baba_auto,minihack,stk,stepmania]",
 ]
 all = [
     "neuroimagym[dbp,ale,retro,nethack,vgdl,arc3,box2d,mujoco,shimmy,tilematch,triggers,gui]",
@@ -134,6 +140,7 @@ vgdl-gym = { path = "gym/vgdl", editable = true }
 arc3-gym = { path = "gym/arc3", editable = true }
 replay-state-gym = { path = "gym/replay_state", editable = true }
 vizdoom-gym = { path = "gym/vizdoom", editable = true }
+itgmania-gym = { url = "https://github.com/hyruuk/itgmania/releases/download/gym-v0.1.0/itgmania_gym-0.1.0-py3-none-any.whl" }
 
 # Who may import whom (docs/contributing/architecture.md), checked by `lint-imports` in CI. The gym/
 # packages are read from their folders, so run it as
@@ -165,7 +172,7 @@ source_modules = [
 ]
 forbidden_modules = [
     "ale_py", "stable_retro", "vizdoom", "minihack", "nle", "crafter", "stk_gym",
-    "rushhour_gym", "shimmy", "Box2D", "mujoco",
+    "rushhour_gym", "shimmy", "Box2D", "mujoco", "itgmania_gym",
     "aigamestore_gym", "arc3_gym", "baba_gym", "baba_auto_gym", "coom_gym", "crafter_gym",
     "minihack_levels", "replay_state_gym", "vgdl_gym", "vizdoom_gym",
 ]

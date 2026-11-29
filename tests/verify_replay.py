@@ -85,7 +85,8 @@ def check_block(block: str) -> dict[str, Any]:
         mismatch's whereabouts, and ``pass``.
     """
     from humans.adapters import get_adapter
-    from humans.save.logging import read_events, read_frames
+    from humans.adapters.base import Latency
+    from humans.save.logging import read_events
     from humans.save.replay import reconstruct_episode
 
     events = read_events(block)
@@ -94,12 +95,14 @@ def check_block(block: str) -> dict[str, Any]:
     # A block that ended cleanly may carry the state it ended in (EnvAdapter.block_extra).
     end = events[-1] if events[-1]["type"] == "block_end" else {}
     end_state = (end.get("extra") or {}).get("state")
-    frames, index = read_frames(block)
+    frames, index = _frames_kept(block)
     pixels = {int(i): frames[k] for k, i in enumerate(index)}
     audio = _read_audio(block)
     tally = {"frames": 0, "frame_mismatches": 0, "anchors": 0, "anchor_mismatches": 0,
              "audio_chunks": 0, "first_mismatch": None}
-    adapter = get_adapter(start["backend"], start["phase"])
+    # As the run built it: a block logged before "latency" existed had none.
+    adapter = get_adapter(start["backend"], start["phase"],
+                          Latency.from_record(start.get("latency")))
     try:
         for episode_id in sorted({e["episode_id"] for e in lines}):
             episode = [e for e in lines if e["episode_id"] == episode_id]
@@ -132,7 +135,8 @@ def check_resumed(stopped: str, resumed: str) -> dict[str, Any]:
     :return: the same counts as :func:`check_block`.
     """
     from humans.adapters import get_adapter
-    from humans.save.logging import read_events, read_frames
+    from humans.adapters.base import Latency
+    from humans.save.logging import read_events
     from humans.save.replay import reconstruct_episode
 
     events = read_events(resumed)
@@ -144,11 +148,12 @@ def check_resumed(stopped: str, resumed: str) -> dict[str, Any]:
         once = set(first[0]["variables"]) - set(before[-1]["variables"])
         first[0] = {**first[0], "variables": {k: v for k, v in first[0]["variables"].items()
                                               if k not in once}}
-    frames, index = read_frames(resumed)
+    frames, index = _frames_kept(resumed)
     pixels = {int(i): frames[k] for k, i in enumerate(index)}
     tally = {"frames": len(first), "frame_mismatches": 0, "anchors": 0, "anchor_mismatches": 0,
              "audio_chunks": 0, "first_mismatch": None}
-    adapter = get_adapter(events[0]["backend"], events[0]["phase"])
+    adapter = get_adapter(events[0]["backend"], events[0]["phase"],
+                          Latency.from_record(events[0].get("latency")))
     try:
         reconstruct_episode(stopped, None, adapter=adapter)
         tally["frame_mismatches"] = _step_and_compare(adapter, first, pixels,
@@ -189,6 +194,15 @@ def _check_anchors(adapter: Any, episode: list[dict], pixels: dict, tally: dict)
                                                         None, tally)
 
 
+def _frames_kept(block: str) -> tuple[list, list]:
+    """The block's frames and their indices; none for a block whose ``frame_stride`` is 0."""
+    from humans.save.logging import read_frames
+    try:
+        return read_frames(block)
+    except FileNotFoundError:
+        return [], []
+
+
 def _check_end_state(block: str, adapter: Any, state: str, events: list[dict], pixels: dict,
                      tally: dict) -> None:
     """Restore the block's end state and compare it with the picture the block ended on.
@@ -200,6 +214,8 @@ def _check_end_state(block: str, adapter: Any, state: str, events: list[dict], p
 
     last = [e for e in events if e["type"] in ("episode_start", "frame")][-1]
     if last["type"] == "frame":
+        if last["frame"] not in pixels:     # a frame the block did not keep (frame_stride)
+            return
         expected, where = pixels[last["frame"]], None
     else:
         reconstruct_episode(block, last["episode_id"], adapter=adapter, n_actions=0)
@@ -230,7 +246,9 @@ def _step_and_compare(adapter: Any, lines: list[dict], pixels: dict,
         obs, reward, terminated, truncated, info = adapter.step(action)
         fs = adapter.capture(obs, info, want_blob=False)
         problems = []
-        if not np.array_equal(np.asarray(adapter.render()), pixels[line["frame"]]):
+        # Of the frames the block kept: every one, unless its frame_stride says otherwise.
+        if line["frame"] in pixels and not np.array_equal(np.asarray(adapter.render()),
+                                                          pixels[line["frame"]]):
             problems.append("pixels")
         if _jsonable(fs.variables) != line["variables"]:
             problems.append("variables " + ", ".join(_differing(fs.variables, line["variables"])))

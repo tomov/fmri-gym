@@ -1,8 +1,8 @@
-"""FrameState, HudSettings and the EnvAdapter base class."""
+"""FrameState, HudSettings, Latency and the EnvAdapter base class."""
 
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 import gymnasium as gym
@@ -27,6 +27,34 @@ class FrameState:
 
     blob: bytes | None = None
     variables: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass(frozen=True, slots=True)
+class Latency:
+    """When what a frame shows reaches the participant, counted from its flip, in seconds.
+
+    Its light leaves the screen ``photon`` after the flip; its sound leaves the
+    sound card ``dac`` after the flip and reaches the ear ``acoustic`` later.
+    ``photon`` and ``acoustic`` are what the rig's last rig measurement filed
+    (:func:`humans.config.rig.measured_latencies`), ``dac`` the delay this run's
+    audio output chose; each is ``None`` where nothing measured it (no rig
+    measurement, no photodiode or microphone at it, a block that plays no sound).
+    A game whose timing is part of the play -- a rhythm game judging presses
+    against its music -- corrects for them; the others need not look.
+    """
+
+    photon: float | None
+    dac: float | None
+    acoustic: float | None
+
+    def record(self) -> dict:
+        """As the block's log keeps it (``block_start``'s ``latency``)."""
+        return asdict(self)
+
+    @classmethod
+    def from_record(cls, record: dict | None) -> Latency | None:
+        """A logged :meth:`record`; ``None`` for a block logged without one."""
+        return None if record is None else cls(**record)
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +86,8 @@ class EnvAdapter:
     :class:`FrameState`), the same across ALE / stable-retro / plain gym.
 
     :ivar spec: the game-phase config dict this env was built from.
+    :ivar latency: when the rig shows and sounds a frame (:class:`Latency`), or
+        ``None`` when no run is playing it (an agent, a replay of a log without one).
     :ivar env: the underlying ``gymnasium.Env``.
     :ivar keymap: the phase's ``controls`` as a :class:`~humans.keymaps.Keymap`.
     :ivar hud_settings: the phase's ``hud`` as :class:`HudSettings`.
@@ -68,15 +98,18 @@ class EnvAdapter:
     #: the backend's short id, e.g. "ale", "retro", "gym"
     name: str = "base"
 
-    def __init__(self, spec: dict) -> None:
+    def __init__(self, spec: dict, latency: Latency | None = None) -> None:
         """Build the underlying env for one game block.
 
         :param spec: the game phase's dict (already validated for the keys this
             backend cares about).
+        :param latency: when the rig shows and sounds a frame; set before
+            :meth:`_make`, so the env can be built for it.
         :raises ValueError: ``controls`` that do not fit the env's action space
             (see :func:`~humans.keymaps.make_keymap`).
         """
         self.spec = spec
+        self.latency = latency
         self.hud_settings = HudSettings.from_dict(spec.get("hud", {}))
         self.env = self._make(spec)
         self.keymap = make_keymap(spec, self.env.action_space)
