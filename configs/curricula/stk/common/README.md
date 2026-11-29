@@ -7,7 +7,7 @@ The `stk` backend's curricula: one per race track, each including `common/stk.js
 The `stk` extra (also in `dbp`) installs [supertuxkart-gym](https://pypi.org/project/supertuxkart-gym/): the current SuperTuxKart with a gym server built in (`--gym`), and `stk_gym`, the Python client that drives it (the backend is `stk`, the client package `stk_gym`). Install it with `uv sync --extra stk`, together with every other extra you use (without uv, `pip install supertuxkart-gym`), and race a track:
 
 ```bash
-uv run neuroimagym play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/stk/levels/hacienda.json
+uv run nigym play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/stk/levels/hacienda.json
 ```
 
 The package brings the game itself, downloaded on the first run, and upgrading supertuxkart-gym upgrades the game. On Linux the game needs OpenAL and SDL2 from the system (`libopenal1`, `libsdl2-2.0-0`, in the `apt` line of [the installation page](https://github.com/hyruuk/neuroimagym/blob/main/docs/setup/install.md)). It needs a real OpenGL display, and does not work under `SDL_VIDEODRIVER=dummy` or with `--render-driver=vulkan`: the adapter drives `stk_gym.StkEnv` with `render_mode="rgb_array"`, so the game renders into a window that is created hidden, and every frame is read back and shown here. The participant and a model are in front of the same env object, and the adapter is a keymap and the fields to log. The package's PyPI page has the platforms it supports, its settings and its measured cost.

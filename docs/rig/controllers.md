@@ -30,7 +30,7 @@ A control has one name, the same on every device that has it, after pygame's con
 - **A whole stick axis is never pressed.** Its value is where the stick is, and it only sets one dimension of a continuous action ([Curriculum format](../reference/curriculum.md)): a curriculum that waits for it to be pressed is refused.
 - **The same names on every controller.** The GMPD3's controls have the names an Xbox controller gives the same places: its four face buttons are `A`, `B`, `X` and `Y`, its two index-finger buttons are the triggers, and its stick is the left stick. A curriculum written for the GMPD3 plays as it is on an Xbox controller, which has all of its controls.
 
-`neuroimagym gamepad` names each control as it is pressed: it is the quickest way to see which button has which name.
+`nigym gamepad` names each control as it is pressed: it is the quickest way to see which button has which name.
 
 ## The experimenter's keys
 
@@ -51,7 +51,7 @@ A stick neither rests at 0 nor travels as far one way as the other, and its cent
 1. Plug the controller in, and open the calibration window on the controllers of the rig:
 
     ```bash
-    uv run neuroimagym gamepad --rig configs/<team>/rigs/<rig>.json
+    uv run nigym gamepad --rig configs/<team>/rigs/<rig>.json
     ```
 
     It opens on the first controller plugged in of the kinds the rig lists; without `--rig`, on any controller. The rig form's **Calibrate controller...** opens the same window.
@@ -69,7 +69,7 @@ Cancel, or ESC, stops the calibration, and nothing is written. The keyboard does
 
 ### Tune a stick
 
-The window plots the axis shown against its thresholds, with its value, its raw value and where it rests, and a lane for each side that lights while the side is pressed. Pick the axis with its button, and move its `on` (pressed from) and `off` (released under) with **-** and **+**: the change applies at once. **Save** writes the calibration with the tuning as a new file, which names the file it came from (`tuned_from`), and leaves that file as it was. The window reloads by itself when a calibration is added, or the one in use changes. All the options: [Commands](../reference/cli.md#neuroimagym-gamepad).
+The window plots the axis shown against its thresholds, with its value, its raw value and where it rests, and a lane for each side that lights while the side is pressed. Pick the axis with its button, and move its `on` (pressed from) and `off` (released under) with **-** and **+**: the change applies at once. **Save** writes the calibration with the tuning as a new file, which names the file it came from (`tuned_from`), and leaves that file as it was. The window reloads by itself when a calibration is added, or the one in use changes. All the options: [Commands](../reference/cli.md#nigym-gamepad).
 
 ## Where calibrations are kept
 
@@ -82,7 +82,7 @@ Each calibration is a new file, one per controller per measurement, never writte
 
 The folder is `$XDG_CONFIG_HOME/neuroimagym/pads/` when `XDG_CONFIG_HOME` is set. It lives outside the repository because it describes this computer's controller, not the task: calibrate on each computer, and never copy another computer's files.
 
-- A run reads the newest file of each controller it opens, by the file's time, and names it on the console and in the manifest. To read a controller through another file, give the file to the run with `--calibration <file>`, once per controller ([Commands](../reference/cli.md#neuroimagym-play)).
+- A run reads the newest file of each controller it opens, by the file's time, and names it on the console and in the manifest. To read a controller through another file, give the file to the run with `--calibration <file>`, once per controller ([Commands](../reference/cli.md#nigym-play)).
 - A run refuses to start when its curriculum maps a stick control of a controller never calibrated on this computer. A curriculum that maps no stick control needs no calibration, and an axis with no calibration presses nothing.
 - A calibration is never applied to another kind of controller: a run refuses a file whose axes are not the controller's.
 

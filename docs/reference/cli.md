@@ -1,18 +1,18 @@
 # Command reference
 
-Every subcommand of `neuroimagym`, with its options, as `--help` prints them. Run them from the repository as `uv run neuroimagym <subcommand>`; `uv run neuroimagym` alone lists them, and `uv run neuroimagym --version` prints the version. `nigym` is the same command under a shorter name: `uv run nigym play ...`.
+Every subcommand of `nigym`, with its options, as `--help` prints them. Run them from the repository as `uv run nigym <subcommand>`; `uv run nigym` alone lists them, and `uv run nigym --version` prints the version. `neuroimagym`, the full name, is the same command, and the usage lines name it as it was started.
 
 The text below is generated from the commands themselves by `tools/docs_tables.py`; the test suite fails when it is out of date.
 
 <!-- generated:cli start -->
-## neuroimagym play
+## nigym play
 
 Play one run: a curriculum on a rig, for one participant.
 
 ```text
-usage: neuroimagym play [-h] [--subject SUBJECT] --curriculum CURRICULUM --ses SES --run RUN
-                        [--duration DURATION] [--resume] [--loop] --rig RIG [--skip-load-games]
-                        [--dummy-trigger] [--calibration CALIBRATION]
+usage: nigym play [-h] [--subject SUBJECT] --curriculum CURRICULUM --ses SES --run RUN
+                  [--duration DURATION] [--resume] [--loop] --rig RIG [--skip-load-games]
+                  [--dummy-trigger] [--calibration CALIBRATION]
 
 Play one run: a curriculum on a rig, for one participant.
 
@@ -22,7 +22,7 @@ options:
   --curriculum CURRICULUM
                         the run's curriculum file (its format: docs/reference/curriculum.md)
   --ses SES             BIDS session number, from 1: which scanning session this run belongs to. A
-                        session script takes it once and passes it to every run (neuroimagym next-
+                        session script takes it once and passes it to every run (nigym next-
                         session)
   --run RUN             this task's run number in the session, from 1: which run of the design
                         this is, so it stays the same however the session went. A run that already
@@ -42,16 +42,16 @@ options:
                         the console and recorded in the manifest
   --calibration CALIBRATION
                         a controller's calibration file to read it through, once per controller
-                        (neuroimagym gamepad writes them). Default: the controller's newest
+                        (nigym gamepad writes them). Default: the controller's newest
 ```
 
-## neuroimagym rig
+## nigym rig
 
 Make, check or change a rig file in a form; --measure measures the rig.
 
 ```text
-usage: neuroimagym rig [-h] [--rig RIG] [--measure] [--measurements MEASUREMENTS] [--long]
-                       {report,pool} ...
+usage: nigym rig [-h] [--rig RIG] [--measure] [--measurements MEASUREMENTS] [--long]
+                 {report,pool} ...
 
 Make, check or change a rig file in a form, or measure the rig (--measure), making its file first
 when it is missing or invalid. report and pool re-file and stack the rig measurements already
@@ -76,10 +76,10 @@ options:
                         rig, and after any hardware, driver or OS change
 ```
 
-### neuroimagym rig report
+### nigym rig report
 
 ```text
-usage: neuroimagym rig report [-h] [--data-root DATA_ROOT] folders [folders ...]
+usage: nigym rig report [-h] [--data-root DATA_ROOT] folders [folders ...]
 
 positional arguments:
   folders               rig measurement folders
@@ -90,10 +90,10 @@ options:
                         the data root whose rigmeasurements.tsv to write (default: data)
 ```
 
-### neuroimagym rig pool
+### nigym rig pool
 
 ```text
-usage: neuroimagym rig pool [-h] [--out OUT] roots [roots ...]
+usage: nigym rig pool [-h] [--out OUT] roots [roots ...]
 
 positional arguments:
   roots       data roots to look for rig measurements in
@@ -103,12 +103,12 @@ options:
   --out OUT   file to write (default: stdout)
 ```
 
-## neuroimagym gamepad
+## nigym gamepad
 
 Calibrate the controller plugged in, see what it sends, tune its sticks.
 
 ```text
-usage: neuroimagym gamepad [-h] [--rig RIG.json]
+usage: nigym gamepad [-h] [--rig RIG.json]
 
 Calibrate the controller plugged in, see what it sends and what neuroimagym makes of it, and tune
 how its stick axes are read, with the buttons along the top. Calibrations are kept in
@@ -119,12 +119,12 @@ options:
   --rig RIG.json  the rig file whose "inputs" to look for (default: any controller)
 ```
 
-## neuroimagym next-session
+## nigym next-session
 
 Print a subject's next free session number, for a session script.
 
 ```text
-usage: neuroimagym next-session [-h] --subject SUBJECT --rig RIG
+usage: nigym next-session [-h] --subject SUBJECT --rig RIG
 
 Print a subject's next free BIDS session number (001, 002, ...).
 
@@ -134,12 +134,12 @@ options:
   --rig RIG          the rig file whose data root holds the BIDS tree, <root>/sub-XX/ses-NNN/
 ```
 
-## neuroimagym record
+## nigym record
 
 Record a session's input devices from the OS: start, mark, stop.
 
 ```text
-usage: neuroimagym record [-h] {start,mark,stop} ...
+usage: nigym record [-h] {start,mark,stop} ...
 
 Record a session: every input device, read from the OS with the OS's own time, the session's marks
 and the clock.
@@ -155,11 +155,10 @@ options:
   -h, --help         show this help message and exit
 ```
 
-### neuroimagym record start
+### nigym record start
 
 ```text
-usage: neuroimagym record start [-h] --rig RIG --subject SUBJECT --ses SES --session-pid
-                                SESSION_PID
+usage: nigym record start [-h] --rig RIG --subject SUBJECT --ses SES --session-pid SESSION_PID
 
 options:
   -h, --help            show this help message and exit
@@ -170,10 +169,10 @@ options:
                         the session's own process, a script's $$: the recording ends when it ends
 ```
 
-### neuroimagym record mark
+### nigym record mark
 
 ```text
-usage: neuroimagym record mark [-h] recording text
+usage: nigym record mark [-h] recording text
 
 positional arguments:
   recording   the recording's events file, as start printed it
@@ -183,10 +182,10 @@ options:
   -h, --help  show this help message and exit
 ```
 
-### neuroimagym record stop
+### nigym record stop
 
 ```text
-usage: neuroimagym record stop [-h] recording
+usage: nigym record stop [-h] recording
 
 positional arguments:
   recording   the recording's events file, as start printed it
@@ -195,12 +194,12 @@ options:
   -h, --help  show this help message and exit
 ```
 
-## neuroimagym parse-logs
+## nigym parse-logs
 
 Write a behavioural BIDS dataset, and each run's timeline, from the runs' logs.
 
 ```text
-usage: neuroimagym parse-logs [-h] --rig RIG [--subject SUBJECT] [--out OUT]
+usage: nigym parse-logs [-h] --rig RIG [--subject SUBJECT] [--out OUT]
 
 Write a behavioural BIDS dataset, and each run's timeline, from the runs' logs in a rig's data
 root.

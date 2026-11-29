@@ -1,6 +1,6 @@
 # Making a rig file
 
-The rig form, `uv run neuroimagym rig`, walks through a [rig file](rig-file.md) in six steps, checks each field as you fill it in, and saves only a file a run would accept. At the end you have a rig file in `configs/<team>/rigs/`, ready to commit and to measure.
+The rig form, `uv run nigym rig`, walks through a [rig file](rig-file.md) in six steps, checks each field as you fill it in, and saves only a file a run would accept. At the end you have a rig file in `configs/<team>/rigs/`, ready to commit and to measure.
 
 The form is a window of the `gui` extra: name it in your `uv sync` line with every other extra you use ([Installation](../setup/install.md)).
 
@@ -9,7 +9,7 @@ The form is a window of the `gui` extra: name it in your `uv sync` line with eve
 Run the form on the computer the rig describes, with its screen, response devices and trigger line plugged in as they are during a recording: several steps look for them.
 
 ```bash
-uv run neuroimagym rig
+uv run nigym rig
 ```
 
 Pick a rig in the list, which holds every team's rigs and the examples, and press **Open**. For a setup that has no rig file yet, press **New rig...** and give the team, the folder its rigs are kept in (by convention the PI's initials), and the rig's name, after its place and setup, both in letters, digits, `_` and `-`. The new file, `configs/<team>/rigs/<rig>.json`, is written when you save it.
@@ -17,10 +17,10 @@ Pick a rig in the list, which holds every team's rigs and the examples, and pres
 To open one rig file directly, a new one when the file does not exist:
 
 ```bash
-uv run neuroimagym rig --rig configs/<team>/rigs/<rig>.json
+uv run nigym rig --rig configs/<team>/rigs/<rig>.json
 ```
 
-The command's other options measure the rig ([Measuring the rig](measure-the-rig.md)); all of them are in [Commands](../reference/cli.md#neuroimagym-rig).
+The command's other options measure the rig ([Measuring the rig](measure-the-rig.md)); all of them are in [Commands](../reference/cli.md#nigym-rig).
 
 ## Go through the six steps
 
@@ -31,7 +31,7 @@ Each step must be complete before **Next**, and says in red what it still needs.
 
     ![Step 2 of the form, filled for the MEG example rig.](../images/screens/rig-form-step-2.png)
 
-3. **Response devices.** Tick the participant's input devices; the keyboard is always ticked. With a controller plugged in, the step says what it is read as and when it was last calibrated on this computer: **Calibrate controller...** opens `neuroimagym gamepad` on it ([Controllers and calibration](controllers.md)), and **Look again** looks for a controller again. For a button box that types keys by itself, press **Press a button...**, press one of the box's buttons, and say what it stands for; do the same for each button.
+3. **Response devices.** Tick the participant's input devices; the keyboard is always ticked. With a controller plugged in, the step says what it is read as and when it was last calibrated on this computer: **Calibrate controller...** opens `nigym gamepad` on it ([Controllers and calibration](controllers.md)), and **Look again** looks for a controller again. For a button box that types keys by itself, press **Press a button...**, press one of the box's buttons, and say what it stands for; do the same for each button.
 4. **Triggers.** Pick the preset that matches your setup and press **Apply**, then adjust: how a run starts, the line the codes go out on and its port (the list holds the ports found on this computer), and the codes ([Triggers and sync](triggers.md)). With a trigger line, **Test: send the run start code** opens the line as a run would and sends one code: check that the recording shows it.
 
     ![Step 4 of the form: the run starts by sending a code, and codes go out on a serial port.](../images/screens/rig-form-step-4.png)
@@ -62,7 +62,7 @@ A mock rig is for trying sessions, developing and training, on any computer ([Th
 ```bash
 mkdir -p configs/<team>/rigs
 cp configs/examples/rigs/laptop.json configs/<team>/rigs/<rig>.json
-uv run neuroimagym rig --rig configs/<team>/rigs/<rig>.json
+uv run nigym rig --rig configs/<team>/rigs/<rig>.json
 ```
 
 In the form, replace the example's notes with your own, measure the screen you use, and save. For a mock rig with a controller, copy `xbox.json` or `gmpd3.json` instead.

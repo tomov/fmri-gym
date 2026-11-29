@@ -9,7 +9,7 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 **One rig file per setup**, in `configs/<team>/rigs/`, says everything about how that setup plays a run: the screen and its geometry, the input devices, the sound, the trigger line, the photodiode, the fixations, the data folder. Every run reads it, and other experiment programs can read it too.
 
 - *Why*: two copies of a screen size or a trigger key end up disagreeing, and nobody notices until the data are analysed.
-- *Do*: make it with `uv run neuroimagym rig`, which refuses to save a file a run would refuse; commit it; change it through a pull request, so that each change is reviewed and dated.
+- *Do*: make it with `uv run nigym rig`, which refuses to save a file a run would refuse; commit it; change it through a pull request, so that each change is reviewed and dated.
 
 **Notes are for people; programs read settings.** A rig file has free-text fields (the monitor, the trigger hardware, notes) and settings (`screen`, `triggers`, `inputs`...).
 
@@ -67,7 +67,7 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 **Sticks are calibrated on the machine they are used on.** Buttons need nothing; analogue sticks drift and differ between controllers.
 
-- *Do*: calibrate once when the rig is made, and again for a new controller or when a stick feels off (`uv run neuroimagym gamepad`). A run refuses a stick that was never calibrated on this computer.
+- *Do*: calibrate once when the rig is made, and again for a new controller or when a stick feels off (`uv run nigym gamepad`). A run refuses a stick that was never calibrated on this computer.
 
 **Timing is measured with a photodiode where it matters.** The software stamps each flip; only a photodiode sees when the light changed.
 
@@ -77,7 +77,7 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 - *Do*: put a setting in the kind of file it is shared like. Never copy a rig value into a curriculum, or the reverse.
 
-**The numbers come from the session's design, not from the disk.** `--ses` and `--run` are required; `neuroimagym next-session` is the one command that reads the disk for a number, to start a new session.
+**The numbers come from the session's design, not from the disk.** `--ses` and `--run` are required; `nigym next-session` is the one command that reads the disk for a number, to start a new session.
 
 - *Why*: a run must land where the design says, whatever happened before it.
 
@@ -142,7 +142,7 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 You are operating acquisition software that people's time and data depend on. Read this page, [Concepts](concepts.md), [Running a session](../sessions/run-a-session.md) and [Troubleshooting](../troubleshooting.md) first; read `AGENTS.md` only when you are asked to change the code.
 
-- Never choose a rig, a participant label, a session number or a run number yourself: take them from the session script, or ask. For a new session, use `uv run neuroimagym next-session`; never derive a number from the data folder.
+- Never choose a rig, a participant label, a session number or a run number yourself: take them from the session script, or ask. For a new session, use `uv run nigym next-session`; never derive a number from the data folder.
 - Never pass `--dummy-trigger` or `--skip-load-games` unless the person says this is a test, and never add them to a committed script.
 - Never create, delete, rename or edit anything under a data folder, a rig's `measured/` folder, or the calibrations folder.
 - Write session scripts in the documented format, from the examples; keep their head and their recording lines as they are.

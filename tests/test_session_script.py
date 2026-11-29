@@ -4,6 +4,7 @@ exist, and record themselves from before their first run until they end, however
 from __future__ import annotations
 
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -20,7 +21,8 @@ SCRIPTS = sorted(REPO.glob("configs/**/*.sh"))
 RECORDED = REPO / "configs" / "examples" / "sessions" / "pilot.sh"
 #: What the stand-in ``uv`` answers ``neuroimagym record start`` with: a recording's events file.
 RECORDING = "/recordings/1"
-#: How a run's call to ``uv`` starts: ``uv run neuroimagym play ...``.
+#: How a run's call to ``uv`` starts, the command under its full name: ``uv run neuroimagym
+#: play ...``; a script may write ``nigym``, the same command (:func:`_calls_of_uv`).
 PLAY = ["run", "neuroimagym", "play"]
 
 
@@ -32,16 +34,21 @@ def _uv_that_logs(tmp_path: Path, on_play: str = "true") -> dict[str, str]:
     uv = tmp_path / "bin" / "uv"
     log = tmp_path / "uv.log"
     uv.write_text(f'#!/bin/sh\nprintf "%s\\t" "$@" >> "{log}"\nprintf "\\n" >> "{log}"\n'
-                  f'case "$2 $3 $4" in\n  "neuroimagym record start") echo {RECORDING};;\n'
-                  f'  "neuroimagym play "*) {on_play};;\nesac\n')
+                  f'case "$2 $3 $4" in\n'
+                  f'  "neuroimagym record start"|"nigym record start") echo {RECORDING};;\n'
+                  f'  "neuroimagym play "*|"nigym play "*) {on_play};;\nesac\n')
     uv.chmod(0o755)
     return {**os.environ, "PATH": f"{tmp_path / 'bin'}{os.pathsep}{os.environ['PATH']}"}
 
 
 def _calls_of_uv(tmp_path: Path) -> list[list[str]]:
+    """Each call's words, the command under its full name whichever name the script wrote."""
     log = tmp_path / "uv.log"
-    return [line.rstrip("\t").split("\t") for line in log.read_text().splitlines()] \
-        if log.exists() else []
+    if not log.exists():
+        return []
+    calls = [line.rstrip("\t").split("\t") for line in log.read_text().splitlines()]
+    return [[*call[:1], "neuroimagym", *call[2:]] if call[1:2] == ["nigym"] else call
+            for call in calls]
 
 
 @pytest.mark.parametrize("script", SCRIPTS, ids=[str(s.relative_to(REPO)) for s in SCRIPTS])
@@ -76,7 +83,7 @@ def test_a_session_is_recorded_from_before_its_first_run_until_it_ends(tmp_path,
     assert calls[0][:4] == ["run", "neuroimagym", "record", "start"]
     assert calls[0][-2:] == ["--session-pid", str(session.pid)]
     assert calls[-1] == ["run", "neuroimagym", "record", "stop", RECORDING]
-    lines = sum(line.startswith("uv run neuroimagym play ")
+    lines = sum(re.match(r"uv run (neuroimagym|nigym) play ", line) is not None
                 for line in RECORDED.read_text().splitlines())
     assert [call[:len(PLAY)] for call in calls[1:-1]] == [PLAY] * (lines if status == 0 else 1)
 

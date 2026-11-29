@@ -35,7 +35,7 @@ Moving or renaming a curriculum renames its task, and the task is part of the ru
 
 ## Team folders
 
-A team's folder is named after its PI's initials (`configs/MT/`). It is made with the team's first rig, by `neuroimagym rig`: *New rig...* asks for the team and the rig's name ([Making a rig file](../rig/make-a-rig.md)).
+A team's folder is named after its PI's initials (`configs/MT/`). It is made with the team's first rig, by `nigym rig`: *New rig...* asks for the team and the rig's name ([Making a rig file](../rig/make-a-rig.md)).
 
 - **`rigs/`**: one rig file per setup. The folder that holds `rigs/` is the rig's `site`, and the file's name is its `rig`, in the data and in the pooled rig measurements; a rig file that writes either must say the same. A team with several places names each rig after its place (`mgh-prisma.json`, `mit-desk.json`). Rig files are committed ([The rig file](../rig/rig-file.md)).
 - **`rigs/measured/`**: what each rig measurement measured on this computer, one file per measurement. It describes one machine, so git ignores it ([Measuring the rig](../rig/measure-the-rig.md)).

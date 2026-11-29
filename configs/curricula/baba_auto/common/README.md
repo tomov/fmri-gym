@@ -7,7 +7,7 @@ The `baba_auto` backend's curricula: twelve Baba Is You levels on the baba-is-au
 The engine, the maps and the GUI's sprites come from utilForever/baba-is-auto, the `external/baba_auto` submodule, at its pinned commit (see [the installation page](https://github.com/hyruuk/neuroimagym/blob/main/docs/setup/install.md)). Its Python module exposes only the `Game`, so the Gymnasium env is baba-auto-gym (`gym/baba_auto/`), which the `baba_auto` extra installs, as does `dbp`: `uv sync --extra baba_auto` (or `--extra dbp`), together with every other extra you use. Installing it compiles the C++ engine from that checkout, in about 30 s, which needs a C++17 compiler and python3-dev; the env then reads the maps and sprites from the same checkout. A phase's `game` is a map name under the checkout's `Resources/Maps` (baba_is_you, out_of_reach, volcano, off_limits, grass_yard, pillar_yard, brick_wall, icy_waters, novice_locksmith, lock, affection, turns) or a map file path.
 
 ```bash
-uv run neuroimagym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/baba_auto/levels/baba_is_you.json
+uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/baba_auto/levels/baba_is_you.json
 ```
 
 Each turn logs `play_state` (0 playing, 1 won, 2 lost) and the engine's `(16, H, W)` state tensor. The savestate is the seed and the moves since (`ReplayState`), restored by replay at a few ms a move.

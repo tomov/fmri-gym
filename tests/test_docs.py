@@ -119,26 +119,27 @@ def test_the_generated_parts_are_what_the_code_gives():
 
 
 def _commands_shown(document: Path) -> list[list[str]]:
-    """Every ``neuroimagym`` command in the document's shell code blocks, as words, with
+    """Every ``nigym`` or ``neuroimagym`` command in the document's shell code blocks, as words, with
     placeholders (``<team>``) and variables (``$SES``) given values a parser accepts."""
     commands = []
     for language, block in _FENCE.findall(document.read_text()):
         if language not in ("bash", "sh", "shell", ""):
             continue
         for line in block.replace("\\\n", " ").splitlines():
-            if "neuroimagym " not in line or "..." in line or "…" in line:
+            if not re.search(r"\b(nigym|neuroimagym) ", line) or "..." in line or "…" in line:
                 continue
             line = re.sub(r"<[^>]+>", "1", line)  # a value any option takes, a number included
             line = re.sub(r"\$\{?\w+\}?|\$\$", "1", line)
             line = re.sub(r"\$\(|[()}]", " ", line)  # a command substituted in a script's head
             words = shlex.split(line, comments=True)
-            if "neuroimagym" in words:
-                commands.append(words[words.index("neuroimagym") + 1:])
+            command = [i for i, word in enumerate(words) if word in ("nigym", "neuroimagym")]
+            if command:
+                commands.append(words[command[0] + 1:])
     return commands
 
 
 @pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
-def test_every_neuroimagym_command_shown_parses(document):
+def test_every_command_shown_parses(document):
     for words in _commands_shown(document):
         if not words or words[0].startswith("-"):
             continue

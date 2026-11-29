@@ -1,6 +1,6 @@
 # Installation
 
-This page installs NeuroimaGym from its repository, with the games and the tools a lab uses. At the end, `uv run neuroimagym` lists the commands and the test suite plays a game on this machine.
+This page installs NeuroimaGym from its repository, with the games and the tools a lab uses. At the end, `uv run nigym` lists the commands and the test suite plays a game on this machine.
 
 ## Install
 
@@ -22,12 +22,12 @@ This page installs NeuroimaGym from its repository, with the games and the tools
 4. Check that the command answers:
 
     ```bash
-    uv run neuroimagym
+    uv run nigym
     ```
 
-`uv sync` makes the environment `.venv/` in the repository, with Python and every package at the version `uv.lock` pins. Every command of this documentation is then run from the repository's root as `uv run neuroimagym …`; [Commands](../reference/cli.md) lists each one's options.
+`uv sync` makes the environment `.venv/` in the repository, with Python and every package at the version `uv.lock` pins. Every command of this documentation is then run from the repository's root as `uv run nigym …`; [Commands](../reference/cli.md) lists each one's options.
 
-The three extras of that line are a set of games one study uses (`dbp`), the window of `neuroimagym rig` (`gui`), and the trigger lines (`triggers`). Name the extras your machine needs instead, from [the table below](#extras).
+The three extras of that line are a set of games one study uses (`dbp`), the window of `nigym rig` (`gui`), and the trigger lines (`triggers`). Name the extras your machine needs instead, from [the table below](#extras).
 
 ## System libraries
 
@@ -44,7 +44,7 @@ sudo apt install libportaudio2 libopenal1 libsdl2-2.0-0 libxcb-cursor0 build-ess
 | `libportaudio2` | PortAudio, which a run's sound output loads; the Linux wheel of `sounddevice` does not bundle it |
 | `libopenal1` | OpenAL: the sound of ViZDoom and COOM, and the SuperTuxKart engine |
 | `libsdl2-2.0-0` | SDL2, which the SuperTuxKart engine loads |
-| `libxcb-cursor0` | the Qt window of `neuroimagym rig` |
+| `libxcb-cursor0` | the Qt window of `nigym rig` |
 | `build-essential`, `python3-dev` | a compiler and Python's headers: the Baba Is Auto engine (`baba_auto`, in `dbp`) is compiled at install |
 
 A stock Ubuntu 22.04 desktop has none of them.
@@ -98,7 +98,7 @@ Nothing is installed by default: a plain `uv sync` installs the engine-agnostic 
 | `shimmy` | old-`gym` environments, through `"legacy_gym": true` |
 | `tilematch` | `tile-match-gym` |
 | `triggers` | `pylsl`, `pyserial`, `pyparallel`, `hidapi`: the trigger lines ([Triggers and sync](../rig/triggers.md)) |
-| `gui` | PySide6: the window of `neuroimagym rig` |
+| `gui` | PySide6: the window of `nigym rig` |
 | `dbp` | a set of games one study uses: `vizdoom`, `coom`, `aigamestore`, `crafter`, `rushhour`, `baba_auto`, `minihack`, `stk` |
 | `all` | every extra above but `baba` |
 
@@ -135,7 +135,7 @@ docker build -t neuroimagym:latest .
 ./run_docker.sh --rig configs/examples/rigs/minimal.json --curriculum configs/curricula/vizdoom/levels/basic.json --subject sub-test --ses 1 --run 1 --dummy-trigger
 ```
 
-`run_docker.sh` plays one run in the image, its arguments those of `neuroimagym play`, on this machine's X display and PulseAudio server, with the GPU (`/dev/dri`) and the sound devices (`/dev/snd`) when the machine has them. The run's folder lands in `./data`; the rig files and curricula are the image's, as they were when it was built. `NEUROIMAGYM_IMAGE` names another image. The workflow `.github/workflows/docker-build.yml` builds the image on every push to `main`, plays a run in it, and pushes it to the GitHub Container Registry.
+`run_docker.sh` plays one run in the image, its arguments those of `nigym play`, on this machine's X display and PulseAudio server, with the GPU (`/dev/dri`) and the sound devices (`/dev/snd`) when the machine has them. The run's folder lands in `./data`; the rig files and curricula are the image's, as they were when it was built. `NEUROIMAGYM_IMAGE` names another image. The workflow `.github/workflows/docker-build.yml` builds the image on every push to `main`, plays a run in it, and pushes it to the GitHub Container Registry.
 
 TODO: whether the image pushed to the GitHub Container Registry is public, and under which name, so that it can be pulled instead of built.
 
@@ -155,7 +155,7 @@ Of the games with a curriculum, two need 3D graphics: SuperTuxKart (OpenGL, on a
 
 | where | what | written by |
 |---|---|---|
-| `~/.config/neuroimagym/pads/` | the controllers' calibrations, one file per controller per measurement ([Controllers and calibration](../rig/controllers.md)) | `neuroimagym gamepad`, the rig measurement |
+| `~/.config/neuroimagym/pads/` | the controllers' calibrations, one file per controller per measurement ([Controllers and calibration](../rig/controllers.md)) | `nigym gamepad`, the rig measurement |
 | `~/.cache/rushhour-gym/` | the Rush Hour engine, one folder per release | `rushhour-gym`, on first use |
 | `~/.cache/supertuxkart-gym/` | the SuperTuxKart game, one folder per release | `supertuxkart-gym`, on first use |
 | Playwright's cache (`~/.cache/ms-playwright/` on Linux, `~/Library/Caches/ms-playwright/` on macOS) | Chromium, when installed with `uv run playwright install chromium` for a phase whose `"browser_channel"` is `null` | Playwright |
@@ -170,7 +170,7 @@ A machine without network needs these caches filled once while online, or copied
 | `RUSHHOUR_ENV_OFFLINE`, `STK_ENV_OFFLINE` | `rushhour-gym`, `supertuxkart-gym` | forbid the download |
 | `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY` | the model players ([Playing with a model](../agents/models.md)) | the API keys |
 | `ALSA_CONFIG_PATH`, `ALSA_PLUGIN_DIR` | neuroimagym, on Linux | left as they are when set; unset, a run points ALSA at the system's configuration, so the desktop's output is found |
-| `DISPLAY`, `WAYLAND_DISPLAY` | `neuroimagym rig`, on Linux | whether there is a screen to show the form on |
+| `DISPLAY`, `WAYLAND_DISPLAY` | `nigym rig`, on Linux | whether there is a screen to show the form on |
 | `SDL_VIDEODRIVER`, `SDL_AUDIODRIVER` | SDL | `dummy` plays without a window or a sound card, as the test suite does |
 | `OPERATION_MODE` | the ARC-AGI-3 toolkit | leave it unset: `arc3` plays offline |
 | `NUM_JOBS` | the `baba_auto` build | parallel compile jobs (default: one per processor) |

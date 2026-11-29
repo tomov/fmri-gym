@@ -45,7 +45,7 @@ A curriculum's path after its `curricula/` folder becomes the task label of ever
 4. Play it on a mock rig, such as the example `laptop.json` below. The run checks the curriculum before its window opens and names anything to fix:
 
 ```bash
-uv run neuroimagym play --subject sub-test --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/<team>/curricula/<backend>/<name>.json
+uv run nigym play --subject sub-test --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/<team>/curricula/<backend>/<name>.json
 ```
 
 Adding `--dummy-trigger` makes a check faster: it skips the waits for the start key and the trigger, and the waits for a key on messages and instructions. Leave it out to read the instructions and play at your own pace. CTRL+ESCAPE stops the run.
@@ -93,7 +93,7 @@ The **status strip** (`hud`) above the frame shows the seconds left in the block
 
 ## A curriculum longer than a run
 
-A curriculum belongs to the participant, who works through its levels at their own pace. A run belongs to the acquisition: it says how much of the curriculum fits into one recording. Three options of `neuroimagym play` connect the two:
+A curriculum belongs to the participant, who works through its levels at their own pace. A run belongs to the acquisition: it says how much of the curriculum fits into one recording. Three options of `nigym play` connect the two:
 
 | Option | What it does |
 |---|---|
@@ -104,8 +104,8 @@ A curriculum belongs to the participant, who works through its levels at their o
 Two runs of one long curriculum in a session look like this:
 
 ```bash
-uv run neuroimagym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/rushhour/all.json
-uv run neuroimagym play --subject sub-01 --ses 1 --run 2 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/rushhour/all.json
+uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/rushhour/all.json
+uv run nigym play --subject sub-01 --ses 1 --run 2 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/rushhour/all.json
 ```
 
 A run stopped with CTRL+ESCAPE keeps its place in the same way. The curriculum may change between runs as long as each game it plays stays the same: a block's length, its episodes, its instructions, its controls and its pop-ups may change. Any other change to the last game played stops the run, which names the fields that changed. If there is no earlier run, `--resume` starts at the beginning. A curriculum already played to its end is refused, unless `--loop` starts it again. [Replay and savestates](../data/replay.md) lists the backends that keep savestates. On a backend that keeps none, an episode that was stopped cannot be carried on, and the run says so before its window opens.

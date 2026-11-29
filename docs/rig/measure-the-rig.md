@@ -10,8 +10,8 @@ It is not a run: no participant plays, and no curriculum is played. How long eac
 2. Start the short measurement before a session, or the long one when the rig is new or has changed:
 
     ```bash
-    uv run neuroimagym rig --rig configs/<team>/rigs/<rig>.json --measure          # short: under a minute
-    uv run neuroimagym rig --rig configs/<team>/rigs/<rig>.json --measure --long   # long: about 25 minutes
+    uv run nigym rig --rig configs/<team>/rigs/<rig>.json --measure          # short: under a minute
+    uv run nigym rig --rig configs/<team>/rigs/<rig>.json --measure --long   # long: about 25 minutes
     ```
 
 3. A window lists the measurements, each ticked. Untick one you cannot take now (the controls, with no participant's device at hand, say): it is reported as not run, and fails nothing. Press **Start**.
@@ -20,7 +20,7 @@ It is not a run: no participant plays, and no curriculum is played. How long eac
 
 Each measurement says on the screen what it does while it does it, then its verdict. At the end the screen lists every test's verdict, and the console names the report. CTRL+ESCAPE stops the measurement, and what it measured so far is filed; while the controls test asks for controls, it skips the ones left, which fail.
 
-The rig form's last step runs the same measurements once the rig file is saved ([Making a rig file](make-a-rig.md)). `--measurements display,frames` names the measurements to take instead of the window; without the `gui` extra or a screen for the window, every one is taken. A rig file that is missing or invalid opens the rig form first, and one that says nothing of its triggers opens it on its Triggers step, whose answer is saved in the rig file: no trigger setup is anyone's default. Without the form, the measurement stops and says what the rig file lacks. All the options: [Commands](../reference/cli.md#neuroimagym-rig).
+The rig form's last step runs the same measurements once the rig file is saved ([Making a rig file](make-a-rig.md)). `--measurements display,frames` names the measurements to take instead of the window; without the `gui` extra or a screen for the window, every one is taken. A rig file that is missing or invalid opens the rig form first, and one that says nothing of its triggers opens it on its Triggers step, whose answer is saved in the rig file: no trigger setup is anyone's default. Without the form, the measurement stops and says what the rig file lacks. All the options: [Commands](../reference/cli.md#nigym-rig).
 
 ## Short and long
 
@@ -80,11 +80,11 @@ When it measured a latency, the rig measurement also files it beside the rig fil
 To file rig measurements again with this version (their reports and the data root's table), or to stack every rig measurement under several data roots into one table:
 
 ```bash
-uv run neuroimagym rig report <data_root>/sub-rig/ses-<NNN>/beh/<folder>
-uv run neuroimagym rig pool data/ <another data root> --out rigmeasurements.tsv
+uv run nigym rig report <data_root>/sub-rig/ses-<NNN>/beh/<folder>
+uv run nigym rig pool data/ <another data root> --out rigmeasurements.tsv
 ```
 
-`rig report` rebuilds the table of the data root `data` unless `--data-root` names another; `rig pool` writes to the console without `--out` ([Commands](../reference/cli.md#neuroimagym-rig-report)).
+`rig report` rebuilds the table of the data root `data` unless `--data-root` names another; `rig pool` writes to the console without `--out` ([Commands](../reference/cli.md#nigym-rig-report)).
 
 ## The measurement equipment
 

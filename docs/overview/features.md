@@ -51,7 +51,7 @@ What NeuroimaGym does, item by item. Each item links to the page that explains i
 ## Sessions
 
 - [Session scripts](../sessions/session-scripts.md): plain shell scripts, one line per run, written by hand from the examples.
-- The next free session number for a participant (`neuroimagym next-session`).
+- The next free session number for a participant (`nigym next-session`).
 - A [recording of the whole session](../sessions/recording.md): every input device the operating system sees, with its own timestamps, the focus, the machine's stalls, and marks.
 - Compatible with [session launchers](../sessions/launchers.md) that manage a script's runs.
 

@@ -7,7 +7,7 @@ How the code is laid out, and why: the folders of the `humans` package and the l
 | folder or file | what it is |
 |---|---|
 | `humans/standalone/` | the `neuroimagym` command (`cli.py`), and the tools that are not a run: the rig form and measurement, the gamepad tool, the photodiode test, the next session's number, the session recording, the conversion of logs |
-| `humans/play.py` | `neuroimagym play`: the command line of one run |
+| `humans/play.py` | `nigym play`: the command line of one run |
 | `humans/run.py` | one run's loop: the trigger, the phases, the episodes, the frames |
 | `humans/popup.py` | the pop-ups a held control opens over a game: the pause menu and the hint |
 | `humans/config/` | the three kinds of settings: the curriculum and its phases, the rig, the run |
@@ -81,7 +81,7 @@ What each module imports from another folder of `humans` (imports within its own
 ```mermaid
 flowchart TB
     cli["cli.py: neuroimagym"]
-    subgraph rig_setup["rig_setup/: neuroimagym rig"]
+    subgraph rig_setup["rig_setup/: nigym rig"]
         rig_cli["cli"] --> report --> measure
         rig_cli --> window
         window --> measure

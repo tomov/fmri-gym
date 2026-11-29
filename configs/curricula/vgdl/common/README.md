@@ -9,7 +9,7 @@ The games come from [tomov/language_and_experience @ dbp](https://github.com/tom
 The `vgdl` extra installs vgdl-gym (`gym/vgdl/`), the standard Gymnasium env over the fork's `VGDLEnv`: a game name and level in, `reset(seed=)`, an offscreen `render()`; it puts the checkout on `sys.path` itself. Install it with `uv sync --extra vgdl`, together with every other extra you use (without uv, `pip install -e gym/vgdl`), and play a VGDL curriculum:
 
 ```bash
-uv run neuroimagym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/vgdl/all.json
+uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/vgdl/all.json
 ```
 
 A VGDL block logs each frame's symbolic per-cell object grid (`symbolic_state`) and collision `events` as analysis variables, and an exact savestate (the env's `get_state`/`set_state`), so a frame is rebuilt from its state without relying on the game being deterministic.

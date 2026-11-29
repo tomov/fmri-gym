@@ -52,7 +52,7 @@ The run stamps a press or a release when it reads the event queue, which it does
 
 To get each event's own time, record the session ([The session recording](../sessions/recording.md)). The recorder reads every input device in a process of its own, which no run waits on. It writes each event at the time the operating system stamped it, when the device's report arrived: the kernel's time on Linux, IOKit's on macOS. The precision left is the device's own: how often it reports. Windows keeps no such time, so there a thread that does nothing else stamps each report when Windows hands it over, which adds that hand-over's delay. The recording's `stall` lines show when the machine made it longer.
 
-`neuroimagym parse-logs` gives each key press (from a keyboard, or a box that types keys) its device's time, the scanner's pulses included, and its timeline says how much later the run read each one ([From the logs to BIDS](parse-logs.md)). A controller's presses keep the time the run read them.
+`nigym parse-logs` gives each key press (from a keyboard, or a box that types keys) its device's time, the scanner's pulses included, and its timeline says how much later the run read each one ([From the logs to BIDS](parse-logs.md)). A controller's presses keep the time the run read them.
 
 ## Sound
 

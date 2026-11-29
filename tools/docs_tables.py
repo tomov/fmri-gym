@@ -37,9 +37,9 @@ def cli_reference() -> str:
     os.environ["XDG_CONFIG_HOME"] = "$XDG_CONFIG_HOME"
     sections = []
     for name, subcommand in SUBCOMMANDS.items():
-        parser = importlib.import_module(subcommand.module).build_parser(f"neuroimagym {name}")
+        parser = importlib.import_module(subcommand.module).build_parser(f"nigym {name}")
         summary = subcommand.summary[0].upper() + subcommand.summary[1:]
-        sections.append(f"## neuroimagym {name}\n\n{summary}.\n\n"
+        sections.append(f"## nigym {name}\n\n{summary}.\n\n"
                         f"```text\n{parser.format_help().rstrip()}\n```")
         for action in parser._actions:
             if isinstance(action, argparse._SubParsersAction):

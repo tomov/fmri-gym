@@ -24,16 +24,16 @@ RIG=configs/examples/rigs/fmri.json
 SES=1
 RUN_DURATION=600
 
-# The session's recording (neuroimagym record): started first, stopped when the script ends.
-RECORDING=$(uv run neuroimagym record start --subject "$SUBJECT" --ses "$SES" --rig "$RIG" --session-pid $$)
-trap 'uv run neuroimagym record stop "$RECORDING"' EXIT
+# The session's recording (nigym record): started first, stopped when the script ends.
+RECORDING=$(uv run nigym record start --subject "$SUBJECT" --ses "$SES" --rig "$RIG" --session-pid $$)
+trap 'uv run nigym record stop "$RECORDING"' EXIT
 trap 'exit 130' INT TERM HUP
 
 # Runs, one per line
 
-uv run neuroimagym play --subject $SUBJECT --ses $SES --run 1 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/curricula/aigamestore/game1-GMPD3-stick-nav.json
+uv run nigym play --subject $SUBJECT --ses $SES --run 1 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/curricula/aigamestore/game1-GMPD3-stick-nav.json
 
-uv run neuroimagym play --subject $SUBJECT --ses $SES --run 2 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/curricula/aigamestore/game4-GMPD3-stick-nav.json
+uv run nigym play --subject $SUBJECT --ses $SES --run 2 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/curricula/aigamestore/game4-GMPD3-stick-nav.json
 ```
 
 | Part | What it does |
@@ -44,11 +44,11 @@ uv run neuroimagym play --subject $SUBJECT --ses $SES --run 2 --rig "$RIG" --dur
 | other variables, such as `RUN_DURATION=` | settings that several runs share |
 | the recording lines | start the [session recording](recording.md) before the first run and stop it when the script ends, however it ends; keep them as they are |
 | `# Runs, one per line` | the line between the head and the runs, which [session launchers](launchers.md) look for |
-| `uv run neuroimagym play ...` | one run: its curriculum, its run number and its options ([the command's options](../reference/cli.md#neuroimagym-play)) |
+| `uv run nigym play ...` | one run: its curriculum, its run number and its options ([the command's options](../reference/cli.md#nigym-play)) |
 | a run line commented out with `#` | a run that is skipped |
 | any other line | a command of your own, run as typed |
 
-A command of your own can play another program between two runs. To note in the recording what it played, add a `uv run neuroimagym record mark "$RECORDING" "<text>"` line next to it.
+A command of your own can play another program between two runs. To note in the recording what it played, add a `uv run nigym record mark "$RECORDING" "<text>"` line next to it.
 
 ## Who, where, and which numbers
 
@@ -56,7 +56,7 @@ A command of your own can play another program between two runs. To note in the 
 
 Each of them is either fixed in the script (`SUBJECT=sub-01`) or left to whoever starts it. `SUBJECT=${SUBJECT:-sub-01}` takes the participant from the environment, falling back to `sub-01`. `RIG=${RIG:?give a rig}` stops the script at once unless it is started with a rig: `RIG=configs/<team>/rigs/<rig>.json sh <script>`.
 
-The numbers come from the script, never from what happens to be on the disk, so every run lands where the design says, whatever happened before it. `neuroimagym play` requires `--ses` and `--run`, and never picks either itself.
+The numbers come from the script, never from what happens to be on the disk, so every run lands where the design says, whatever happened before it. `nigym play` requires `--ses` and `--run`, and never picks either itself.
 
 The `SES=` line sets the session once for all the runs:
 
@@ -64,9 +64,9 @@ The `SES=` line sets the session once for all the runs:
 |---|---|
 | `SES=1` | always session 1, as in the committed examples |
 | `SES=${1:-1}` | the number given after the script (`sh <script> 2`), otherwise 1 |
-| `SES=${1:-$(uv run neuroimagym next-session --subject "$SUBJECT" --rig "$RIG")}` | the number given after the script, otherwise the participant's next free session |
+| `SES=${1:-$(uv run nigym next-session --subject "$SUBJECT" --rig "$RIG")}` | the number given after the script, otherwise the participant's next free session |
 
-`neuroimagym next-session` prints the participant's first session number with no folder in the rig's data root (`001`, `002`, ...). It is the only command that reads a number from the disk. A session counts as taken as soon as its recording starts, because the recording is filed in the session's folder.
+`nigym next-session` prints the participant's first session number with no folder in the rig's data root (`001`, `002`, ...). It is the only command that reads a number from the disk. A session counts as taken as soon as its recording starts, because the recording is filed in the session's folder.
 
 Each run states its own `--run`, from 1. The run number goes into the run's name together with its task. So two runs of the same curriculum in one session take different numbers: the same number again means a second attempt at the same run. The committed examples number the session's runs in order. Whatever the scheme, the number is the design's: skipping a line renumbers nothing after it.
 
@@ -110,6 +110,6 @@ The script starts a new recording next to the first one, and a run played again 
 
 - **The script stops at its recording line, before any run.** The recorder's message says why. Most often it is not allowed to read an input device yet: grant the permission once per machine ([The session recording](recording.md#before-the-first-session-on-a-machine)).
 - **`no such rig file`, or `No such file or directory`**: the script was started from a folder other than the repository root, which every path in it is relative to.
-- **`the following arguments are required: --run`** (or `--ses`): a `neuroimagym play` line is missing a number. Every run line states both.
+- **`the following arguments are required: --run`** (or `--ses`): a `nigym play` line is missing a number. Every run line states both.
 
 Every other message and its fix are in [Troubleshooting](../troubleshooting.md).

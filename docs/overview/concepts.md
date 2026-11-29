@@ -1,6 +1,6 @@
 # Concepts
 
-neuroimagym plays **environments** to **participants** in fMRI, MEG, EEG and behavioural sessions, and records every step of them, so that each step can be placed on the time of the brain recording, and the same environments can be played by artificial **agents**. A handful of words carry the rest of this documentation; the methods paper defines the same words in the same way.
+nigym plays **environments** to **participants** in fMRI, MEG, EEG and behavioural sessions, and records every step of them, so that each step can be placed on the time of the brain recording, and the same environments can be played by artificial **agents**. A handful of words carry the rest of this documentation; the methods paper defines the same words in the same way.
 
 ## What is played
 
@@ -31,7 +31,7 @@ On the screen's refreshes (the grey lines), the two look like this. Each box is 
 
 ## When it is played
 
-**Run.** One curriculum played once by one participant: one command (`neuroimagym play`), one process, one data folder. In fMRI, a run is what the scanner records as one acquisition.
+**Run.** One curriculum played once by one participant: one command (`nigym play`), one process, one data folder. In fMRI, a run is what the scanner records as one acquisition.
 
 **Session.** The runs a participant does in one visit, in order, written as a **session script**: a shell script with one line per run (also called the master script). See [Session scripts](../sessions/session-scripts.md).
 
@@ -46,9 +46,9 @@ A session is a list of runs; a run, a list of phases; a game block, a list of ep
 ![A session of three runs; run 2's phases, from the trigger: fixation, message, two game blocks, a survey, fixation; block 1's three episodes; episode 2's steps.](../images/session.svg)
 
 ```text
-session script ─┬─ run 1: neuroimagym play --curriculum A --rig R ...  ─┐
-(one line per   ├─ run 2: neuroimagym play --curriculum B --rig R ...   ├─ each reads the rig file R
- run, in order) └─ run 3: neuroimagym play --curriculum A --rig R ...  ─┘  and writes its own folder
+session script ─┬─ run 1: nigym play --curriculum A --rig R ...  ─┐
+(one line per   ├─ run 2: nigym play --curriculum B --rig R ...   ├─ each reads the rig file R
+ run, in order) └─ run 3: nigym play --curriculum A --rig R ...  ─┘  and writes its own folder
 ```
 
 - The **curriculum** says what is played.
@@ -66,4 +66,4 @@ Neither the curriculum nor the rig names the other: the same curriculum plays on
 | participant | subject (except in BIDS labels: `sub-`, `--subject`) | the person, as opposed to the label |
 | control | key (for a button or a stick) | a key is a keyboard's; a control is any device's |
 | acquisition | scan (for MEG or EEG) | "scanner" is the MRI scanner only |
-| rig measurement | rig check, setup | what `neuroimagym rig --measure` does |
+| rig measurement | rig check, setup | what `nigym rig --measure` does |

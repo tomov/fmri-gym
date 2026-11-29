@@ -16,7 +16,7 @@ cp configs/examples/rigs/laptop.json configs/<team>/rigs/<name>-mock.json
 ## 2. Play a test run
 
 ```bash
-uv run neuroimagym play --rig configs/<team>/rigs/<name>-mock.json --curriculum configs/curricula/minihack/levels/room5x5.json --subject sub-test --ses 1 --run 1 --dummy-trigger
+uv run nigym play --rig configs/<team>/rigs/<name>-mock.json --curriculum configs/curricula/minihack/levels/room5x5.json --subject sub-test --ses 1 --run 1 --dummy-trigger
 ```
 
 | option | says |
@@ -42,7 +42,7 @@ Then the window opens:
 Play the same run again, without `--dummy-trigger`:
 
 ```bash
-uv run neuroimagym play --rig configs/<team>/rigs/<name>-mock.json --curriculum configs/curricula/minihack/levels/room5x5.json --subject sub-test --ses 1 --run 1
+uv run nigym play --rig configs/<team>/rigs/<name>-mock.json --curriculum configs/curricula/minihack/levels/room5x5.json --subject sub-test --ses 1 --run 1
 ```
 
 1. The participant's screen asks them to keep their head still, and the console prints `>>> READY: press RETURN to start the run (CTRL+ESCAPE stops it)`. Press **RETURN**, the experimenter's start key. This rig has no scanner, so the run starts at once; an acquisition rig waits here for the scanner's trigger, or sends the recording its start code ([Triggers and sync](../rig/triggers.md)).
@@ -88,7 +88,7 @@ How a run ended is the last line of its log: `tail -n 1` on `pygame_events.jsonl
 
 ```bash
 uv sync --extra dbp --extra gui --extra triggers --extra ale --extra retro --extra vgdl --extra box2d
-uv run neuroimagym play --rig configs/<team>/rigs/<name>-mock.json --curriculum configs/curricula/demos/mixed.json --subject sub-test --ses 1 --run 1 --dummy-trigger
+uv run nigym play --rig configs/<team>/rigs/<name>-mock.json --curriculum configs/curricula/demos/mixed.json --subject sub-test --ses 1 --run 1 --dummy-trigger
 ```
 
 Then:

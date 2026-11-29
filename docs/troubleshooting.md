@@ -17,17 +17,17 @@ Fix the cause, never the message: a rig file or a curriculum edited until the me
 - **An AI GameStore game cannot start, on an error of Playwright's about the browser**: the games play in the system's Google Chrome. Install Chrome (`uv run playwright install chrome` installs it too), or install Playwright's Chromium, `uv run playwright install chromium`, and set `"browser_channel": null` in the phase.
 - **`ViZDoom audio on macOS requires OpenAL Soft: brew install openal-soft`**, **`COOM audio on macOS requires OpenAL Soft: ...`**: `brew install openal-soft`. Without it, ViZDoom's sound would be silence.
 - **`COOM audio requires OpenAL: install libopenal1 (Ubuntu: sudo apt install libopenal1)`** (Linux): install it.
-- **`this window needs PySide6: ...`** (`neuroimagym rig`): add `--extra gui` to your `uv sync` line.
+- **`this window needs PySide6: ...`** (`nigym rig`): add `--extra gui` to your `uv sync` line.
 - **`this crafter's Env has no ..., which the adapter reads for cue prediction and the semantic legend. ...`**: crafter was installed from PyPI rather than the build its curricula expect. Sync the `crafter` extra, which pins that build.
 - **SuperTuxKart cannot start, on a machine its package brings no game for** (it has one for Linux x86-64 and macOS): build the game, and name its binary in `STK_ENV_BIN`.
 - **A `*-GMPD3-stick-nav-analog` SuperTuxKart curriculum stops on its `controls`**, its `""` action not one of the environment's: these curricula need a `supertuxkart-gym` that is not released yet. The backend's README ("Setup") says how to install it from its branch.
 
 ## The rig file
 
-- **`<path>: no such rig file`**: `--rig` names a file that is not there. Make it in the rig form, `uv run neuroimagym rig --rig <path>`, or copy an example rig from `configs/examples/rigs/` into `configs/<team>/rigs/` ([Making a rig file](rig/make-a-rig.md)).
-- **`<path>: not JSON (...)`**, **`<path>: unknown key '<key>'`**, **`'<field>' must be ...`**, **`"site" is <value>, but the file is <path>: ...`**: the file does not have the shape of a rig file ([The rig file](rig/rig-file.md)). Fix it by hand, or open it in `uv run neuroimagym rig --rig <path>`, which writes only valid files. `site` and `rig`, when written, must be the team's folder and the file's name.
+- **`<path>: no such rig file`**: `--rig` names a file that is not there. Make it in the rig form, `uv run nigym rig --rig <path>`, or copy an example rig from `configs/examples/rigs/` into `configs/<team>/rigs/` ([Making a rig file](rig/make-a-rig.md)).
+- **`<path>: not JSON (...)`**, **`<path>: unknown key '<key>'`**, **`'<field>' must be ...`**, **`"site" is <value>, but the file is <path>: ...`**: the file does not have the shape of a rig file ([The rig file](rig/rig-file.md)). Fix it by hand, or open it in `uv run nigym rig --rig <path>`, which writes only valid files. `site` and `rig`, when written, must be the team's folder and the file's name.
 - **`"inputs": expected a list of distinct names from [...]`**: a device in the rig's `inputs` is misspelt or listed twice; the names are in the message.
-- **`"inputs": every rig has the 'keyboard'`**: the experimenter starts and stops runs on the keyboard, so every rig lists it. Add `"keyboard"` to `inputs`, or open and save the rig in `neuroimagym rig`, which always ticks it.
+- **`"inputs": every rig has the 'keyboard'`**: the experimenter starts and stops runs on the keyboard, so every rig lists it. Add `"keyboard"` to `inputs`, or open and save the rig in `nigym rig`, which always ticks it.
 - **`rig: WARNING: <path> has no measured latencies beside it: ...`**: nothing was ever measured on this rig, so when a frame's light and sound reach the participant is not known. Measure it ([Measuring the rig](rig/measure-the-rig.md)); on a mock rig, the warning is expected.
 - **`rig: WARNING: the rig's modality is <modality>, but it has no start_fixation ...`**: a neuroimaging rig's runs have no fixation baseline at that end. Set the rig's `start_fixation` and `end_fixation` (10 s each is usual in fMRI).
 
@@ -45,7 +45,7 @@ Fix the cause, never the message: a rig file or a curriculum edited until the me
 - **`phase <N>: advance_on: only in mode 'episode' ...`**, **`phase <N>: rewind_on: [...] cannot be rewound; ...`**: see [Game](reference/curriculum.md#game).
 - **`subject '<subject>': BIDS needs sub-<letters or digits>, ...`**: give `--subject` as `sub-` followed by letters and digits only.
 - **`<curriculum>: no letter or digit in its name to make a BIDS task label from`**: rename the file; its path after `curricula/` is the task label.
-- **`the following arguments are required: --ses, --run`**: a run says which session and which run it is. A session script passes its session to every run and gives each its own run; at the desk, `uv run neuroimagym next-session --subject <subject> --rig <rig>` prints the next free session.
+- **`the following arguments are required: --ses, --run`**: a run says which session and which run it is. A session script passes its session to every run and gives each its own run; at the desk, `uv run nigym next-session --subject <subject> --rig <rig>` prints the next free session.
 
 ## The curriculum on the rig
 
@@ -64,7 +64,7 @@ A curriculum's `controls` are checked against the environment's action space whe
 ## Controllers and calibration
 
 - **`no "<kind>" is plugged in (joysticks SDL sees: ...)`**: the rig lists a controller in `inputs` and none of that kind is connected. Plug it in (a Current Designs GMPD3 on its 932 interface, in joystick mode), or remove it from the rig's `inputs` if the rig plays without it.
-- **`no calibration of '<controller>' in <folder>, and its stick controls are required`**: the curriculum maps a stick, and this computer never calibrated the controller. Run `uv run neuroimagym gamepad` with it plugged in ([Controllers and calibration](rig/controllers.md)).
+- **`no calibration of '<controller>' in <folder>, and its stick controls are required`**: the curriculum maps a stick, and this computer never calibrated the controller. Run `uv run nigym gamepad` with it plugged in ([Controllers and calibration](rig/controllers.md)).
 - **`<file>: calibrates the axes [...], but '<controller>' has [...]`**: the newest calibration was made on another kind of controller of the same name. Calibrate again.
 - **`<file>: format: expected <n>, got ... (a calibration of another layout)`**: the calibration was written by another version of neuroimagym. Calibrate again; a run reads only the newest file of each controller, or the one given with `--calibration`, so the old files can stay.
 - **`<file>: axes.<axis>: its centre drifts <d>, as far as its stop on its <side> side (...)`**: the stick came back from a push as far from centre as its stop. Calibrate again, hands off the stick while it measures the centre; refused again, the stick is worn or the pad needs zeroing.
@@ -74,7 +74,7 @@ A curriculum's `controls` are checked against the environment's action space whe
 
 ## Triggers
 
-- **`triggers: backend '<backend>' needs a port (e.g. ...)`**: set `triggers.port` in the rig file (`neuroimagym rig` lists the ports it finds), or set `triggers.backend` to `"null"` to run without codes.
+- **`triggers: backend '<backend>' needs a port (e.g. ...)`**: set `triggers.port` in the rig file (`nigym rig` lists the ports it finds), or set `triggers.backend` to `"null"` to run without codes.
 - **`triggers: the <backend> backend needs the <package> package (pip install <package>)`**: add `--extra triggers` to your `uv sync` line, or set the backend to `"null"`.
 - **`triggers: cannot open <backend> triggers on <port>: ...`**: the device is unplugged, the port is wrong, or this user may not open it (on Linux, `/dev/ttyUSB*`, `/dev/parport*` and `/dev/hidraw*` need a group or a udev rule). Check them, or set the backend to `"null"`.
 - **`triggers: sync.mode "send" sends scanner_start on the trigger line, so triggers.backend must not be "null"`**: a `send` start needs a trigger line. Choose its backend, or use the sync mode `wait` or `none`.
@@ -104,23 +104,23 @@ A curriculum's `controls` are checked against the environment's action space whe
 
 Before the first session on a machine, give the recorder the right to read every input device ([The session recording](sessions/recording.md)): on macOS, the Input Monitoring permission of the app the session is started from; on Linux, the `input` group; on Windows, nothing.
 
-- **`neuroimagym record: /dev/input/eventN (<name>) cannot be read by this user`** (Linux): `sudo usermod -aG input $USER`, then log out and in again, or start it under `sg input -c "..."` until then.
-- **`neuroimagym record: this app lacks the Input Monitoring permission, ...`** (macOS): System Settings > Privacy & Security > Input Monitoring: switch on the app the session is started from (the terminal, or the editor whose terminal runs it), adding it with **+** when it is not listed, then quit and reopen that app.
-- **`neuroimagym record: perf_counter reads ...`**, **`neuroimagym record: perf_counter is ... off mach absolute time, ...`**: this Python's clock is not the one the operating system stamps its events with. Use the Python the project pins, through `uv run`.
-- **`neuroimagym record: Windows would not send this process the devices' raw input (error N)`**: start the session from the desktop session of the user at the rig, not through a remote service.
-- **`neuroimagym record: no device reader for <platform>`**: a session cannot be recorded on this operating system.
-- **`neuroimagym record: a recording named <name> is already in <folder>, and a recording is never written over`**: two recordings of the session started within the same second. Start it again.
-- **`neuroimagym record: the session's process N is not running, so its recording would end at once`**: `--session-pid` names no running process. A session script passes its own, `$$`.
-- **`the following arguments are required: --session-pid`**: add `--session-pid $$` at the end of the script's `neuroimagym record start` line.
-- **`neuroimagym record: the recorder wrote nothing in ... s; its errors: ...`**: the recorder did not open the devices in time; its errors say where it stopped.
+- **`nigym record: /dev/input/eventN (<name>) cannot be read by this user`** (Linux): `sudo usermod -aG input $USER`, then log out and in again, or start it under `sg input -c "..."` until then.
+- **`nigym record: this app lacks the Input Monitoring permission, ...`** (macOS): System Settings > Privacy & Security > Input Monitoring: switch on the app the session is started from (the terminal, or the editor whose terminal runs it), adding it with **+** when it is not listed, then quit and reopen that app.
+- **`nigym record: perf_counter reads ...`**, **`nigym record: perf_counter is ... off mach absolute time, ...`**: this Python's clock is not the one the operating system stamps its events with. Use the Python the project pins, through `uv run`.
+- **`nigym record: Windows would not send this process the devices' raw input (error N)`**: start the session from the desktop session of the user at the rig, not through a remote service.
+- **`nigym record: no device reader for <platform>`**: a session cannot be recorded on this operating system.
+- **`nigym record: a recording named <name> is already in <folder>, and a recording is never written over`**: two recordings of the session started within the same second. Start it again.
+- **`nigym record: the session's process N is not running, so its recording would end at once`**: `--session-pid` names no running process. A session script passes its own, `$$`.
+- **`the following arguments are required: --session-pid`**: add `--session-pid $$` at the end of the script's `nigym record start` line.
+- **`nigym record: the recorder wrote nothing in ... s; its errors: ...`**: the recorder did not open the devices in time; its errors say where it stopped.
 - **An Xbox controller on macOS is in the recording's `devices` but has no `device_event` line**: Apple's driver sends its reports only to a reader that opened it when it was plugged in. Plug it in after `start`; the runs keep their own record of its presses either way.
 - **`... (plugged in during the recording, as device N)`** in the recording's `_errors.log`: a device plugged in during the session could not be read, for a reason above; the recording has its `device_added` line, with the error, and none of its events.
-- **`neuroimagym record: WARNING: '<name>' (device N) was unplugged at HH:MM:SS: ...`** (`stop`): the recording holds none of its events after that time; the runs still have their own times for its presses. Check its cable before the next session.
-- **`neuroimagym record: WARNING: the recording <events file> has stopped, so this mark is not in it: ...`** (`mark`), **`... did not end when told to: ...`** (`stop`): the recorder stopped before the session ended. The message says when its last line was written and names its `_errors.log`, which says why.
+- **`nigym record: WARNING: '<name>' (device N) was unplugged at HH:MM:SS: ...`** (`stop`): the recording holds none of its events after that time; the runs still have their own times for its presses. Check its cable before the next session.
+- **`nigym record: WARNING: the recording <events file> has stopped, so this mark is not in it: ...`** (`mark`), **`... did not end when told to: ...`** (`stop`): the recorder stopped before the session ended. The message says when its last line was written and names its `_errors.log`, which says why.
 
 ## From the logs to BIDS
 
-`neuroimagym parse-logs` checks every run before it writes anything, and lists each run it cannot convert under *nothing was written* ([From the logs to BIDS](data/parse-logs.md)).
+`nigym parse-logs` checks every run before it writes anything, and lists each run it cannot convert under *nothing was written* ([From the logs to BIDS](data/parse-logs.md)).
 
 - **`<run label>: N attempts reached the trigger, and BIDS keeps one run`**: the run was played again (its folders end in `_02`, `_03`...) and more than one attempt reached the scanner. Move the attempts the session does not use out of the data root, then convert again.
 - **`<run folder>: log format 1, recorded before runs kept a log of their own`**: the run's screens and presses outside its games were never logged. Convert another subject (`--subject`), or move the run out of the data root.

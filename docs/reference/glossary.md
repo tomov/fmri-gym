@@ -12,7 +12,7 @@ The words of this documentation, in alphabetical order. [Concepts](../overview/c
 
 **Backend.** NeuroimaGym's integration of one engine that produces environments: an emulator, a game engine, a browser. A phase names it (`"backend"`). See [Backends](../backends/index.md).
 
-**BIDS.** The Brain Imaging Data Structure, the layout NeuroimaGym's data follows and the format `neuroimagym parse-logs` writes. See [From the logs to BIDS](../data/parse-logs.md).
+**BIDS.** The Brain Imaging Data Structure, the layout NeuroimaGym's data follows and the format `nigym parse-logs` writes. See [From the logs to BIDS](../data/parse-logs.md).
 
 **Block.** An environment phase as played in a run, with its own folder of logs.
 
@@ -50,7 +50,7 @@ The words of this documentation, in alphabetical order. [Concepts](../overview/c
 
 **Rig.** One acquisition setup: a computer, a screen at a known distance, input devices, a trigger line. Described by a rig file. See [The rig file](../rig/rig-file.md).
 
-**Rig measurement.** The tests `neuroimagym rig --measure` runs on a rig: display, frames, triggers, controls, photodiode and sound. See [Measuring the rig](../rig/measure-the-rig.md).
+**Rig measurement.** The tests `nigym rig --measure` runs on a rig: display, frames, triggers, controls, photodiode and sound. See [Measuring the rig](../rig/measure-the-rig.md).
 
 **Run.** One curriculum played once by one participant: one command, one process, one data folder.
 
@@ -58,7 +58,7 @@ The words of this documentation, in alphabetical order. [Concepts](../overview/c
 
 **Session.** The runs a participant does in one visit, in order.
 
-**Session recording.** The record of every input device during a whole session, made by `neuroimagym record`. See [The session recording](../sessions/recording.md).
+**Session recording.** The record of every input device during a whole session, made by `nigym record`. See [The session recording](../sessions/recording.md).
 
 **Session script.** A shell script with one line per run of a session, also called the master script. See [Session scripts](../sessions/session-scripts.md).
 

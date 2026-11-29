@@ -20,7 +20,7 @@ The folder is the team and the file name is the rig: the data record them as the
 
 The `measured/` folder beside the rig files holds what the rig measurements measured on this computer's hardware ([Measuring the rig](measure-the-rig.md)). Git ignores it: it describes one machine, and stays on it.
 
-Make a rig file with `uv run neuroimagym rig` ([Making a rig file](make-a-rig.md)), which refuses to save a file a run would refuse. Commit it, and change it through a pull request, so that each change is reviewed and dated.
+Make a rig file with `uv run nigym rig` ([Making a rig file](make-a-rig.md)), which refuses to save a file a run would refuse. Commit it, and change it through a pull request, so that each change is reviewed and dated.
 
 ## The mock rig and the acquisition rig
 

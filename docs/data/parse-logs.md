@@ -1,14 +1,14 @@
 # From the logs to BIDS
 
-`uv run neuroimagym parse-logs` reads the runs in a rig's data root and writes a behavioural BIDS dataset from their logs, together with a timeline of each run in words. At the end you have a dataset in `<data root>/bids/`, which needs only its `dataset_description.json`.
+`uv run nigym parse-logs` reads the runs in a rig's data root and writes a behavioural BIDS dataset from their logs, together with a timeline of each run in words. At the end you have a dataset in `<data root>/bids/`, which needs only its `dataset_description.json`.
 
 ## Convert
 
 ```bash
-uv run neuroimagym parse-logs --rig configs/<team>/rigs/<rig>.json
+uv run nigym parse-logs --rig configs/<team>/rigs/<rig>.json
 ```
 
-Add `--subject sub-01` to convert one participant's runs, and `--out <folder>` to write the dataset somewhere else ([Commands](../reference/cli.md#neuroimagym-parse-logs)).
+Add `--subject sub-01` to convert one participant's runs, and `--out <folder>` to write the dataset somewhere else ([Commands](../reference/cli.md#nigym-parse-logs)).
 
 The command reads each run that reached its trigger as one record: its manifest, its log, each block's log, and the [session recording](../sessions/recording.md) that covers it, if there is one. The logs are only read, never changed. A run that never reached its trigger has nothing to convert, so it is listed (`skipped, never reached its trigger`) and left out.
 
@@ -59,4 +59,4 @@ When the conversion would have to choose between runs, or meets a run it cannot 
 
 On a data root that holds rig measurements (`sub-rig/`), a conversion without `--subject` stops with `KeyError: 'start_epoch'`. Convert one participant at a time with `--subject`.
 
-TODO: `neuroimagym parse-logs` reads the rig measurements' folders as runs; until it skips `sub-rig`, a conversion of the whole data root stops on them.
+TODO: `nigym parse-logs` reads the rig measurements' folders as runs; until it skips `sub-rig`, a conversion of the whole data root stops on them.

@@ -1,6 +1,6 @@
 # How it works
 
-This page follows one run from the command that starts it to the data it leaves, and says why each step is where it is. A run is one process: `neuroimagym play` plays one curriculum on one rig for one participant, writes one folder, and exits. A session is that command once per line of its script ([Session scripts](../sessions/session-scripts.md)), so every run starts with a fresh interpreter, window and trigger line, and knows nothing of the runs before it.
+This page follows one run from the command that starts it to the data it leaves, and says why each step is where it is. A run is one process: `nigym play` plays one curriculum on one rig for one participant, writes one folder, and exits. A session is that command once per line of its script ([Session scripts](../sessions/session-scripts.md)), so every run starts with a fresh interpreter, window and trigger line, and knows nothing of the runs before it.
 
 ## Three kinds of settings
 

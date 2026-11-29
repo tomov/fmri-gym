@@ -2,16 +2,16 @@
 
 **Any Gymnasium-compatible game as a neuroimaging task.** A participant plays it in an fMRI, MEG, EEG or behavioural session; every frame, press, flip and trigger is recorded, every run replays bit for bit, and artificial agents play the same curricula with the same seeds and records.
 
-> **Renamed from fmri-gym in 0.2.0.** One command, `neuroimagym` (or `nigym`), replaces the seven commands of before; after `git pull`, run `uv sync` with your extras and make the same replacements in a session script of your own.
+> **Renamed from fmri-gym in 0.2.0.** One command, `nigym` (`neuroimagym` in full), replaces the seven commands of before; after `git pull`, run `uv sync` with your extras and make the same replacements in a session script of your own.
 >
 > | before 0.2.0 | 0.2.0 |
 > |---|---|
-> | `fmri-play` | `neuroimagym play` |
-> | `rig-setup` | `neuroimagym rig` |
-> | `gamepad-calibration` | `neuroimagym gamepad` |
-> | `fmri-ses` | `neuroimagym next-session` |
-> | `session-logger` | `neuroimagym record` |
-> | `bids-from-logs` | `neuroimagym parse-logs` |
+> | `fmri-play` | `nigym play` |
+> | `rig-setup` | `nigym rig` |
+> | `gamepad-calibration` | `nigym gamepad` |
+> | `fmri-ses` | `nigym next-session` |
+> | `session-logger` | `nigym record` |
+> | `bids-from-logs` | `nigym parse-logs` |
 > | `# fmri-gym session:` heading a script | `# neuroimagym session:` |
 > | calibrations in `~/.config/fmri-gym/pads/` | `~/.config/neuroimagym/pads/` (the old folder is still read, and said) |
 
@@ -41,7 +41,7 @@ It needs [uv](https://docs.astral.sh/uv/) and a few system libraries; each backe
 ```bash
 mkdir -p configs/<team>/rigs
 cp configs/examples/rigs/laptop.json configs/<team>/rigs/<name>-mock.json
-uv run neuroimagym play --rig configs/<team>/rigs/<name>-mock.json --curriculum configs/curricula/minihack/levels/room5x5.json --subject sub-test --ses 1 --run 1 --dummy-trigger
+uv run nigym play --rig configs/<team>/rigs/<name>-mock.json --curriculum configs/curricula/minihack/levels/room5x5.json --subject sub-test --ses 1 --run 1 --dummy-trigger
 ```
 
 RETURN starts the run and CTRL+ESCAPE stops it; its data are in `data/sub-test/ses-001/beh/`. See [Your first run](docs/tutorial/first-run.md).
@@ -50,14 +50,14 @@ RETURN starts the run and CTRL+ESCAPE stops it; its data are in `data/sub-test/s
 
 | Command | What it does |
 |---|---|
-| `neuroimagym play` | play one run: a curriculum on a rig, for one participant |
-| `neuroimagym rig` | make, check or change a rig file in a form; `--measure` measures the rig |
-| `neuroimagym gamepad` | calibrate the controller plugged in, see what it sends |
-| `neuroimagym next-session` | print a participant's next free session number, for a session script |
-| `neuroimagym record` | record a session's input devices: `start`, `mark`, `stop` |
-| `neuroimagym parse-logs` | write a behavioural BIDS dataset, and each run's timeline, from the runs' logs |
+| `nigym play` | play one run: a curriculum on a rig, for one participant |
+| `nigym rig` | make, check or change a rig file in a form; `--measure` measures the rig |
+| `nigym gamepad` | calibrate the controller plugged in, see what it sends |
+| `nigym next-session` | print a participant's next free session number, for a session script |
+| `nigym record` | record a session's input devices: `start`, `mark`, `stop` |
+| `nigym parse-logs` | write a behavioural BIDS dataset, and each run's timeline, from the runs' logs |
 
-Run them as `uv run neuroimagym <command>` from the repository; each has `--help`.
+Run them as `uv run nigym <command>` from the repository; each has `--help`.
 
 ## Documentation
 

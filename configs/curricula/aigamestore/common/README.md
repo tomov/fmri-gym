@@ -20,7 +20,7 @@ obs, r, term, trunc, info = env.step([1, 0, 0, 0, 0, 0])  # hold LEFT (env.keys[
 The `aigamestore` extra (also in `dbp`) installs the env, editable from `gym/aigamestore`, where the games are vendored: `uv sync --extra aigamestore`, together with every other extra you use (without uv, `pip install -e gym/aigamestore`). It needs a Chromium browser, the system Chrome by default; for Playwright's bundled Chromium instead, run `uv run playwright install chromium` and set the phase's `"browser_channel": null`. The ten games then play in a row with:
 
 ```bash
-uv run neuroimagym play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/aigamestore/all.json
+uv run nigym play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/aigamestore/all.json
 ```
 
 A game phase's own fields are `game` (`"game1"`…`"game10"`, plus `/level<N>` to name the level, as in `"game2/level3"`, where a bare `"game2"` is level 1 and game4, which has no levels, takes none; or an `http(s)://…/index.html` URL, and then `game_keys` lists the keys that game listens for), `frame_skip` (default 6), `headed` (show the browser window), `browser_channel` (`"chrome"` by default, or `null` for the bundled Chromium) and `games_dir` (a folder of games in place of the vendored one).

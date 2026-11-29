@@ -9,7 +9,7 @@ This page walks through a session at the scanner or the MEG, from the day before
 - [ ] Each curriculum of the session starts on the stimulus computer. A run on the mock rig builds every game before its window opens:
 
 ```bash
-uv run neuroimagym play --subject sub-test --ses 1 --run 1 --rig configs/<team>/rigs/<mock-rig>.json --dummy-trigger --curriculum <curriculum>
+uv run nigym play --subject sub-test --ses 1 --run 1 --rig configs/<team>/rigs/<mock-rig>.json --dummy-trigger --curriculum <curriculum>
 ```
 
 - [ ] After any update of the stimulus computer, a demo session plays and the short rig measurement passes before the next participant.
@@ -18,15 +18,15 @@ uv run neuroimagym play --subject sub-test --ses 1 --run 1 --rig configs/<team>/
 ## The room
 
 - [ ] The stimulus computer is on. The screen or projector is on, at the resolution and refresh rate the rig was measured at.
-- [ ] The response devices are plugged in, and every button answers. The short rig measurement asks for each one, and `uv run neuroimagym gamepad` shows what a controller sends ([Controllers and calibration](../rig/controllers.md)).
+- [ ] The response devices are plugged in, and every button answers. The short rig measurement asks for each one, and `uv run nigym gamepad` shows what a controller sends ([Controllers and calibration](../rig/controllers.md)).
 - [ ] The trigger line is connected and works ([Triggers and sync](../rig/triggers.md)):
     - in fMRI, the scanner's trigger box types the key in the rig file's `triggers.sync.key`;
-    - in MEG or EEG, a test code reaches the recording: in `uv run neuroimagym rig --rig <rig>`, the Triggers step's **Test: send the run start code** sends one, and the recording should show it.
+    - in MEG or EEG, a test code reaches the recording: in `uv run nigym rig --rig <rig>`, the Triggers step's **Test: send the run start code** sends one, and the recording should show it.
 - [ ] The photodiode is taped over its corner of the screen, if the rig has one.
 - [ ] The short rig measurement passes. If a test fails, note it and go on: a fault serious enough to spoil the data stops the run by itself ([Measuring the rig](../rig/measure-the-rig.md)).
 
 ```bash
-uv run neuroimagym rig --rig configs/<team>/rigs/<rig>.json --measure
+uv run nigym rig --rig configs/<team>/rigs/<rig>.json --measure
 ```
 
 ## Starting the session
@@ -87,7 +87,7 @@ A run stops early when the experimenter presses CTRL+ESCAPE (hold CTRL, then pre
 - [ ] Check the copy before anything is deleted from the stimulus computer: the same number of files and the same total size.
 - [ ] Commit the session script as it was run, commented lines included.
 
-`uv run neuroimagym parse-logs` later turns the runs into a BIDS dataset, with a timeline of each run for a person to check ([From the logs to BIDS](../data/parse-logs.md)).
+`uv run nigym parse-logs` later turns the runs into a BIDS dataset, with a timeline of each run for a person to check ([From the logs to BIDS](../data/parse-logs.md)).
 
 ## When it fails
 

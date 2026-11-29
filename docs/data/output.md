@@ -22,7 +22,7 @@ The data root is the rig file's `data_root`, or `data` when the rig file sets no
 
 A block's folder is named `block-NN_<backend>_<game>`: the phase's index in the curriculum, the backend, and the last part of the game's id (`ALE/Pong-v5` gives `Pong-v5`, and a `:` becomes `_`). A phase played again in the same run, under `--loop`, writes a folder ending in `_2`, `_3`. A run that carries on an earlier one with `--resume` starts with the block it carries on, under that block's index.
 
-The same tree holds the rig measurements, under `sub-rig` ([Measuring the rig](../rig/measure-the-rig.md)), and the BIDS dataset that `neuroimagym parse-logs` writes, in `bids/`.
+The same tree holds the rig measurements, under `sub-rig` ([Measuring the rig](../rig/measure-the-rig.md)), and the BIDS dataset that `nigym parse-logs` writes, in `bids/`.
 
 ## The task label
 
@@ -41,7 +41,7 @@ A level therefore keeps its task label whichever session plays it. A file outsid
 
 A run's **label**, `sub-01_ses-001_task-aleLevelsPong_run-001`, names the run. It also sets the seeds of every environment phase that does not pin its own. A run whose folder already exists is played again next to it, in the next free folder: `..._02`, then `_03`. Nothing is overwritten, and the attempt that stopped stays where it is. The suffix names the folder only. The manifest's `run` records the label and the `attempt` number, and every attempt at a run plays the same episodes. Before playing again, the console says that the run already has data and which attempt this is.
 
-Attempts are told apart afterwards from their own records (the manifest, and the run log's last line), never by deleting or renaming a folder. [`neuroimagym parse-logs`](parse-logs.md) refuses a run that has two attempts which reached the trigger, and names them.
+Attempts are told apart afterwards from their own records (the manifest, and the run log's last line), never by deleting or renaming a folder. [`nigym parse-logs`](parse-logs.md) refuses a run that has two attempts which reached the trigger, and names them.
 
 ## manifest.json
 
@@ -129,4 +129,4 @@ A session's recording is one file in the session's `beh/` folder, next to the ru
 <data root>/sub-<label>/ses-<NNN>/beh/sub-<label>_ses-<NNN>_session-<YYYYMMDDTHHMMSS>_events.jsonl
 ```
 
-It is named after its start time, so a session started twice has two recordings. [The session recording](../sessions/recording.md#its-events-file) describes its lines, and `neuroimagym parse-logs` reads it with each run it covers.
+It is named after its start time, so a session started twice has two recordings. [The session recording](../sessions/recording.md#its-events-file) describes its lines, and `nigym parse-logs` reads it with each run it covers.

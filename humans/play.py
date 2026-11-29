@@ -1,4 +1,4 @@
-"""``neuroimagym play``: one run, a curriculum played on a rig by one participant.
+"""``nigym play``: one run, a curriculum played on a rig by one participant.
 
 One experiment framework across backends: Atari (ALE), stable-retro consoles
 (NES/SNES/Genesis/...), and any plain Gymnasium env. The backend is chosen
@@ -14,11 +14,11 @@ goes -- is the rig's, not the command's: each rig has a file
 
 Usage (--ses and --run say which run of which session this is; a session
 script passes the same --ses to all of its runs, each with its own --run):
-    neuroimagym play --subject sub-01 --ses 1 --run 1 \
+    nigym play --subject sub-01 --ses 1 --run 1 \
         --rig configs/examples/rigs/laptop.json --curriculum my.json
-    neuroimagym play ... --dummy-trigger    # testing: no experimenter/scanner wait
-    neuroimagym play ... --skip-load-games   # do not build each game before the window
-    neuroimagym play ... --duration 600 --resume  # a 10-min run of a longer curriculum
+    nigym play ... --dummy-trigger    # testing: no experimenter/scanner wait
+    nigym play ... --skip-load-games   # do not build each game before the window
+    nigym play ... --duration 600 --resume  # a 10-min run of a longer curriculum
 
 See configs/curricula/demos/mixed.json for a curriculum that mixes all three backends,
 and README.md for the config schema.
@@ -50,7 +50,7 @@ class _Parser(argparse.ArgumentParser):
         if "--ses" in message or "--run" in message:
             message += ("\n  a run says which run of which session it is: a session script "
                         "passes one --ses to all its runs and gives each its own --run. At the "
-                        "desk: `neuroimagym next-session --subject <sub> --rig <rig>` prints "
+                        "desk: `nigym next-session --subject <sub> --rig <rig>` prints "
                         "the next free session, and --run 1 is the first run of this task in it")
         super().error(message)
 
@@ -66,7 +66,7 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
                    "docs/reference/curriculum.md)")
     p.add_argument("--ses", type=int, required=True,
                    help="BIDS session number, from 1: which scanning session this run belongs "
-                   "to. A session script takes it once and passes it to every run (neuroimagym "
+                   "to. A session script takes it once and passes it to every run (nigym "
                    "next-session)")
     p.add_argument("--run", type=int, required=True,
                    help="this task's run number in the session, from 1: which run of the "
@@ -93,7 +93,7 @@ def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
                    "on the console and recorded in the manifest")
     p.add_argument("--calibration", action="append", type=Path, default=[],
                    help="a controller's calibration file to read it through, once per controller "
-                   "(neuroimagym gamepad writes them). Default: the controller's newest")
+                   "(nigym gamepad writes them). Default: the controller's newest")
     return p
 
 

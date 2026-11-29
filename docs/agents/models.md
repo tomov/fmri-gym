@@ -37,7 +37,7 @@ The **VLM policy** sends the model the last `--history` frames, the controls it 
 
 ## What a model shares with a participant, and what it does not
 
-`agent_play.py` shares what defines the task. It loads and checks the curriculum as `neuroimagym play` does, builds each block with the same adapter, offers the policy the actions of the curriculum's controls, and writes each block with the same logger, in the same format: `game_events.jsonl`, `frames.h5`, and the sound in `audio.h5`, though nobody hears it. A policy is given the frame the screen would have shown and the text a participant could read beside it, nothing of the engine's state. Where a game tells the participant something by a sound, the adapter writes it as a line of text instead (its `cue_overlay`), a model having no ears.
+`agent_play.py` shares what defines the task. It loads and checks the curriculum as `nigym play` does, builds each block with the same adapter, offers the policy the actions of the curriculum's controls, and writes each block with the same logger, in the same format: `game_events.jsonl`, `frames.h5`, and the sound in `audio.h5`, though nobody hears it. A policy is given the frame the screen would have shown and the text a participant could read beside it, nothing of the engine's state. Where a game tells the participant something by a sound, the adapter writes it as a line of text instead (its `cue_overlay`), a model having no ears.
 
 It shares none of what exists for a person at a screen:
 

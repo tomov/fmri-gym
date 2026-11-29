@@ -16,7 +16,7 @@ This page outlines how to add a game engine as a backend, and how to check that 
 
 ```bash
 uv run pytest --backend <backend>
-uv run neuroimagym play --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/<backend>/levels/<game>.json --subject sub-test --ses 1 --run 1 --dummy-trigger
+uv run nigym play --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/<backend>/levels/<game>.json --subject sub-test --ses 1 --run 1 --dummy-trigger
 uv run python -m tests.verify_replay --curriculum configs/curricula/<backend>/levels/<game>.json
 ```
 

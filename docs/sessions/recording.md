@@ -1,6 +1,6 @@
 # The session recording
 
-`neuroimagym record` records a whole session alongside its runs. It reads every input device from the operating system, with the time the OS stamped each event, and notes which application has the focus, when the machine stalled, and the marks the session adds. This page shows how a session script starts and stops it, how to run it by hand, the permissions it needs, and what its file holds. At the end, every session you run records itself, and you can read what it recorded.
+`nigym record` records a whole session alongside its runs. It reads every input device from the operating system, with the time the OS stamped each event, and notes which application has the focus, when the machine stalled, and the marks the session adds. This page shows how a session script starts and stops it, how to run it by hand, the permissions it needs, and what its file holds. At the end, every session you run records itself, and you can read what it recorded.
 
 ## What it records
 
@@ -25,8 +25,8 @@ The recorder runs as a process of its own, in a session of its own. No run impor
 The head of a [session script](session-scripts.md) holds three recording lines:
 
 ```sh
-RECORDING=$(uv run neuroimagym record start --subject "$SUBJECT" --ses "$SES" --rig "$RIG" --session-pid $$)
-trap 'uv run neuroimagym record stop "$RECORDING"' EXIT
+RECORDING=$(uv run nigym record start --subject "$SUBJECT" --ses "$SES" --rig "$RIG" --session-pid $$)
+trap 'uv run nigym record stop "$RECORDING"' EXIT
 trap 'exit 130' INT TERM HUP
 ```
 
@@ -34,14 +34,14 @@ trap 'exit 130' INT TERM HUP
 - The second line stops the recording when the script ends: after its last line, or at a line that fails or is quit.
 - The third line makes Ctrl+C, a kill or a closed terminal end the script through its exit, so the second line runs in those cases too.
 
-To note in the recording what another program played, add `uv run neuroimagym record mark "$RECORDING" "<text>"` lines to the script. A run started on its own, outside a script, plays the same way but is not recorded.
+To note in the recording what another program played, add `uv run nigym record mark "$RECORDING" "<text>"` lines to the script. A run started on its own, outside a script, plays the same way but is not recorded.
 
 ## By hand
 
 ```bash
-R=$(uv run neuroimagym record start --rig configs/<team>/rigs/<rig>.json --subject sub-01 --ses 1 --session-pid $$)
-uv run neuroimagym record mark "$R" "<text>"
-uv run neuroimagym record stop "$R"
+R=$(uv run nigym record start --rig configs/<team>/rigs/<rig>.json --subject sub-01 --ses 1 --session-pid $$)
+uv run nigym record mark "$R" "<text>"
+uv run nigym record stop "$R"
 ```
 
 `start` requires `--session-pid`. Typed in a terminal, `$$` is that terminal's shell, so the recording ends when the terminal closes, unless `stop` ends it first. `start` refuses a process that is not running.
@@ -51,7 +51,7 @@ uv run neuroimagym record stop "$R"
 - `stop` ends the recording, waits for its last line, counts its lines by type, and names each device unplugged during the session.
 - `mark` and `stop` both say when the recorder had stopped before it was told to.
 
-The options are in [Commands](../reference/cli.md#neuroimagym-record).
+The options are in [Commands](../reference/cli.md#nigym-record).
 
 ## Before the first session on a machine
 
@@ -64,8 +64,8 @@ Give the recorder permission to read every device, once per machine:
 Then check that it works. Start a recording, press a key and a button of each response device, and stop it:
 
 ```bash
-R=$(uv run neuroimagym record start --rig configs/<team>/rigs/<rig>.json --subject sub-test --ses 1 --session-pid $$)
-uv run neuroimagym record stop "$R"
+R=$(uv run nigym record start --rig configs/<team>/rigs/<rig>.json --subject sub-test --ses 1 --session-pid $$)
+uv run nigym record stop "$R"
 ```
 
 `start` says how many devices it opened, and `stop` how many lines of each type it recorded. Each press and release is a `device_event` line in the file, naming its device by its index in the first line's `devices`. The check is filed under `sub-test`.

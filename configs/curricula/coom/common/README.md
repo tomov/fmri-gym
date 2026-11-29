@@ -7,7 +7,7 @@ The `coom` backend's curricula: one per scenario of [COOM](https://github.com/TT
 Needs TTomilin/COOM, the `external/coom` submodule, at its pinned commit (see [the installation page](https://github.com/hyruuk/neuroimagym/blob/main/docs/setup/install.md)); without it, the run stops at start-up. COOM's own Python package pins gymnasium 0.28.1, older than the one every other backend here shares, so it is never installed or imported. The `coom` extra (also in `dbp`) installs coom-gym (`gym/coom/`) instead, which drives `vizdoom.DoomGame` on the checkout's scenario assets directly: `<repo>/COOM/env/scenarios/<scenario>/conf.cfg` and `<task>.wad`, where `<repo>` is the checkout, or the one the phase's `repo` names. Install it with `uv sync --extra coom`, together with every other extra you use, and play a scenario:
 
 ```bash
-uv run neuroimagym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/coom/levels/pitfall.json
+uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/curricula/coom/levels/pitfall.json
 ```
 
 `env_kwargs.task` picks the WAD variant, `default` unless it names another: every scenario ships `default`, all but parkour also `hard`, and run_and_gun also `blue`, `green`, `monsters`, `obstacles`, `red`, `resized` and `shadows`.
