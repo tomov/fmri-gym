@@ -1,24 +1,22 @@
 # Curricula
 
-This page explains how a run is defined, what a curriculum is and where curricula live. It then shows how to write one from an existing one and how to spread one over several runs. At the end you have a curriculum that a run checks at start-up and then plays. [Curriculum format](../reference/curriculum.md) lists every field of every phase.
-
 ## How a run is defined
 
-A run plays one curriculum on one rig for one participant ([Session scripts](session-scripts.md)). `nigym play` names them with `--curriculum`, `--rig` and `--subject`, and numbers the run with `--ses` and `--run` ([Commands](../reference/cli.md#nigym-play)).
+A run plays one curriculum on one rig for one participant. `nigym play` names the three with `--curriculum`, `--rig` and `--subject`, and numbers the run with `--ses` and `--run` ([Commands](../reference/cli.md#nigym-play)); a [session script](session-scripts.md) holds one such command per run.
 
-A curriculum lists the phases that a run plays, in order: fixation, message, survey and game phases. A game phase names its `backend`, its environment (`game`), its `fps` and its `controls`. Its `mode` sets its length: `duration` seconds, or `n_episodes` episodes in `duration` seconds at most ([Curriculum format](../reference/curriculum.md#game)). A game phase played in a run is a block. The run records every frame, button press, flip and trigger of each block ([Output and data format](../data/output.md)). Each game phase has its own base seed, pinned in the curriculum or derived from the run's name.
+A curriculum lists the phases a run plays, in order: fixations, messages, surveys and game phases. A game phase names its `backend`, its environment (`game`), its `fps` and its `controls`. Its `mode` sets its length: `duration` seconds, or `n_episodes` episodes in at most `duration` seconds ([Curriculum format](../reference/curriculum.md#game)). Each game phase also has its own base seed, pinned in the curriculum or derived from the run's name. Played in a run, a game phase becomes a block, and the run records every frame, button press, flip and trigger of each block ([Output and data format](../data/output.md)).
 
-The [rig file](../rig/rig-file.md#the-settings) adds the fixations that the run plays before and after the curriculum. It also says how the run plays: its window, its input devices and its triggers.
+The [rig file](../rig/rig-file.md#the-settings) adds the fixations that the run plays before and after the curriculum, and says how the run plays: its window, its input devices and its triggers.
 
-`--duration` limits the run to a number of seconds. `--resume` and `--loop` say where the curriculum starts and whether it repeats ([A curriculum longer than a run](#a-curriculum-longer-than-a-run)).
+`--duration` limits the run to a number of seconds, and `--resume` and `--loop` say where the curriculum starts and whether it repeats ([A curriculum longer than a run](#a-curriculum-longer-than-a-run)).
 
 ## What a curriculum is
 
-A **curriculum** is the file a run plays. It is one JSON object whose `curriculum` key lists phases, played in order. A phase is a fixation, a message, a survey or a game phase (`"type": "game"`). A game phase plays an environment of one [backend](../backends/index.md), and becomes a block of the run.
+A **curriculum** is the file a run plays: one JSON object whose `curriculum` key lists phases, played in order. A phase is a fixation, a message, a survey or a game phase (`"type": "game"`), which plays an environment of one [backend](../backends/index.md) and becomes a block of the run. [Curriculum format](../reference/curriculum.md) lists every field of every phase.
 
-A curriculum says what the run plays, never who plays it or where. The participant, the session and the run number come from the run's command line. The [rig file](../rig/rig-file.md) gives the window, the input devices, the sound, the triggers and the data folder. It also gives the fixations that open and close every run. So a curriculum plays the same for every participant. It plays the same on every rig whose input devices have the controls it maps.
+A curriculum says what the run plays, never who plays it or where. The participant, the session and the run number come from the run's command line. The [rig file](../rig/rig-file.md) gives the window, the input devices, the sound, the triggers and the data folder, as well as the fixations that open and close every run. So a curriculum plays the same for every participant, and on every rig whose input devices have the controls it maps.
 
-The file holds the `curriculum` key and comments, and nothing else. A key that starts with `##` is a comment, wherever it is. Nothing reads a comment. This is `configs/curricula/ale/levels/pong.json`: a title, a fixation, then five minutes of Pong. Its game phase starts from a shared one:
+The file holds the `curriculum` key and nothing else but comments: a key that starts with `##` is a comment wherever it is, and nothing reads it. `configs/curricula/ale/levels/pong.json` plays a title, a fixation, then five minutes of Pong, whose game phase starts from a shared one:
 
 ```json
 {
@@ -45,11 +43,11 @@ The file holds the `curriculum` key and comments, and nothing else. A key that s
 | `configs/curricula/demos/` | curricula that span backends |
 | `configs/<team>/curricula/<backend>/` | a team's own curricula, laid out the same way |
 
-A curriculum's path after its `curricula/` folder becomes the task label of its runs ([The task label](../data/output.md#the-task-label)). Choose the name before the first recording, and keep it.
+A curriculum's path after its `curricula/` folder becomes the task label of every run that plays it ([The task label](../data/output.md#the-task-label)). Choose the name before the first recording, and keep it.
 
 ## Write one from an existing one
 
-1. Pick the curriculum closest to the one you want: same backend, and one level or a sequence like yours. Read the backend's README. It explains the controls.
+1. Pick the curriculum closest to the one you want: same backend, and one level or a sequence like yours. Read the backend's README, which explains the controls.
 2. Copy it to its new place. A curriculum for everyone goes in `configs/curricula/<backend>/`, in `levels/` if it plays one level. A team's own curriculum goes in `configs/<team>/curricula/<backend>/`.
 3. Change what differs. A phase that starts from a shared one writes only its differences (next section). A sequence is its phases one after the other. To pause between two blocks, put a fixation between them.
 4. Play it on a mock rig, such as the example `laptop.json` below. The run checks the curriculum before its window opens and names anything to fix:
@@ -58,11 +56,11 @@ A curriculum's path after its `curricula/` folder becomes the task label of its 
 uv run nigym play --subject sub-test --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --curriculum configs/<team>/curricula/<backend>/<name>.json
 ```
 
-Add `--dummy-trigger` to make the check faster. It skips the waits for the start key and for the trigger. It also skips the waits for a button press on messages and instructions. Leave it out to read the instructions and play at your own pace. CTRL+ESCAPE stops the run.
+Add `--dummy-trigger` to make the check faster. It skips the waits for the start key, for the trigger, and for a button press on messages and instructions. Leave it out to read the instructions and play at your own pace. CTRL+ESCAPE stops the run.
 
 ## Shared phases and overlays
 
-A game's levels repeat most of their game phase: the controls, the instructions, the mode, the frame rate. So a phase can start from a shared one, `"__include": "<file>"`, and write only what differs. This is `configs/curricula/vizdoom/levels/freedoom1_e2m5.json`:
+A game's levels repeat most of their game phase: the controls, the instructions, the mode, the frame rate. So a phase can start from a shared one, `"__include": "<file>"`, and write only what differs, as `configs/curricula/vizdoom/levels/freedoom1_e2m5.json` does:
 
 ```json
 {
@@ -76,28 +74,28 @@ A game's levels repeat most of their game phase: the controls, the instructions,
 }
 ```
 
-- The file that `__include` names holds one phase object. Its path is relative to the folder of the file that includes it.
-- The phase's own keys are laid over the shared phase. When both have an object under the same key, the two objects merge key by key. So the example changes the title and keeps the text of the instructions. Any other value (a list, a number, a string) replaces the shared value whole.
-- A phase cannot remove a key. So a shared phase holds only what every phase that includes it keeps.
+- The file that `__include` names holds one phase object, and its path is relative to the folder of the file that includes it.
+- The phase's own keys are laid over the shared phase. Where both have an object under the same key, the two objects merge key by key, so the example changes the title and keeps the text of the instructions. Any other value (a list, a number, a string) replaces the shared value whole.
+- A phase cannot remove a key, so a shared phase holds only what every phase that includes it keeps.
 - A shared phase may include another one.
-- Shared phases live in folders named `common/`. These folders hold no curricula. A curriculum in `levels/` includes `../common/<name>.json`, and one in the backend's folder includes `common/<name>.json`.
+- Shared phases live in folders named `common/`, which hold no curricula. A curriculum in `levels/` includes `../common/<name>.json`, and one in the backend's folder includes `common/<name>.json`.
 
-NeuroimaGym resolves the includes when it reads the file. From then on, every phase is complete: in the checks, in the run and in the manifest. The manifest keeps the curriculum as the run played it.
+NeuroimaGym resolves the includes when it reads the file. From then on every phase is complete, in the checks, in the run and in the manifest, which keeps the curriculum as the run played it.
 
 ## Pop-ups and the status strip
 
-A game phase can offer the participant two pop-ups. Each one opens when the participant holds its control for a few seconds. So neither opens by accident. The control may also do something in the game. Both pause the game, and the block's clock keeps running.
+A game phase can offer the participant two pop-ups. Each one opens when the participant holds its control for a few seconds, so neither opens by accident, even if the control also does something in the game. Both pause the game, but the block's clock keeps running.
 
-- The **pause menu** (`menu`) is for a participant who is stuck or wants out of a level. One option starts the episode over from the same seed (the same level again). Another forfeits the block and moves to the next phase. A third resumes the game. The menu is unavailable for the first seconds of a block (`after`).
-- The **hint** (`hint`) shows a screen of text while the participant holds its control. The screen can show an image of the controls, for example.
+- The **pause menu** (`menu`) is for a participant who is stuck or wants out of a level. Its options start the episode over from the same seed (the same level again), forfeit the block and move to the next phase, or resume the game. It is unavailable for the first seconds of a block (`after`).
+- The **hint** (`hint`) shows a screen of text, an image of the controls for example, for as long as the participant holds its control.
 
 The pause menu of a curriculum played with a GMPD3 controller, whose `text` says how to choose with it:
 
 ![The pause menu: Paused, then Restart the level, Give up this level, Resume, and how to choose.](../images/screens/pause-menu.png)
 
-The manifest's entry for the phase records every opening and every choice. An episode that the participant starts over or forfeits ends with the outcome `reset` or `forfeit`. A restarted episode does not count towards the block's episodes.
+The manifest's entry for the phase records every opening and every choice. An episode that the participant starts over or forfeits ends with the outcome `reset` or `forfeit`, and a restarted episode does not count towards the block's episodes.
 
-The **status strip** (`hud`) is above the frame and covers none of the game's pixels. On the left, it shows the seconds left in the block. On the right, it shows the episode's score. A phase can hide either one. With both hidden, the strip is gone and the frame gets the whole screen. Some backends add their own fields between the two corners: Crafter names the task at hand.
+The **status strip** (`hud`) above the frame shows the seconds left in the block on the left and the episode's score on the right, without covering any of the game's pixels. A phase can hide either one; with both hidden, the strip is gone and the frame gets the whole screen. Some backends add their own fields between the two corners: Crafter names the task at hand.
 
 ![A Crafter block: the status strip above the game shows 12 s left, the task "collect wood", and the score.](../images/screens/game.png)
 
@@ -118,15 +116,17 @@ uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/l
 uv run nigym play --subject sub-01 --ses 1 --run 2 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/rushhour/all.json
 ```
 
-A run stopped with CTRL+ESCAPE keeps its place in the same way. The curriculum may change between runs, as long as each game phase still plays the same game. A block's length, its episodes, its instructions, its controls and its pop-ups may change. Any other change to the last game phase played stops the run. The run names the fields that changed. If there is no earlier run, `--resume` starts at the beginning. The run refuses a curriculum already played to its end, unless `--loop` starts it again. [Replay and savestates](../data/replay.md) lists the backends that keep savestates. On a backend that keeps none, the run cannot carry on a stopped episode. The run says so before its window opens.
+A run stopped with CTRL+ESCAPE keeps its place in the same way. The curriculum may change between runs, as long as each game phase still plays the same game. A block's length, its episodes, its instructions, its controls and its pop-ups may change; any other change to the last game phase played stops the run, which names the fields that changed.
+
+If there is no earlier run, `--resume` starts at the beginning. The run refuses a curriculum already played to its end, unless `--loop` starts it again. On a backend that keeps no savestates ([Replay and savestates](../data/replay.md) lists those that do), the run cannot carry on a stopped episode, and it says so before its window opens.
 
 ## How it is checked at start-up
 
-Every check runs at the desk, before the participant's window opens. Each one names what is wrong and how to fix it.
+Every check runs at the desk, before the participant's window opens, and each one names what is wrong and how to fix it.
 
 1. The file: one `curriculum` list, phases of known types, no other key but comments, and every include found.
-2. Each phase against its type: the fields it requires, values in range, control names and images. A game phase requires `game`, `controls` and `fps`. Every control name must exist and must not be an experimenter's key. Every image must be readable.
+2. Each phase against its type: the fields it requires, values in range, control names and images. A game phase requires `game`, `controls` and `fps`. Every control name must exist and not be an experimenter's key, and every image must be readable.
 3. The curriculum against the rig: every control it names is on one of the rig's input devices. On a rig that waits for the scanner's key, no game phase maps that key. The scanner types it at every volume. A `--duration` must also be longer than the rig's fixations together.
-4. The run builds, resets and closes each distinct environment once. The console prints a `games:` line for each, with the seconds it took. An environment that cannot start stops the run here, and not in its first block. The cause can be a backend that is not installed or a missing game file. It can also be controls that do not fit the environment's actions.
+4. The run builds, resets and closes each distinct environment once. The console prints a `games:` line for each, with the seconds it took. An environment that cannot start stops the run here, not in its first block. Causes include a backend not installed, a missing game file and controls that do not fit its actions.
 
-`--skip-load-games` skips the fourth check. It is a test switch: the console announces it and the manifest records it. Never pass it for an acquisition. Each message and its fix are in [Troubleshooting](../troubleshooting.md).
+`--skip-load-games` skips the fourth check. It is a test switch, which the console announces and the manifest records. Never pass it for an acquisition. Each message and its fix are in [Troubleshooting](../troubleshooting.md).

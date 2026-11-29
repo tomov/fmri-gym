@@ -1,8 +1,8 @@
 # Measuring the rig
 
-The **rig measurement** tests what a rig really does. It uses the same window, trigger line, sound output and input devices as the rig's runs. It tests whether frames lock to the screen's refresh, and whether every trigger code goes out. It tests whether every response control arrives, and when light and sound reach the participant. At the end, you have a report with a verdict per test. The data root's table of rig measurements gets a new row. The measured latencies are filed beside the rig file.
+The **rig measurement** tests what a rig really does, with the same window, trigger line, sound output and input devices as the rig's runs. It checks whether frames lock to the screen's refresh, whether every trigger code goes out and every button press arrives, and when light and sound reach the participant. Each rig measurement writes a report with a verdict per test, adds a row to the data root's table of rig measurements, and files the latencies it measured beside the rig file.
 
-It is not a run: no participant plays, and no curriculum is played. The code fixes how long each test lasts. The rig file says what is tested, and with what.
+It is not a run: no participant plays, and no curriculum is played. How long each test lasts is fixed in the code, while what is tested, and with what, comes from the rig file.
 
 ## Run it
 
@@ -18,9 +18,9 @@ It is not a run: no participant plays, and no curriculum is played. The code fix
 4. The screen says that this is a rig measurement and what to have ready. Press RETURN.
 5. Follow the screen. Press each control that it asks for on the participant's input device. On a rig that waits for the scanner, the screen asks for the scanner's pulses. Then start a sequence, or switch the trigger box to its test mode.
 
-Each measurement says on the screen what it does while it does it, then its verdict. At the end the screen lists every test's verdict, and the console names the report. CTRL+ESCAPE stops the measurement, and what it measured so far is filed. While the controls test asks for controls, CTRL+ESCAPE skips the controls left, and they fail.
+Each measurement says on the screen what it is doing, then gives its verdict. At the end, the screen lists every test's verdict and the console names the report. CTRL+ESCAPE stops the measurement and files what it has measured so far. While the controls test is asking for controls, CTRL+ESCAPE skips the ones left instead, and they fail.
 
-The rig form's last step runs the same measurements once the rig file is saved ([Making a rig file](make-a-rig.md)). `--measurements display,frames` names the measurements to take, instead of the window. Without the `gui` extra or a screen for the window, the command takes every measurement. A rig file that is missing or invalid opens the rig form first. A rig file that says nothing of its triggers opens the form on its Triggers step. The form saves the answer in the rig file. Trigger settings are never left to a default. Without the form, the measurement stops and says what the rig file lacks. All the options: [Commands](../reference/cli.md#nigym-rig).
+The rig form's last step runs the same measurements once the rig file is saved ([Making a rig file](make-a-rig.md)). `--measurements display,frames` names the measurements to take instead of showing the window, and without the `gui` extra or a screen for the window, the command takes every measurement. A rig file that is missing or invalid opens the rig form first. One that says nothing of its triggers opens the form on its Triggers step, and the answer is saved in the rig file: trigger settings are never left to a default. Without the form, the measurement stops and says what the rig file lacks. All the options: [Commands](../reference/cli.md#nigym-rig).
 
 ## Short and long
 
@@ -37,7 +37,7 @@ The numbers are in [`humans/standalone/rig_setup/measure.py`](https://github.com
 
 ## What it tests
 
-A test that does not apply to the rig is reported as *not run*, with the reason. For example, a rig with no photodiode has no photodiode test. Every measurement runs whichever test fails, so one failure hides none of the others.
+A test that does not apply to the rig, such as the photodiode test on a rig with no photodiode, is reported as *not run*, with the reason. Every measurement runs even when another test fails, so one failure hides none of the others.
 
 | Measurement | Test | It fails when |
 |---|---|---|
@@ -48,17 +48,17 @@ A test that does not apply to the rig is reported as *not run*, with the reason.
 | `photodiode` | photodiode | the photodiode misses a flash, or sees only the flashes that carry a click (it hears the sound). With the diode read in the MEG or EEG recording, the verdict is *offline*: match it to the frame codes there |
 | | audio | a click, played through the rig's sound output on every other flash, never reaches the sound card's output, or a microphone at the ear misses one; not run when the rig's `has_audio` is `false` |
 
-The verdicts are *pass*, *fail*, *offline* (read in the recording) and *not run*. Every verdict except a pass says why.
+The verdicts are *pass*, *fail*, *offline* (read in the recording) and *not run*, and every verdict except a pass says why.
 
 ## When a test fails
 
-Note it in the session's notes, which test and what it said, and go on. A fault serious enough to spoil the data stops the run by itself. Before the participant's screen opens, a run checks its monitor. It also opens its trigger line, its sound output and its input devices. It refuses to start when one of these fails ([Troubleshooting](../troubleshooting.md)). A trigger line that does not open fails the triggers test, and the other measurements run without codes. Fix the cause before the next acquisition.
+Note it in the session's notes, which test and what it said, and go on. A fault serious enough to spoil the data stops the run by itself. Before the participant's screen opens, a run checks its monitor and opens its trigger line, sound output and input devices, and it refuses to start if any of them fails ([Troubleshooting](../troubleshooting.md)). A trigger line that does not open fails the triggers test, and the other measurements run without codes. Fix the cause before the next acquisition.
 
 `--measure` exits with status 1 when a test failed or did not finish, and 0 otherwise.
 
 ## Where the results are filed
 
-Each rig measurement is filed like an empty-room recording, which MEG-BIDS files under `sub-emptyroom`. It goes in the rig's data root, as the next session of `sub-rig`:
+Each rig measurement goes in the rig's data root as the next session of `sub-rig`, just as MEG-BIDS files an empty-room recording under `sub-emptyroom`:
 
 ```text
 <data_root>/sub-rig/ses-<NNN>/beh/sub-rig_ses-<NNN>_task-rigMeasurement_run-001/
@@ -75,20 +75,20 @@ Each rig measurement is filed like an empty-room recording, which MEG-BIDS files
 
 The data root's `rigmeasurements.tsv` is rebuilt after every rig measurement, from each one's manifest. A failed rig measurement is filed too, with each failed test and why.
 
-When the rig measurement measured a latency, it also files the result beside the rig file. The file is `configs/<team>/rigs/measured/<rig>-<n>.json`, where `n` is one more than the last one's. The file holds three latencies. The first is from a flip to its light on the screen. The second is from a flip to its sound at the sound card's output. The third is from the sound card's output to the ear. Each latency is a median, a spread and a count. A latency is `null` where it could not be measured, or where its test failed. The file also holds every measurement's numbers, the rig file as it played, the software and the machine. It describes this computer's hardware, so git ignores it. A run says on the console when its rig has nothing measured beside it.
+When a rig measurement measures a latency, it also files the result beside the rig file, as `configs/<team>/rigs/measured/<rig>-<n>.json`, where `n` is one more than the last one's. The file holds three latencies: from a flip to its light on the screen, from a flip to its sound at the sound card's output, and from the sound card's output to the ear. Each is a median, a spread and a count, or `null` where it could not be measured or its test failed. The file also holds every measurement's numbers, the rig file as it played, the software and the machine. It describes this computer's hardware, so git ignores it. A run says on the console when its rig has nothing measured beside it.
 
-The first command files rig measurements again with this version: their reports and the data root's table. The second stacks every rig measurement under several data roots into one table:
+The first command files rig measurements again with this version, rebuilding their reports and the data root's table; the second stacks every rig measurement under several data roots into one table:
 
 ```bash
 uv run nigym rig report <data_root>/sub-rig/ses-<NNN>/beh/<folder>
 uv run nigym rig pool data/ <another data root> --out rigmeasurements.tsv
 ```
 
-`rig report` rebuilds the table of the data root `data`, unless `--data-root` names another. `rig pool` writes to the console without `--out` ([Commands](../reference/cli.md#nigym-rig-report)).
+`rig report` rebuilds the table of the data root `data` unless `--data-root` names another; without `--out`, `rig pool` writes to the console ([Commands](../reference/cli.md#nigym-rig-report)).
 
 ## The measurement equipment
 
-The rig file's `rig_measurement` says what the rig's timing is measured with. The rig form's Rig measurement equipment step sets it.
+The rig file's `rig_measurement` says what the rig's timing is measured with, and the rig form's Rig measurement equipment step sets it.
 
 | Field | What it is | Default |
 |---|---|---|
@@ -102,9 +102,9 @@ A rig whose photodiode is read also needs a `photodiode_patch`, the square under
 
 ## The photodiode and the flip-to-photon offset
 
-A run stamps a flip time on each frame. This is when the computer handed the frame to the screen ([Timing](../data/timing.md)). The light leaves the screen some time later. The delay comes from the depth of the graphics card's queue, the panel's response and any compositor. That **flip-to-photon offset** is constant for a computer and a monitor. Only a photodiode on the screen sees it. Measure it once per rig, and subtract it from the flip times in the analysis.
+The flip time that a run stamps on each frame is when the computer handed the frame to the screen ([Timing](../data/timing.md)). The light leaves the screen some time later, delayed by the depth of the graphics card's queue, the panel's response and any compositor. That **flip-to-photon offset** is constant for a computer and a monitor, and only a photodiode on the screen sees it. Measure it once per rig, and subtract it from the flip times in the analysis.
 
-The rig's `photodiode_patch` puts a square under the diode in every run. The square alternates between white and black from one game frame to the next. This makes each game frame's flip an edge in the diode's signal. The rig measurement flashes the same square:
+The rig's `photodiode_patch` puts a square under the diode in every run. Because the square alternates between white and black from one game frame to the next, each game frame's flip is an edge in the diode's signal. The rig measurement flashes the same square:
 
 - read on this computer's sound card (`soundcard`), the measurement reports the offset itself;
 - read by the MEG or EEG recording (`recording`), each white flash carries a frame code. Match the codes to the diode's edges in the recording, with `match_edges(trigger_times, edge_times)` from [`humans/standalone/photodiode.py`](https://github.com/hyruuk/neuroimagym/blob/main/humans/standalone/photodiode.py).
@@ -117,4 +117,4 @@ uv run python -m humans.standalone.photodiode --fullscreen --monitor <monitor> -
 uv run python -m humans.standalone.photodiode --fullscreen --monitor <monitor> --audio --audio-click --mic         # and a microphone at the ear, on input 1
 ```
 
-Give it the participant's monitor, the rig's `screen.monitor`: the offset is that monitor's own. `--audio-click` also plays a click on every other white flash, through the sound output that the runs use. It times when each click leaves the sound card. With `--mic`, it also times when the microphone hears each click. `--list-audio-devices` lists the sound-card inputs, and `--audio-device` picks one. The task writes `data/photodiode_<date>-<time>/`: `photodiode.npz`, each flash's flips, code and click, and `photodiode.json`, its settings and the offsets.
+Give it the participant's monitor, the rig's `screen.monitor`: the offset is that monitor's own. `--audio-click` also plays a click on every other white flash, through the sound output that the runs use, and times when each click leaves the sound card. With `--mic`, it times when the microphone hears each click too. `--list-audio-devices` lists the sound-card inputs, and `--audio-device` picks one. The task writes `data/photodiode_<date>-<time>/`: `photodiode.npz`, each flash's flips, code and click, and `photodiode.json`, its settings and the offsets.

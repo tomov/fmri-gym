@@ -1,6 +1,6 @@
 # Output and data format
 
-Each run writes one folder as it plays, named the way BIDS names runs. Each session's recording is next to its runs. This page describes the layout, how runs and their attempts are named, and what each file holds. [From the logs to BIDS](parse-logs.md) turns these folders into a BIDS dataset.
+Each run writes one folder as it plays, named the way BIDS names runs, and each session's recording sits next to its runs. [From the logs to BIDS](parse-logs.md) turns these folders into a BIDS dataset.
 
 ## The layout
 
@@ -18,15 +18,15 @@ Each run writes one folder as it plays, named the way BIDS names runs. Each sess
   sub-01_ses-001_session-20261124T101500_events.jsonl   the session recording
 ```
 
-The data root is the rig file's `data_root`, or `data` when the rig file sets none. A relative path starts from the folder you start the run in: the repository root. The participant's folder is their BIDS label, given with `--subject`: `sub-` followed by letters and digits. The session and run numbers are `--ses` and `--run`, written with three digits. You must give both. The numbers come from the session's design, never from what is on the disk ([Session scripts](../sessions/session-scripts.md)).
+The data root is the rig file's `data_root`, or `data` when the rig file sets none; a relative path starts from the folder the run is started in, the repository root. The participant's folder is their BIDS label, given with `--subject`: `sub-` followed by letters and digits. The session and run numbers are `--ses` and `--run`, written with three digits. Both are required, because the numbers come from the session's design and never from what is on the disk ([Session scripts](../sessions/session-scripts.md)).
 
-A block's folder is named `block-NN_<backend>_<game>`. The name holds the phase's index in the curriculum, the backend, and the last part of the game's id. `ALE/Pong-v5` gives `Pong-v5`. A `:` becomes `_`. A phase played again in the same run, under `--loop`, writes a folder ending in `_2`, `_3`. A run can carry on an earlier one with `--resume`. It then starts with the block it carries on, under that block's index.
+A block's folder is named `block-NN_<backend>_<game>`: the phase's index in the curriculum, the backend, and the last part of the game's id (`ALE/Pong-v5` gives `Pong-v5`, and a `:` becomes `_`). A phase played again in the same run, under `--loop`, writes a folder ending in `_2`, `_3`. A run that carries on an earlier one with `--resume` starts with the block it carries on, under that block's index.
 
-The same tree holds the rig measurements, under `sub-rig` ([Measuring the rig](../rig/measure-the-rig.md)). It also holds the BIDS dataset that `nigym parse-logs` writes, in `bids/`.
+The same tree holds the rig measurements, under `sub-rig` ([Measuring the rig](../rig/measure-the-rig.md)), and the BIDS dataset that `nigym parse-logs` writes, in `bids/`.
 
 ## The task label
 
-The **task label** is the curriculum's path after its `curricula/` folder, without `.json`. The label joins its words in camelCase (BIDS labels are letters and digits only):
+The **task label** is the curriculum's path after its `curricula/` folder, without `.json`, with its words joined in camelCase (BIDS labels are letters and digits only):
 
 | Curriculum | Task label |
 |---|---|
@@ -35,17 +35,17 @@ The **task label** is the curriculum's path after its `curricula/` folder, witho
 | `configs/curricula/vgdl/all.json` | `vgdlAll` |
 | `configs/curricula/aigamestore/game7-GMPD3-stick-nav.json` | `aigamestoreGame7GMPD3StickNav` |
 
-A level therefore keeps its task label whichever session plays it. A file outside any `curricula/` folder is labelled by its file name alone. A team's curriculum is labelled by its path after its own `curricula/` folder. So `configs/<team>/curricula/aigamestore/game7.json` and `configs/curricula/aigamestore/game7.json` get the same task label. Moving or renaming a curriculum changes its task label. This also changes the seeds of its runs, and the earlier runs that `--resume` finds. Leave a recorded curriculum where it is.
+A level therefore keeps its task label whichever session plays it. A file outside any `curricula/` folder is labelled by its file name alone, and a team's curriculum by its path after its own `curricula/` folder, so `configs/<team>/curricula/aigamestore/game7.json` and `configs/curricula/aigamestore/game7.json` get the same task label. Moving or renaming a curriculum changes its task label, and with it the seeds of its runs and the earlier runs that `--resume` finds. Leave a recorded curriculum where it is.
 
 ## Attempts
 
-A run's **label**, `sub-01_ses-001_task-aleLevelsPong_run-001`, names the run. It also sets the seeds of every game phase that does not pin its own. A run whose folder already exists plays again in the next free folder beside it: `..._02`, then `_03`. Nothing is overwritten. The attempt that stopped stays where it is. The suffix names the folder only. The manifest's `run` records the label and the `attempt` number. Every attempt at a run plays the same episodes. Before playing again, the console says that the run already has data and which attempt this is.
+A run's **label**, `sub-01_ses-001_task-aleLevelsPong_run-001`, names the run and sets the seeds of every game phase that does not pin its own. A run whose folder already exists plays again in the next free folder beside it, `..._02`, then `_03`: nothing is overwritten, and the attempt that stopped stays where it is. The suffix names the folder only: the manifest's `run` records the same label with the `attempt` number, so every attempt at a run plays the same episodes. Before playing again, the console says that the run already has data and which attempt this is.
 
 Tell attempts apart afterwards from their own records (the manifest, and the run log's last line). Never delete or rename a folder to tell them apart. [`nigym parse-logs`](parse-logs.md) refuses a run that has two attempts which reached the trigger, and names them.
 
 ## manifest.json
 
-The manifest is written first, as soon as the run's folder is made. It is rewritten as each part of the run opens and each phase ends, always in full. It says what the run was, and what its logs are read with:
+The manifest is written first, as soon as the run's folder is made, and rewritten in full as each part of the run opens and each phase ends. It says what the run was, and what its logs are read with:
 
 | Key | What it holds |
 |---|---|
@@ -69,7 +69,7 @@ The manifest is written first, as soon as the run's folder is made. It is rewrit
 
 ## The run's log: pygame_events.jsonl
 
-`pygame_events.jsonl` holds what the run read, showed, sent and printed, from its start to its end. Each line is written once, by the part of the run that produced it. Every line has a `type` and a `perf_time`, the `perf_counter` time its source stamped. Subtract the manifest's `trigger_perf` from it to get run time. Every line also has a `block`. It names the folder of the block open when the line was written (`null` outside one):
+`pygame_events.jsonl` holds what the run read, showed, sent and printed, from its start to its end. Each line is written once, by the part of the run that produced it. Every line has a `type` and a `perf_time`, the `perf_counter` time its source stamped, which becomes run time once the manifest's `trigger_perf` is subtracted. It also has a `block`: the folder of the block open when the line was written (`null` outside one):
 
 | `type` | When | Fields |
 |---|---|---|
@@ -97,9 +97,9 @@ Each block, one game phase as played, has a folder that is written as the block 
 | `episode_end` | each episode's end | `run_time`, `episode_id`, `outcome`, `terminated`, `truncated`, `score`, `n_pacing_resets` |
 | `block_end` | the last line, when the block ends | `run_time`, `n_episodes`, `n_frames`, `outcomes` (episodes per outcome), `n_pacing_resets`, `total_reward`, `block_time_elapsed` and `num_completed_episodes` (an earlier run's included, for a block carried on), `block_did_not_finish` (stopped before its own end by the run's `--duration` or a quit), `extra` (the backend's, such as `state`, the savestate the block ended in) |
 
-An episode's `outcome` can be the game's (`won`, `lost`, `terminated`, `truncated`). It is `playing` when the block's clock ended the episode. It can also be the participant's (`quit`, `reset`, `forfeit`).
+An episode's `outcome` is the game's (`won`, `lost`, `terminated`, `truncated`), `playing` when the block's clock ended it, or the participant's (`quit`, `reset`, `forfeit`).
 
-**`frames.h5`** holds the frames the environment rendered, at their own size. They have no status strip and are not scaled to the screen. Its `frames` dataset, `(N, H, W, C)`, keeps every `frame_stride`-th frame of the block. The default keeps every frame. `0` keeps none and writes no file. Each frame is a gzip'd chunk of its own. `frame_index`, `(N,)`, gives each row's `frame`. `humans.save.logging.read_frames(block)` reads them all, and `read_frame(block, frame)` reads one.
+**`frames.h5`** holds the frames the environment rendered, at their own size, without the status strip and before any scaling to the screen. Its `frames` dataset, `(N, H, W, C)`, keeps every `frame_stride`-th frame of the block (every frame by default; `0` keeps none and writes no file). Each frame is a gzip'd chunk of its own, and `frame_index`, `(N,)`, gives each row's `frame`. `humans.save.logging.read_frames(block)` reads them all, and `read_frame(block, frame)` reads one.
 
 **`audio.h5`** exists when the block played sound:
 
@@ -115,11 +115,11 @@ On a rig with `has_audio` set to false, the sound is still logged, without its o
 
 ## Crash safety
 
-- The manifest is replaced whole on each write (a temporary file, then a rename). So a crash never leaves a half-written manifest.
-- Lines, frames and sound go through a queue to a writer process that owns the files. Every second, the writer hands them to the operating system, and forces the run's log onto the disk.
-- A run that crashes or is killed loses at most its last second. If the run's process dies, the writer still writes what is queued and closes the files. After a power loss, the run's log has everything up to its last second. The blocks' files have whatever the operating system had written.
-- A partial last line is skipped when the logs are read. A block inside which the run crashed or was killed has no `block_end` line. A block quit with CTRL+ESCAPE has one, with `block_did_not_finish` set.
-- A run refused by its start-up checks writes nothing. A run can stop later during start-up, for example on a trigger line that does not open. A controller that is not plugged in also stops it. Such a run leaves its manifest and its log. The `run_end` line of the log holds the error.
+- The manifest is replaced whole on each write (a temporary file, then a rename), so a crash never leaves a half-written manifest.
+- Lines, frames and sound go through a queue to a writer process that owns the files. Every second, the writer hands them to the operating system and forces the run's log onto the disk.
+- A run that crashes or is killed loses at most its last second: if the run's process dies, the writer still writes what is queued and closes the files. After a power loss, the run's log has everything up to its last second, and the blocks' files have whatever the operating system had written.
+- A partial last line is skipped when the logs are read. A block inside which the run crashed or was killed has no `block_end` line, whereas a block quit with CTRL+ESCAPE has one, with `block_did_not_finish` set.
+- A run refused by its start-up checks writes nothing. A run that stops later during start-up, for example on a trigger line that does not open or a controller that is not plugged in, leaves its manifest and its log. The log's `run_end` line holds the error.
 
 ## The session recording
 

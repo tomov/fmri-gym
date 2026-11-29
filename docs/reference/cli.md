@@ -1,8 +1,8 @@
 # Command reference
 
-Every subcommand of `nigym`, with its options, as `--help` prints them. Run them from the repository as `uv run nigym <subcommand>`; `uv run nigym` alone lists them, and `uv run nigym --version` prints the version. `neuroimagym`, the full name, is the same command, and the usage lines name it as it was started.
+`nigym`, or `neuroimagym` in full, is one command with a subcommand per tool, and its usage lines show whichever name started it. Run a subcommand from the repository as `uv run nigym <subcommand>`; `uv run nigym` alone lists the subcommands, and `uv run nigym --version` prints the version.
 
-`tools/docs_tables.py` generates the text below from the commands themselves. The test suite fails when that text is out of date.
+Each section below is a subcommand's `--help`, generated from the command itself by `tools/docs_tables.py`; the test suite fails when it is out of date.
 
 <!-- generated:cli start -->
 ## nigym play

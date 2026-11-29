@@ -1,19 +1,19 @@
 # NeuroimaGym
 
-**Video games as neuroimaging tasks: recorded to the frame, replayed exactly, played by brains and machines alike.** A participant plays any Gymnasium environment in an fMRI, MEG, EEG or behavioural session. NeuroimaGym records every frame, button press, flip and trigger, and every run replays bit for bit. Artificial agents play the same curricula with the same seeds and records.
+**Video games as neuroimaging tasks: recorded to the frame, replayed exactly, played by brains and machines alike.** A participant plays any Gymnasium environment in an fMRI, MEG, EEG or behavioural session while NeuroimaGym records every frame, button press, flip and trigger. Every run replays bit for bit, and artificial agents play the same curricula with the same seeds and records.
 
-> **Renamed from fmri-gym in 0.2.0.** One command, `nigym`, replaces the seven commands of before. [`CHANGELOG.md`](CHANGELOG.md) maps each old name to its new one. After `git pull`, run `uv sync` with your extras.
+> **Renamed from fmri-gym in 0.2.0.** One command, `nigym`, replaces the seven commands of before, and [`CHANGELOG.md`](CHANGELOG.md) maps each old name to its new one. After `git pull`, run `uv sync` with your extras.
 
 ## What it does
 
-- **Plays an environment to a participant**: fullscreen, at a known size and distance, with the game's own sound. The participant's controllers are mapped explicitly to the environment's actions. It also plays instructions, fixations and pauses.
-- **Synchronises with the acquisition**: a run starts on the scanner's trigger. Or it sends start and frame codes to a MEG or EEG recording. A photodiode patch follows every frame.
-- **Records everything**: each frame and the moment it reached the screen, each button press, each code. It also records the configuration, the software versions and the machine. Any block replays bit for bit; nothing is ever overwritten.
-- **Describes each rig once**: a rig file per rig, made in a form. It measures the rig (display, frames, triggers, controls, photodiode, sound) and calibrates its controllers.
-- **Plays sessions as plain scripts**: one shell line per run. It records every input device for the whole session.
-- **Plays the same curricula to models**: random and vision-language-model policies, same seeds, same records.
+- **Plays an environment to a participant**: fullscreen, at a known size and distance, with the game's own sound, along with instructions, fixations and pauses. The participant's controls are mapped explicitly to the environment's actions.
+- **Synchronises with the acquisition**: a run starts on the scanner's trigger, or sends start and frame codes to a MEG or EEG recording, and a photodiode patch follows every frame.
+- **Records everything**: each frame and the moment it reached the screen, each button press and each code, along with the configuration, the software versions and the machine. Any block replays bit for bit, and nothing is ever overwritten.
+- **Describes each rig once**: a rig file per rig, made in a form. NeuroimaGym then measures the rig (display, frames, triggers, controls, photodiode, sound) and calibrates its controllers.
+- **Plays sessions as plain scripts**: one shell line per run, with every input device recorded for the whole session.
+- **Plays the same curricula to agents**: random and vision-language-model policies, with the same seeds and the same records.
 
-The games come from 15 backends: Atari (`ale`), consoles (`retro`), any Gymnasium id (`gym`), VGDL and Crafter. Others are MiniHack, NetHack, the AI GameStore browser games, ARC-AGI-3, ViZDoom and COOM. The last four are Baba Is AI, Baba Is You on baba-is-auto, Rush Hour and SuperTuxKart. See [Backends](docs/backends/index.md).
+The games come from 15 backends: Atari (`ale`), consoles (`retro`), any Gymnasium id (`gym`), VGDL, Crafter, MiniHack, NetHack, the AI GameStore browser games, ARC-AGI-3, ViZDoom, COOM, Baba Is AI, Baba Is You on baba-is-auto, Rush Hour and SuperTuxKart. See [Backends](docs/backends/index.md).
 
 ## Install
 
@@ -52,15 +52,15 @@ Run them as `uv run nigym <command>` from the repository; each has `--help`.
 
 The documentation is a website built from [`docs/`](docs/index.md), and readable here as Markdown.
 
-- [What it is](docs/overview/what-it-is.md), [Features](docs/overview/features.md), [Concepts](docs/overview/concepts.md), and [Principles and recommendations](docs/overview/principles.md): read the last before operating it, person or AI assistant.
+- [What it is](docs/overview/what-it-is.md), [Features](docs/overview/features.md), [Concepts](docs/overview/concepts.md), and [Principles and recommendations](docs/overview/principles.md): read the last before you operate NeuroimaGym, whether you are a person or an AI assistant.
 - [The rig](docs/rig/rig-file.md), [Sessions](docs/sessions/session-scripts.md), [Data](docs/data/output.md), [Backends](docs/backends/index.md), [Playing with a model](docs/agents/models.md).
 - [Troubleshooting](docs/troubleshooting.md): each message that stops a run, and its fix.
 
-To preview the site: `uvx --with mkdocs-material --with mkdocs-print-site-plugin mkdocs serve`. To build its HTML and PDF versions: `./build_docs.sh`.
+Preview the site with `uvx --with mkdocs-material --with mkdocs-print-site-plugin mkdocs serve`, and build its HTML and PDF versions with `./build_docs.sh`.
 
 ## Contributing
 
-[`AGENTS.md`](AGENTS.md) holds the rules, for human contributors and coding agents alike. [`.claude/skills/`](.claude/skills/) holds the procedures, and [`tests/README.md`](tests/README.md) describes the suite. Before pushing: `uv run pytest --changed`. See [Contributing](docs/contributing/index.md).
+[`AGENTS.md`](AGENTS.md) holds the rules, for human contributors and coding agents alike; [`.claude/skills/`](.claude/skills/) holds the procedures, and [`tests/README.md`](tests/README.md) describes the suite. Before you push, run `uv run pytest --changed`. See [Contributing](docs/contributing/index.md) for the rest.
 
 ## Licence and citation
 

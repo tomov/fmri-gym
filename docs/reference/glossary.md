@@ -1,8 +1,8 @@
 # Glossary
 
-The words of this documentation, in alphabetical order. [Concepts](../overview/concepts.md) explains how they fit together.
+[Concepts](../overview/concepts.md) explains how these words fit together.
 
-**Acquisition rig.** The rig file of a rig as it is during a recording. It describes the stimulus computer at the scanner or the MEG: its real screen, devices and trigger line. Opposite of a mock rig. See [The rig file](../rig/rig-file.md).
+**Acquisition rig.** The rig file of a rig as it is during a recording: the stimulus computer at the scanner or the MEG, with its real screen, devices and trigger line. Opposite of a mock rig. See [The rig file](../rig/rig-file.md).
 
 **Action.** What an environment receives at a step: a discrete choice, a set of buttons, or continuous values. A curriculum maps controls to actions.
 
@@ -10,7 +10,7 @@ The words of this documentation, in alphabetical order. [Concepts](../overview/c
 
 **Agent.** An artificial policy that plays a curriculum, as opposed to a participant. See [Playing with a model](../agents/models.md).
 
-**Backend.** NeuroimaGym's integration of one engine that produces environments: an emulator, a game engine, a browser. A phase names it (`"backend"`). See [Backends](../backends/index.md).
+**Backend.** NeuroimaGym's integration of one engine that produces environments: an emulator, a game engine, a browser. A game phase names it (`"backend"`). See [Backends](../backends/index.md).
 
 **BIDS.** The Brain Imaging Data Structure, the layout NeuroimaGym's data follows and the format `nigym parse-logs` writes. See [From the logs to BIDS](../data/parse-logs.md).
 
@@ -20,7 +20,7 @@ The words of this documentation, in alphabetical order. [Concepts](../overview/c
 
 **Calibration.** A controller's measured stick ranges, one file per controller per measurement, kept on the machine. See [Controllers and calibration](../rig/controllers.md).
 
-**Codes.** What a run sends to a MEG or EEG recording while it plays. It sends one per frame, and one at each start and end. See [Triggers and sync](../rig/triggers.md).
+**Codes.** What a run sends to a MEG or EEG recording while it plays: one per frame, and one at each start and end. See [Triggers and sync](../rig/triggers.md).
 
 **Control.** A named key, button, stick direction or stick axis of an input device. See [Controllers and calibration](../rig/controllers.md).
 
@@ -44,11 +44,11 @@ The words of this documentation, in alphabetical order. [Concepts](../overview/c
 
 **Manifest.** `manifest.json`, the record of a run: its configuration, rig, seeds, versions and machine. See [Output and data format](../data/output.md).
 
-**Mock rig.** A rig file for trying, developing and training on any computer. It uses a window, the keyboard or a gamepad, and no trigger line. See [The rig file](../rig/rig-file.md).
+**Mock rig.** A rig file for trying, developing and training on any computer, with a window, the keyboard or a gamepad, and no trigger line. See [The rig file](../rig/rig-file.md).
 
 **Participant.** The person who plays, identified in the data by a BIDS label (`sub-01`).
 
-**Phase.** One entry of a curriculum: a fixation, a message, a survey, or a game phase (`"type": "game"`). A game phase plays an environment.
+**Phase.** One entry of a curriculum: a fixation, a message, a survey, or a game phase (`"type": "game"`), which plays an environment.
 
 **Rig.** One set of acquisition equipment: a computer, a screen at a known distance, input devices, a trigger line. A rig file describes it. See [The rig file](../rig/rig-file.md).
 

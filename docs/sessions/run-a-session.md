@@ -1,6 +1,6 @@
 # Running a session
 
-This page walks through a session at the scanner or the MEG, as checklists to tick. It goes from the day before to the copy of the data. At the end, the session's runs and its recording are in your storage. You also have a note of how each run went. The page covers what NeuroimaGym needs. Your site's own procedures (consent, safety screening, positioning the participant) fit around it.
+NeuroimaGym's part of a session at the scanner or the MEG starts the day before and ends with the copy of the data. Your site's own procedures (consent, safety screening, positioning the participant) fit around it.
 
 ## Before the day
 
@@ -13,7 +13,7 @@ uv run nigym play --subject sub-test --ses 1 --run 1 --rig configs/<team>/rigs/<
 ```
 
 - [ ] After any update of the stimulus computer, a demo session plays before the next participant. The short rig measurement also passes before then.
-- [ ] On a machine's first session, the session recording has the permission to read the input devices. The operating system gives this permission ([The session recording](recording.md#before-the-first-session-on-a-machine)).
+- [ ] On a machine's first session, the operating system lets the session recording read the input devices ([The session recording](recording.md#before-the-first-session-on-a-machine)).
 
 ## The room
 
@@ -55,7 +55,7 @@ sh configs/<team>/subjects/sub-<label>/ses-<NNN>/<name>.sh
 
 ## Each run
 
-From the participant's side, a run is a series of screens. First, a screen asks them to keep still, until the trigger. Then come a fixation cross, each game's instructions followed by the game, and a closing fixation.
+From the participant's side, a run is a series of screens: a request to keep still until the trigger, a fixation cross, each game's instructions and then the game, and a closing fixation.
 
 ![The participant's screens in a run: before the trigger, fixation, instructions, the game, fixation.](../images/screens/run.png)
 
@@ -73,7 +73,7 @@ From the participant's side, a run is a series of screens. First, a screen asks 
 
 ## When a run stops
 
-A run stops early when the experimenter presses CTRL+ESCAPE (hold CTRL, then press ESCAPE). It also stops when its window closes, on Ctrl+C in its terminal, or when it crashes. ESCAPE alone does nothing. The run keeps everything it recorded up to that point. A run that was quit exits with status 3. A crash exits with another status and prints its error on the console. Either way, `set -e` stops the script there, and the session recording stops with it.
+A run stops early when the experimenter presses CTRL+ESCAPE (hold CTRL, then press ESCAPE), when its window closes, on Ctrl+C in its terminal, or when it crashes; ESCAPE alone does nothing. The run keeps everything it recorded up to that point. A run that was quit exits with status 3, while a crash exits with another status and prints its error on the console. Either way, `set -e` stops the script there, and the session recording stops with it.
 
 - [ ] Decide whether to play the run again, carry it on where it stopped, or skip it. The decision is yours.
 - [ ] Note which run stopped, when, why, and what you decided.
@@ -87,7 +87,7 @@ A run stops early when the experimenter presses CTRL+ESCAPE (hold CTRL, then pre
 - [ ] Check the copy before you delete anything from the stimulus computer. It must have the same number of files and the same total size.
 - [ ] Commit the session script as it was run, commented lines included.
 
-`uv run nigym parse-logs` later turns the runs into a BIDS dataset. It also writes a timeline of each run for a person to check ([From the logs to BIDS](../data/parse-logs.md)).
+`uv run nigym parse-logs` later turns the runs into a BIDS dataset, with a timeline of each run for a person to check ([From the logs to BIDS](../data/parse-logs.md)).
 
 ## When it fails
 

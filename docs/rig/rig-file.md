@@ -1,12 +1,12 @@
 # The rig file
 
-A **rig** is one set of acquisition equipment. It has a computer and the screen the participant sees, at a known distance. It has the participant's input devices and the path of the sound to their ears. It has the trigger line to the scanner or the MEG, and possibly a photodiode. Its **rig file** describes it once, as JSON, and every run played on the rig reads it.
+A **rig** is one set of acquisition equipment: a computer, the screen the participant sees at a known distance, and their input devices. It also includes the path of the sound to their ears, the trigger line to the scanner or the MEG, and possibly a photodiode. Its **rig file** describes it once, as JSON, and every run played on the rig reads it.
 
 ## One file per rig
 
-The rig file is the one place that holds a rig's settings. Every run on the rig reads it. Other experiment programs on the same rig can read it too. So the screen's size, the viewing distance and the scanner's trigger key each have one value, never copied. Two copies of a setting eventually disagree. A stimulus is then the wrong size in degrees, or a run waits for the wrong key. Nobody notices until the data are analysed.
+The rig file is the one place that holds a rig's settings. Every run on the rig reads it, as can other experiment programs on the same rig, so that the screen's size, the viewing distance and the scanner's trigger key each have a single value. Two copies of a setting eventually disagree: a stimulus is then the wrong size in degrees, or a run waits for the wrong key, and nobody notices until the data are analysed.
 
-Every run also files the whole rig. Its manifest keeps the rig as the run read it, with every default written out ([Output and data format](../data/output.md)). To know what a run was recorded on, read its manifest, not the rig file as it is today.
+Every run also files the whole rig: its manifest keeps the rig as the run read it, with every default written out ([Output and data format](../data/output.md)). To know what a run was recorded on, read its manifest, not the rig file as it is today.
 
 ## Where rig files live
 
@@ -16,11 +16,11 @@ configs/<team>/rigs/measured/<rig>-<n>.json   what each rig measurement measured
 configs/examples/rigs/<rig>.json              the example rigs
 ```
 
-The folder is the team, and the file name is the rig. The data record them as the rig's `site` and `rig`. A team usually names its folder after its PI's initials. A team with several rigs names each rig after its place and its equipment.
+The folder is the team and the file name is the rig: the data record them as the rig's `site` and `rig`. A team usually names its folder after its PI's initials, and a team with several rigs names each one after its place and its equipment.
 
-The `measured/` folder is beside the rig files. It holds what the rig measurements measured on this computer's hardware ([Measuring the rig](measure-the-rig.md)). Git ignores it: it describes one machine, and stays on it.
+The `measured/` folder beside the rig files holds what the rig measurements measured on this computer's hardware ([Measuring the rig](measure-the-rig.md)). Git ignores it: it describes one machine, and stays on it.
 
-Make a rig file with `uv run nigym rig` ([Making a rig file](make-a-rig.md)). This command refuses to save a file that a run would refuse. Commit the rig file. Change it through a pull request, so that each change is reviewed and dated.
+Make a rig file with `uv run nigym rig` ([Making a rig file](make-a-rig.md)), which refuses to save a file that a run would refuse. Commit the rig file. Change it through a pull request, so that each change is reviewed and dated.
 
 ## The mock rig and the acquisition rig
 
@@ -35,14 +35,14 @@ Keep a mock rig for each acquisition rig. Choose between them on purpose.
 | Triggers | `none`, with the `null` backend | waits for the scanner's key, or sends codes to the MEG or EEG recording |
 | Example | `configs/examples/rigs/laptop.json` | `configs/examples/rigs/fmri.json`, `configs/examples/rigs/meg.json` |
 
-A session script names its rig once, on its `RIG=` line ([Session scripts](../sessions/session-scripts.md)). That line is the switch between rehearsal and recording: look at it before every acquisition. A session rehearsed on the acquisition rig away from the scanner waits for a trigger that never comes. A session recorded on the mock rig has no usable timing.
+A session script names its rig once, on its `RIG=` line ([Session scripts](../sessions/session-scripts.md)). That line is the switch between rehearsal and recording: look at it before every acquisition. A session rehearsed on the acquisition rig away from the scanner waits for a trigger that never comes, and a session recorded on the mock rig has no usable timing.
 
 !!! warning "An acquisition rig must match real acquisition conditions"
-    Make it and measure it on the stimulus computer at the scanner. Everything must be as it is during a recording:
+    Make it and measure it on the stimulus computer at the scanner, with everything as it is during a recording:
 
     - the real projector or screen, fullscreen, at its real resolution;
-    - the geometry measured from the participant's position: the image's size, and its distance from their eye. In a scanner, this distance goes through the mirror;
-    - the real input devices, and the trigger line connected. The line is the scanner's trigger box typing its real key, or the MEG or EEG trigger input;
+    - the geometry measured from the participant's position: the size of the image they see, and the distance from their eye to it, through the mirror in a scanner;
+    - the real input devices, and the trigger line connected: the scanner's trigger box typing its real key, or the MEG or EEG trigger input;
     - the photodiode taped where it will be;
     - the computer's own display, sound and power settings.
 
@@ -52,16 +52,16 @@ A session script names its rig once, on its `RIG=` line ([Session scripts](../se
 
 A rig file holds two kinds of field:
 
-- **Notes** describe the rig for a human reader. They give the PI, the modality, the monitor or projector, the photodiode, the sound path, the trigger hardware. They are filed with every run and pooled with the rig measurements.
-- **Settings** say how every run on the rig is played. They set the screen, the input devices, the sound, the data folder and the fixations. They also set the triggers, the square under the photodiode and the measurement equipment.
+- **Notes** describe the rig for a human reader: the PI, the modality, the monitor or projector, the photodiode, the sound path and the trigger hardware. They are filed with every run and pooled with the rig measurements.
+- **Settings** say how every run on the rig is played: the screen, the input devices, the sound, the data folder, the fixations, the triggers, the square under the photodiode and the measurement equipment.
 
-Programs read settings, never notes. A program could parse a size, a key or a port out of free text. Such a program would break on the next rig that words it differently.
+Programs read settings, never notes: a program that parsed a size, a key or a port out of free text would break on the next rig that words it differently.
 
-Every key is optional, and a key left out takes its default (the tables below). The screen's `geometry` is the exception: it has no default. A rig file without it says nothing of the screen's size in degrees. A key the tables do not list is refused, and so is a value of the wrong kind.
+Every key is optional, and a key left out takes its default (the tables below). The exception is the screen's `geometry`, which has no default: a rig file without it says nothing of the screen's size in degrees. A key the tables do not list is refused, and so is a value of the wrong kind.
 
 ## An example
 
-This acquisition rig is for an MRI scanner whose trigger box types `=` at every volume. The participant answers on a Current Designs GMPD3:
+This acquisition rig is for an MRI scanner whose trigger box types `=` at every volume, and the participant answers on a Current Designs GMPD3:
 
 ```json
 {
@@ -97,7 +97,7 @@ This acquisition rig is for an MRI scanner whose trigger box types `=` at every 
 | `trigger_hardware` | the trigger box, port or scanner interface |
 | `notes` | anything else |
 
-`site` and `rig` are letters, digits, `_` and `-`. A note that is written may not be empty, except `notes`. The rig form and every run warn when an `fmri`, `meg` or `eeg` rig has no start fixation. They also warn when it has no end fixation.
+`site` and `rig` are letters, digits, `_` and `-`. A note that is written may not be empty, except `notes`. The rig form and every run warn when an `fmri`, `meg` or `eeg` rig has no start fixation, or no end fixation.
 
 ## The settings
 
@@ -121,7 +121,7 @@ This acquisition rig is for an MRI scanner whose trigger box types `=` at every 
 
 ## The example rigs
 
-`configs/examples/rigs/` holds rigs that play as they are, one per kind of rig. Each says what it stands for in its `notes`. Each screen geometry is a typical one: measure your own. The data record their site as `examples`. Every run names its rig file, so a run never uses an example by default.
+`configs/examples/rigs/` holds rigs that play as they are, one per kind of rig. Each says what it stands for in its `notes`, and each has a typical screen geometry: measure your own. The data record their site as `examples`. Every run names its rig file, so a run never uses an example by default.
 
 | File | What it stands for | `inputs` | Screen | After RETURN, the run |
 |---|---|---|---|---|
@@ -136,7 +136,7 @@ Copy one of them into your team's folder to start your own rig ([Making a rig fi
 
 ## Reading the rig file from another program
 
-Another experiment program on the same rig can take its screen, geometry and trigger settings from the rig file. Its stimuli then have the same size in degrees, and it waits for the same key. Give it the path of the rig file that the session script's `RIG=` line names. Have it read the settings, never the notes.
+Another experiment program on the same rig can take its screen, geometry and trigger settings from the rig file, so its stimuli have the same size in degrees and it waits for the same key. Give it the path of the rig file that the session script's `RIG=` line names. Have it read the settings, never the notes.
 
 | What | Setting | Unit |
 |---|---|---|
@@ -150,14 +150,14 @@ Another experiment program on the same rig can take its screen, geometry and tri
 | the fixations | `start_fixation`, `end_fixation` | seconds, or `null` for none |
 | the eye tracker | `eyelink.host_ip` | an IP address |
 
-A minimal rig file leaves most keys out: `configs/examples/rigs/minimal.json` holds a screen geometry and nothing else. A program that reads the file must apply the defaults that a run applies. They are `DEFAULTS` in [`humans/config/rig.py`](https://github.com/hyruuk/neuroimagym/blob/main/humans/config/rig.py), and the trigger defaults in [`humans/sync/triggers.py`](https://github.com/hyruuk/neuroimagym/blob/main/humans/sync/triggers.py). Otherwise, the program must require the keys it reads, and refuse a file without them. The geometry has no default: refuse a rig without one, never assume one.
+A minimal rig file leaves most keys out: `configs/examples/rigs/minimal.json` holds a screen geometry and nothing else. A program that reads the file must therefore apply the defaults that a run applies, or else require the keys it reads and refuse a file without them. A run's defaults are `DEFAULTS` in [`humans/config/rig.py`](https://github.com/hyruuk/neuroimagym/blob/main/humans/config/rig.py), and its trigger defaults are in [`humans/sync/triggers.py`](https://github.com/hyruuk/neuroimagym/blob/main/humans/sync/triggers.py). The geometry has no default: refuse a rig without one, never assume one.
 
-A program in Python can let NeuroimaGym read the file. `RigConfig.open(<path>)`, in `humans/config/rig.py`, checks the file as a run does. It refuses what a run refuses, and fills in every default. Its `record()` is the rig with every default written out, as a run's manifest keeps it.
+A program in Python can let NeuroimaGym read the file: `RigConfig.open(<path>)`, in `humans/config/rig.py`, checks it as a run does, refuses what a run refuses and fills in every default. Its `record()` is the rig with every default written out, as a run's manifest keeps it.
 
-TODO: a JSON Schema of the rig file is planned. Programs in other languages can then check a file against it.
+TODO: a JSON Schema of the rig file is planned, so that programs in other languages can check a file against it.
 
 ## What the rig file is not
 
 - **Not the session.** The rig file says how runs are shown and recorded on the rig. Which participant plays which curriculum, in which session and in which order, is the [session script](../sessions/session-scripts.md).
-- **Not a curriculum's controls.** Which button does what in a game phase is the curriculum's `controls` ([Curriculum format](../reference/curriculum.md)). The rig file lists only which input devices are there. A curriculum plays on every rig whose input devices have the controls it maps. Neither file names the other.
-- **Not this computer's measurements.** What the rig measurements measured stays in `measured/`. Controller calibrations stay in the computer's calibrations folder ([Controllers and calibration](controllers.md)). Both describe one machine's hardware, and are never committed.
+- **Not a curriculum's controls.** Which button does what in a game phase is the curriculum's `controls` ([Curriculum format](../reference/curriculum.md)). The rig file lists only which input devices are there: a curriculum plays on every rig whose input devices have the controls it maps, and neither file names the other.
+- **Not this computer's measurements.** What the rig measurements measured stays in `measured/`, and controller calibrations stay in the computer's calibrations folder ([Controllers and calibration](controllers.md)): both describe one machine's hardware, and are never committed.

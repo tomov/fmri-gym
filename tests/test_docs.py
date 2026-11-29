@@ -96,15 +96,22 @@ def test_a_former_name_is_mentioned_only_to_say_what_it_became(document):
     assert not stale, f"{document.relative_to(REPO)}: {stale}"
 
 
-#: Simplified Technical English (ASD-STE100): a sentence has fewer words than this.
+#: Simplified Technical English (ASD-STE100), which instructions follow: a sentence of a step has
+#: fewer words than this. Explanations are plain English, of any length that reads well.
 MAX_WORDS_IN_A_SENTENCE = 20
+#: An instruction: a numbered step, or an item of a checklist.
+_INSTRUCTION = re.compile(r"^\s*(?:\d+\.|[-*+] \[[ xX]\])\s")
+#: A page describing itself instead of its subject: "This page explains ...", "At the end you have ...".
+_ABOUT_ITSELF = re.compile(r"(?:^|[.!?:]\s+|^[-*+]\s+|^\d+\.\s+)This (?:page|section)\b|"
+                           r"\bthis (?:page|section) (?:explains|shows|walks|lists|says|covers|"
+                           r"describes|tells|gives|compares)\b|\bAt the end,? you have\b")
 #: One term per concept (docs/overview/concepts.md): the words the prose does not use instead.
 WORDS_FOR_ANOTHER_TERM = {"participant": r"\b(subjects?|users?|people)\b", "rig": r"\bsetups?\b"}
 _FRONT_MATTER = re.compile(r"\A---\n.*?\n---\n", re.DOTALL)
 _CODE_SPAN = re.compile(r"`[^`]*`")
 _SENTENCE_END = re.compile(r"(?<=[.!?])\s+(?=[A-Z`(\[*\"'])")
 _NOT_AN_END = re.compile(r"\b(e\.g|i\.e|vs|etc|cf|approx)\.")
-_LIST_MARK = re.compile(r"^(?:[-*+]|\d+\.)\s+")
+_LIST_MARK = re.compile(r"^(?:[-*+]|\d+\.)\s+(?:\[[ xX]\]\s+)?")
 
 
 def _prose(document: Path, with_headings: bool = False) -> list[tuple[int, str]]:
@@ -139,13 +146,21 @@ def _sentences(line: str) -> list[str]:
 
 
 @pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
-def test_every_sentence_is_short(document):
-    """Simplified Technical English: fewer than MAX_WORDS_IN_A_SENTENCE words a sentence."""
+def test_every_instruction_is_short(document):
+    """A step or a checklist item is Simplified Technical English: each of its sentences has
+    fewer than MAX_WORDS_IN_A_SENTENCE words."""
     long = [f"{number}: {sentence[:80]}" for number, line in _prose(document)
-            for sentence in _sentences(line)
+            if _INSTRUCTION.match(line) for sentence in _sentences(line)
             if len(sentence.split()) >= MAX_WORDS_IN_A_SENTENCE]
-    assert not long, (f"{document.relative_to(REPO)}: {len(long)} sentences of "
+    assert not long, (f"{document.relative_to(REPO)}: {len(long)} instruction sentences of "
                       f"{MAX_WORDS_IN_A_SENTENCE} words or more, e.g. {long[:3]}")
+
+
+@pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])
+def test_a_page_talks_about_its_subject_not_about_itself(document):
+    found = [f"{number}: {line.strip()[:80]}" for number, line in _prose(document)
+             if _ABOUT_ITSELF.search(line)]
+    assert not found, f"{document.relative_to(REPO)}: {found[:5]}"
 
 
 @pytest.mark.parametrize("document", DOCUMENTS, ids=[str(d.relative_to(REPO)) for d in DOCUMENTS])

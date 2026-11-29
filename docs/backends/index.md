@@ -1,10 +1,10 @@
 # Backends
 
-A **backend** is NeuroimaGym's integration of one engine that produces environments: an emulator, a game engine, a browser ([Concepts](../overview/concepts.md)). Each game phase of a curriculum names its backend (`"backend": "vizdoom"`). Each backend's extra installs it ([Installation](../setup/install.md#extras)). A curriculum may mix backends. You need to install only the backends that it names. An adapter imports its engine only when it builds one of its games.
+A **backend** is NeuroimaGym's integration of one engine that produces environments: an emulator, a game engine, a browser ([Concepts](../overview/concepts.md)). Each game phase of a curriculum names its backend (`"backend": "vizdoom"`), and each backend is installed by its extra ([Installation](../setup/install.md#extras)). A curriculum may mix backends, and only the backends it names need to be installed, because an adapter imports its engine only when it builds one of its games.
 
 ## The backends
 
-The table below lists each backend, its extra, and whether the test suite's CI plays it. It also links to the backend's own documentation, the README beside its curricula. This README says what the curricula play and how to set them up. It also says what the action indices of their `controls` mean.
+Each backend's own documentation is the README beside its curricula: it says what they play, how to install them, and what the action indices of their `controls` mean.
 
 <!-- generated:backends start -->
 | Backend | Extra | Played in CI | Its documentation |
@@ -46,20 +46,20 @@ What each plays, and what it needs beyond its extra:
 | `arc3` | ARC-AGI-3 grid puzzles | Python 3.12 or later; each game's files fetched once, with the network on (`uv run python -m arc3_gym <game>`); a game that needs a click is refused |
 | `stk` | SuperTuxKart races | a real OpenGL display; the game, downloaded on first use for Linux x86-64 and macOS; elsewhere, `STK_ENV_BIN` |
 
-`aigamestore` also answers to the name `p5`. [External checkouts](../setup/install.md#external-checkouts) describes the checkouts. [Outside the repository](../setup/install.md#outside-the-repository) describes the variables.
+`aigamestore` also answers to the name `p5`. [External checkouts](../setup/install.md#external-checkouts) describes the checkouts, and [Outside the repository](../setup/install.md#outside-the-repository) the variables.
 
-A game that a backend already plays needs only a curriculum. `ale` takes any Atari ROM. `retro` takes any game that stable-retro integrates. `gym` takes any registered Gymnasium environment. `vizdoom` takes any Doom scenario. [Curricula](../sessions/curricula.md) says how to write one. [Curriculum format](../reference/curriculum.md#adapter-owned-keys) says which keys each backend reads.
+A game that a backend already plays needs only a curriculum: `ale` takes any Atari ROM, `retro` any game that stable-retro integrates, `gym` any registered Gymnasium environment, and `vizdoom` any Doom scenario. [Curricula](../sessions/curricula.md) says how to write one, and [Curriculum format](../reference/curriculum.md#adapter-owned-keys) which keys each backend reads.
 
 ## Games without a curriculum
 
-NeuroimaGym tried these games, but they do not play here. Thus nothing in `configs/` names them:
+These games were tried but do not play here, so nothing in `configs/` names them:
 
-- **MuJoCo** (ant, halfcheetah, hopper, humanoid, walker2d, swimmer, reacher, pusher, the inverted pendulums): their actions are continuous joint torques. A keyboard cannot drive such torques. The `mujoco` extra installs them for the `gym` backend.
-- **stable-retro homebrew** (Tobu Tobu Girl DX, Nomolos, Anguna): stable-retro has no integration for them. Each needs a new integration before its ROM can run. A game that stable-retro integrates needs only its ROM and a curriculum.
+- **MuJoCo** (ant, halfcheetah, hopper, humanoid, walker2d, swimmer, reacher, pusher, the inverted pendulums): their actions are continuous joint torques, which a keyboard cannot drive. The `mujoco` extra installs them for the `gym` backend.
+- **stable-retro homebrew** (Tobu Tobu Girl DX, Nomolos, Anguna): stable-retro has no integration for them, and each needs one before its ROM can run. A game that stable-retro integrates needs only its ROM and a curriculum.
 - **Craftium** (Luanti voxel worlds): it needs its own wheel and the Luanti engine built.
 - **Tile Match**: its actions are `Discrete(84)` swaps, which no keyboard plays.
 - **2048**: its own `reset()` crashes. **Pathery** and **Wordle** have text or placement actions, and no real-time frame. **Mastermind** needs Python 3.13 or later.
 
 ## How a game reaches a run
 
-A game reaches a run through up to three layers. Each layer is a folder of the repository. The first is the game's own repository, checked out under `external/`. It is there only when the game's files come from a checkout. The second is a thin Gymnasium environment under `gym/`, when the game ships none, or a rough one. The third, always present, is an adapter, `humans/adapters/<backend>.py`. It builds the environment and says what to log. The rules of a game stay in the game or its environment. This way, an agent plays the same game as a participant. [Architecture](../contributing/architecture.md) explains the layers. [Adding a backend](../contributing/add-a-backend.md) explains how to add one.
+A game reaches a run through up to three layers, each a folder of the repository. The first, present only when the game's files come from a checkout, is the game's own repository under `external/`. The second is a thin Gymnasium environment under `gym/`, for a game that ships none or only a rough one. The third, always there, is an adapter, `humans/adapters/<backend>.py`, which builds the environment and says what to log. The rules of a game stay in the game or its environment, so that an agent plays the same game as a participant. [Architecture](../contributing/architecture.md) explains the layers, and [Adding a backend](../contributing/add-a-backend.md) how to add one.

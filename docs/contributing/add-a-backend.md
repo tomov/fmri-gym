@@ -1,6 +1,6 @@
 # Adding a backend
 
-This page outlines how to add a game engine as a backend. It also says how to check that its blocks replay. The full checklist is the [`add-backend` skill](https://github.com/hyruuk/neuroimagym/blob/main/.claude/skills/add-backend/SKILL.md). The skill also lists the traps that make a backend look fine and replay wrong. Follow it step by step. Read rule 1 of [`AGENTS.md`](https://github.com/hyruuk/neuroimagym/blob/main/AGENTS.md) first ([Architecture](architecture.md#rule-1-the-game-lives-in-its-environment)): it decides where every line goes.
+The full checklist for adding a game engine as a backend, with the traps that make one look fine and replay wrong, is the [`add-backend` skill](https://github.com/hyruuk/neuroimagym/blob/main/.claude/skills/add-backend/SKILL.md). Follow it step by step. Read rule 1 of [`AGENTS.md`](https://github.com/hyruuk/neuroimagym/blob/main/AGENTS.md) first ([Architecture](architecture.md#rule-1-the-game-lives-in-its-environment)): it decides where every line goes.
 
 ## Steps
 
@@ -20,8 +20,8 @@ uv run nigym play --rig configs/examples/rigs/laptop.json --curriculum configs/c
 uv run python -m tests.verify_replay --curriculum configs/curricula/<backend>/levels/<game>.json
 ```
 
-The suite plays the backend through its checks. **Playable**: the adapter builds, steps, renders, captures and sounds as the seam requires. **Recorded**: a block played by the random policy has the log's shape. **Replays**: that block, rebuilt in a second process, matches bit for bit. **Runs**: the real loop plays it headless. **Resumes**: a second run with `--resume` carries the stopped episode on. Then play it yourself, and read every screen the participant will read.
+The suite puts the backend through five checks. **Playable**: the adapter builds, steps, renders, captures and sounds as the seam requires. **Recorded**: a block played by the random policy has the log's shape. **Replays**: that block, rebuilt in a second process, matches bit for bit. **Runs**: the real loop plays it headless. **Resumes**: a second run with `--resume` carries the stopped episode on. Then play it yourself, and read every screen the participant will read.
 
-**A backend is not done until its blocks replay.** `tests.verify_replay` records the curriculum's game blocks with the random policy, without a window. Then it rebuilds every frame in a second Python process, under another `PYTHONHASHSEED`. It compares the pixels, the logged variables, the rewards, the episodes' ends and each frame's sound, bit for bit. Last, it restores every savestate and plays on from it. A second process exposes the usual cause: an order that holds for the life of one interpreter. The order of a `set` is an example. `--max-frames` and `--n-episodes` size the recording. `--check <run folder>` replays a run that was played. [Replay and savestates](../data/replay.md) says how a block is rebuilt.
+**A backend is not done until its blocks replay.** `tests.verify_replay` records the curriculum's blocks with the random policy, without a window, then rebuilds every frame in a second Python process, under another `PYTHONHASHSEED`. It compares the pixels, the logged variables, the rewards, the episodes' ends and each frame's sound, bit for bit, then restores every savestate and plays on from it. The second process is there to expose the usual culprit, an order that holds only for the life of one interpreter, such as the order of a `set`. `--max-frames` and `--n-episodes` size the recording, and `--check <run folder>` replays a run that was played; [Replay and savestates](../data/replay.md) says how a block is rebuilt.
 
 Then lint, check the imports, and open the pull request ([Contributing](index.md)).

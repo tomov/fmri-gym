@@ -1,14 +1,14 @@
 # Principles and recommendations
 
-These are the rules the software enforces. They are also the practice it expects from the experimenters and the AI assistants who operate it. Each one says what holds, why, and what to do. The code checks most of them. When one is broken, a run refuses to start and says how to fix it. The others are yours to keep.
+These are the rules the software enforces, and the practice it expects from the experimenters and AI assistants who operate it. The code checks most of them: when one is broken, a run refuses to start and says how to fix it. The others are yours to keep.
 
 The words used here (environment, curriculum, run, session, rig, mock rig, acquisition rig) are defined in [Concepts](concepts.md).
 
 ## The rig file is the one description of a rig
 
-**One rig file per rig**, in `configs/<team>/rigs/`, says everything about how that rig plays a run. It gives the screen and its geometry, the input devices, the sound and the trigger line. It also gives the photodiode, the fixations and the data folder. Every run reads it, and other experiment programs can read it too.
+**One rig file per rig**, in `configs/<team>/rigs/`, says everything about how that rig plays a run. It gives the screen and its geometry, the input devices, the sound, the trigger line, the photodiode, the fixations and the data folder. Every run reads it, and other experiment programs can read it too.
 
-- *Why*: two copies of a screen size or a trigger key eventually disagree. Nobody notices until the data are analysed.
+- *Why*: two copies of a screen size or a trigger key eventually disagree, and nobody notices until the data are analysed.
 - *Do*: make it with `uv run nigym rig`, which refuses to save a file a run would refuse. Commit it. Change it through a pull request, so that each change is reviewed and dated.
 
 **Notes are for human readers; programs read settings.** A rig file has free-text fields (the monitor, the trigger hardware, notes) and settings (`screen`, `triggers`, `inputs`...).
@@ -16,15 +16,15 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 - *Why*: a program that parses free text breaks on the next rig that words it differently.
 - *Do*: read a size, a key or a port from its setting, never from a note.
 
-**Every run files the whole rig.** The manifest of each run keeps the rig as it was read, every default written out.
+**Every run files the whole rig.** The manifest of each run keeps the rig as it was read, with every default written out.
 
 - *Do*: read a run's manifest to know what it was recorded on. Do not use the rig file as it is today.
 
 ## A mock rig and an acquisition rig, chosen on purpose
 
-**A mock rig and an acquisition rig.** The mock rig has a window, the keyboard or a gamepad, and no trigger line. It is for trying sessions, developing and training, on any computer. The acquisition rig is the equipment at the scanner or the MEG, as it is during a recording.
+**Rigs come in pairs.** The mock rig (a window, the keyboard or a gamepad, no trigger line) is for trying sessions, developing and training, on any computer. The acquisition rig is the equipment at the scanner or the MEG, as it is during a recording.
 
-- *Why*: a session rehearsed on the acquisition rig waits for a trigger that never comes. A session recorded on the mock rig has no usable timing.
+- *Why*: a session rehearsed on the acquisition rig waits for a trigger that never comes, and a session recorded on the mock rig has no usable timing.
 
 **The acquisition rig is made and measured at the scanner.** Make it on the stimulus computer, with the real projector or screen at its real resolution. Measure the geometry from the participant's position (through the mirror). Use the real response devices. Connect the trigger line. Put the photodiode where it will be.
 
@@ -40,13 +40,13 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 - *Why*: what is not written would be guessed differently on another machine, or after an update.
 
-**A default that does apply is said.** It is printed on the console when the run starts and written in the manifest. It never appears on the participant's screen.
+**A default that does apply is said.** It is printed on the console when the run starts and written in the manifest, but it never appears on the participant's screen.
 
 - *Do*: read the console before you press the start key. On an acquisition rig, a trigger setting reported as not set means the rig file is incomplete. Stop and fix it.
 
 ## Never run with an invisible problem
 
-**Every check runs at the desk**, before the participant's screen opens. Its message says how to fix the cause. The run builds each game of the curriculum once before the window. A game that cannot start thus fails there too.
+**Every check runs at the desk**, before the participant's screen opens, and its message says how to fix the cause. The run builds each game of the curriculum once before the window opens, so a game that cannot start fails there too.
 
 - *Do*: fix the cause ([Troubleshooting](../troubleshooting.md) lists each message and its fix). Never work around a check by editing a file until the message goes away without understanding it.
 
@@ -54,7 +54,7 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 - *Do*: never pass them for an acquisition, and never leave them in a committed session script.
 
-**A run that stopped is recorded as stopped**, with how it ended. The session script stops with it.
+**A run that stopped is recorded as stopped**, with how it ended, and the session script stops with it.
 
 - *Do*: decide whether to play it again, skip it or resume it. Write down what you decided and why.
 
@@ -62,22 +62,22 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 **The rig is measured.** Run the long measurement once per rig, and after any change of hardware, driver or operating system. Run the short one before each session.
 
-- *Why*: whether frames lock to the refresh depends on the machine, on that day. The time that light takes to reach the screen, and sound the ears, depends on it too.
+- *Why*: whether frames lock to the refresh, and how long light takes to reach the screen and sound to reach the ears, depend on the machine, on that day.
 - *Do*: read the verdicts. A failed test goes in your notes, and the session continues. A fault serious enough to spoil the data stops the run by itself.
 
-**Sticks are calibrated on the machine they are used on.** Buttons need nothing. Analogue sticks drift and differ between controllers.
+**Sticks are calibrated on the machine they are used on.** Buttons need nothing, but analogue sticks drift and differ between controllers.
 
 - *Do*: calibrate with `uv run nigym gamepad` once when the rig is made. Calibrate again for a new controller, or when a stick feels wrong. A run refuses a stick that was never calibrated on this computer.
 
-**Timing is measured with a photodiode where it matters.** The software stamps each flip. Only a photodiode sees when the light changed.
+**Timing is measured with a photodiode where it matters.** The software stamps each flip, but only a photodiode sees when the light changed.
 
 ## What goes where: curriculum, rig, run
 
-**A curriculum says what is played**, the same for every participant on every rig. **A rig file says how its rig plays every run.** **The run says the rest**: which participant, which session, which run, how long. Neither file names the other. A curriculum names the controls it needs, and plays on the rigs whose devices have them.
+**A curriculum says what is played**, the same for every participant on every rig. **A rig file says how its rig plays every run.** **The run says the rest**: which participant, which session, which run, how long. Neither file names the other: a curriculum names the controls it needs, and plays on the rigs whose devices have them.
 
 - *Do*: put a setting in the kind of file it is shared like. Never copy a rig value into a curriculum, or the reverse.
 
-**The numbers come from the session's design, not from the disk.** `--ses` and `--run` are required. `nigym next-session` is the one command that reads the disk for a number, to start a new session.
+**The numbers come from the session's design, not from the disk.** `--ses` and `--run` are required; `nigym next-session` is the one command that reads the disk for a number, to start a new session.
 
 - *Why*: a run must land where the design says, whatever happened before it.
 
@@ -85,19 +85,19 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 **A run is one command**, which starts one process, which plays one curriculum and writes one data folder.
 
-**A session is a shell script** with one line per run, in order. Any shell plays it. You write it by hand from the examples. The file itself is what counts: it says exactly what was run. Session launchers (the scheduler, session-menu) can manage its unfolding. They run the same lines.
+**A session is a shell script** with one line per run, in order: any shell plays it, and you write it by hand from the examples. The file itself is what counts: it says exactly what was run. Session launchers (the scheduler, session-menu) can manage its unfolding, but they run the same lines.
 
 - *Do*: keep session scripts committed, under `configs/<team>/subjects/sub-<label>/ses-<NNN>/`. Change a session by changing its script.
 
 ## Nothing is ever overwritten
 
-**A run played again goes to a new folder** (`..._02`, `..._03`) beside the first. It uses the same seeds, so it plays the same episodes again. Calibrations, session recordings and rig measurements are new files too.
+**A run played again goes to a new folder** (`..._02`, `..._03`) beside the first, with the same seeds, so it plays the same episodes again. Calibrations, session recordings and rig measurements are new files too.
 
 - *Do*: never delete, rename or edit anything in a data folder by hand. Attempts are told apart afterwards, from their records.
 
 ## Reproducibility is the product
 
-**Everything is recorded**: every frame, button press, flip, trigger and console line. The configuration, the software versions and the machine are recorded too. A block replays bit for bit in another process. The test suite checks it for every backend it plays.
+**Everything is recorded**: every frame, button press, flip, trigger and console line, along with the configuration, the software versions and the machine. A block replays bit for bit in another process, and the test suite checks this for every backend it plays.
 
 - *Do*: acquire from a clean checkout at a known commit (the manifest records `-dirty` otherwise). Update on purpose, between sessions. After an update, play a demo session and run the short rig measurement. Do both before the next participant.
 
@@ -110,7 +110,7 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 ## Keep the stimulus computer for the run
 
-**Nothing runs inside a run except the run.** The rig form, the measurement, the calibration and the conversion of logs are commands of their own. The session's recording is a separate process.
+**Nothing runs inside a run except the run.** The rig form, the measurement, the calibration and the conversion of logs are commands of their own, and the session's recording is a separate process.
 
 - *Do*: during an acquisition, run nothing else on the stimulus computer. If the screen is captured during sessions, measure the rig with the capture on.
 
@@ -122,7 +122,7 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 ## Machine facts stay on the machine
 
-**Calibrations and measured latencies describe one machine's hardware**, and stay on it. The shared rig file describes the rig.
+**Calibrations and measured latencies describe one machine's hardware**, and stay on it; the shared rig file describes the rig.
 
 - *Do*: when a computer or a controller is replaced, measure and calibrate again. Never copy another machine's files.
 
