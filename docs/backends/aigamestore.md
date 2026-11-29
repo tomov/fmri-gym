@@ -3,7 +3,7 @@
 
 The `aigamestore` backend's curricula: the ten public [AI GameStore](https://aigamestore.org) games. They are LLM-generated browser games (plain HTML and JavaScript; p5.js, and three.js for game3). There is one file per game, with one game phase per level. `all.json` plays all ten for 15 s each. Every game has `common/<game>.json`, which its phases include (`common/<game>.json`). Each phase states only the level and its title ([Shared phases](../reference/curriculum.md#shared-phases-__include)).
 
-## Setup
+## Installation
 
 The paper's own agent harness drives a game's page in real time. It pauses the game while the agent thinks. A game played this way can be neither stepped nor replayed. The games therefore ship here with a small Gymnasium environment, aigamestore-gym (`gym/aigamestore/aigamestore_gym/`). The backend wraps it like any other environment:
 

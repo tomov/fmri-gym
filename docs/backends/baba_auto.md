@@ -3,7 +3,7 @@
 
 The `baba_auto` backend's curricula: twelve Baba Is You levels on the baba-is-auto engine, one file each. These are language / rule-manipulation puzzles: pushing word blocks rewrites the rules. [utilForever/baba-is-auto](https://github.com/utilForever/baba-is-auto) is a C++ simulator of Baba Is You. It has the game's real ruleset and the original levels' maps. The separate `baba` backend plays baba-is-ai's small generated puzzles. Every game phase includes `common/baba_auto.json` (instructions, controls, menu, blocking mode). It states its level and the instructions' title ([Shared phases](../reference/curriculum.md#shared-phases-__include)).
 
-## Setup
+## Installation
 
 The engine, the maps and the GUI's sprites come from utilForever/baba-is-auto. This is the `external/baba_auto` submodule, at its pinned commit (see [the installation page](../setup/install.md)). Its Python module exposes only the `Game`. The Gymnasium environment is thus baba-auto-gym (`gym/baba_auto/`). The `baba_auto` extra installs it, and so does the `dbp` extra. Install it with `uv sync --extra baba_auto` (or `--extra dbp`), together with every other extra you use. The installation compiles the C++ engine from that checkout, in about 30 s. This needs a C++17 compiler and python3-dev. The environment then reads the maps and sprites from the same checkout. A phase's `game` is a map name under the checkout's `Resources/Maps`, or a map file path. The map names are baba_is_you, out_of_reach, volcano, off_limits, grass_yard, pillar_yard, brick_wall, icy_waters, novice_locksmith, lock, affection and turns.
 

@@ -2,7 +2,7 @@
 
 The `crafter` backend's curricula: the paradigm's four levels, one file each. All four include `common/crafter.json` (the eight-button interface, the pacing, the HUD, the cues, the logging). Each file states only its level (`env_kwargs.level`), its instructions and, on level 1, the rewind. Everything below the level table applies to all four.
 
-## Setup
+## Installation
 
 `uv sync --extra crafter` installs `crafter-gym` (`gym/crafter/`). It pins crafter to the `chengfanbrain/crafter@deterministic` fork. The fork is crafter 1.8.3 with one change. With it, a seed plus an action list replays exactly (see "State"). Plain PyPI crafter plays identically for a participant, but its blocks do not replay exactly. You therefore cannot give an agent the same episode.
 

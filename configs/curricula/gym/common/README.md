@@ -2,7 +2,7 @@
 
 The `gym` backend's curricula: Gymnasium's own classic-control, Box2D and toy-text environments. Each game's phase (its id, controls and settings) is in `common/<game>.json`. The game's own 300 s curriculum shares it with its family's sampler. The sampler plays each game of the family briefly, in a row.
 
-## Setup
+## Installation
 
 Classic control and toy text ship with gymnasium. Box2D (`lunarlander`, `bipedalwalker`, `carracing`, `box2d`) needs `uv sync --extra box2d`.
 

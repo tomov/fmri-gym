@@ -107,9 +107,10 @@ _NOT_AN_END = re.compile(r"\b(e\.g|i\.e|vs|etc|cf|approx)\.")
 _LIST_MARK = re.compile(r"^(?:[-*+]|\d+\.)\s+")
 
 
-def _prose(document: Path) -> list[tuple[int, str]]:
+def _prose(document: Path, with_headings: bool = False) -> list[tuple[int, str]]:
     """The document's prose lines, numbered: outside code blocks, generated parts and the
-    front matter; not tables, headings, HTML, pictures, rules and admonition titles."""
+    front matter; not tables, HTML, pictures, rules and admonition titles, nor headings unless
+    ``with_headings``."""
     text = _FRONT_MATTER.sub(lambda m: "\n" * m.group(0).count("\n"), document.read_text())
     lines, in_code, in_generated = [], False, False
     for number, line in enumerate(text.split("\n"), 1):
@@ -122,7 +123,8 @@ def _prose(document: Path) -> list[tuple[int, str]]:
         if in_generated:
             in_generated = not stripped.endswith("end -->")
             continue
-        if in_code or not stripped or stripped.startswith(("|", "#", "<", "![", "---", "!!!", "???")):
+        skipped = ("|", "<", "![", "---", "!!!", "???") + (() if with_headings else ("#",))
+        if in_code or not stripped or stripped.startswith(skipped):
             continue
         lines.append((number, line))
     return lines
@@ -150,7 +152,7 @@ def test_every_sentence_is_short(document):
 def test_one_term_per_concept(document):
     """The prose keeps the vocabulary of docs/overview/concepts.md: no synonym for a term."""
     found = [f"{number}: {term}, not {match.group(0)!r}"
-             for number, line in _prose(document)
+             for number, line in _prose(document, with_headings=True)
              for term, words in WORDS_FOR_ANOTHER_TERM.items()
              for match in [re.search(words, _LINK.sub("]", _CODE_SPAN.sub("", line)), re.I)]
              if match]

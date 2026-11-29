@@ -3,7 +3,7 @@
 
 The `stk` backend's curricula: one per race track. Each includes `common/stk.json` and names its `track` and title ([Shared phases](../reference/curriculum.md#shared-phases-__include)). `common/stk.json` sets 3 laps, 4 karts, difficulty 1, 640x360 and `frame_skip` 2 at 60 fps. It also sets seed 1, 300 s and the instructions. Each track also comes in a `*-GMPD3-stick-nav` version. That version includes `common/stk-GMPD3-stick-nav.json` instead. It is the same race, played on a Current Designs GMPD3 ([The rig file](../rig/rig-file.md)). The left stick steers and accelerates. It plays on a rig whose `"inputs"` list the GMPD3 or an Xbox controller. Each track also comes in a `*-GMPD3-stick-nav-analog` version (`common/stk-GMPD3-stick-nav-analog.json`), on the same controllers. In it, how far the stick is pushed sets how much the kart steers and accelerates.
 
-## Setup
+## Installation
 
 The `stk` extra (also in `dbp`) installs [supertuxkart-gym](https://pypi.org/project/supertuxkart-gym/). It has the current SuperTuxKart with a gym server built in (`--gym`). It also has `stk_gym`, the Python client that drives the game. The backend is `stk`, and the client package is `stk_gym`. Install it with `uv sync --extra stk`, together with every other extra you use (without uv, `pip install supertuxkart-gym`). Then race a track:
 

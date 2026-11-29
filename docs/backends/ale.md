@@ -3,7 +3,7 @@
 
 The `ale` backend's curricula: ten Atari 2600 games, one file each (300 s of play). `all.json` plays the ten games for 15 s each. A game's curriculum and `all.json` both include `common/<game>.json` (its environment id, mode and fps). Both state their own controls and duration ([Shared phases](../reference/curriculum.md#shared-phases-__include)).
 
-## Setup
+## Installation
 
 `uv sync --extra ale` installs ale-py. Its ROMs ship with it, so there is nothing to import.
 

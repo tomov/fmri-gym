@@ -2,7 +2,7 @@
 
 The `arc3` backend's curricula: six [ARC-AGI-3](https://arcprize.org/arc-agi/3) games, turn-based puzzles in several levels, one file each. Every game phase includes `common/arc3.json` (the menu, the blocking mode, the turn-based pace). It states its game, controls and instructions ([Shared phases](https://github.com/hyruuk/neuroimagym/blob/main/docs/reference/curriculum.md#shared-phases-__include)).
 
-## Setup
+## Installation
 
 The `arc3` extra installs arc3-gym (`gym/arc3/`). This package runs the `arc-agi` toolkit offline. Install it with `uv sync --extra arc3`, together with every other extra you use. The arc3-gym package needs Python 3.12 or later. On an older interpreter, the extra skips it. Run `uv run python -m arc3_gym <game>` (e.g. `ls20`) once per game, with the network on. It fetches the game's files into `external/arc3` (gitignored). Playing then makes no network call and needs no API key.
 

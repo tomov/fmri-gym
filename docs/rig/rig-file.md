@@ -2,7 +2,7 @@
 
 A **rig** is one set of acquisition equipment. It has a computer and the screen the participant sees, at a known distance. It has the participant's input devices and the path of the sound to their ears. It has the trigger line to the scanner or the MEG, and possibly a photodiode. Its **rig file** describes it once, as JSON, and every run played on the rig reads it.
 
-## One file per setup
+## One file per rig
 
 The rig file is the one place that holds a rig's settings. Every run on the rig reads it. Other experiment programs on the same rig can read it too. So the screen's size, the viewing distance and the scanner's trigger key each have one value, never copied. Two copies of a setting eventually disagree. A stimulus is then the wrong size in degrees, or a run waits for the wrong key. Nobody notices until the data are analysed.
 

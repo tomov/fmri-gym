@@ -4,7 +4,7 @@ These are the rules the software enforces. They are also the practice it expects
 
 The words used here (environment, curriculum, run, session, rig, mock rig, acquisition rig) are defined in [Concepts](concepts.md).
 
-## The rig file is the one description of a setup
+## The rig file is the one description of a rig
 
 **One rig file per rig**, in `configs/<team>/rigs/`, says everything about how that rig plays a run. It gives the screen and its geometry, the input devices, the sound and the trigger line. It also gives the photodiode, the fixations and the data folder. Every run reads it, and other experiment programs can read it too.
 
@@ -20,7 +20,7 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 - *Do*: read a run's manifest to know what it was recorded on. Do not use the rig file as it is today.
 
-## Two rigs per setup, chosen on purpose
+## A mock rig and an acquisition rig, chosen on purpose
 
 **A mock rig and an acquisition rig.** The mock rig has a window, the keyboard or a gamepad, and no trigger line. It is for trying sessions, developing and training, on any computer. The acquisition rig is the equipment at the scanner or the MEG, as it is during a recording.
 
@@ -101,7 +101,7 @@ The words used here (environment, curriculum, run, session, rig, mock rig, acqui
 
 - *Do*: acquire from a clean checkout at a known commit (the manifest records `-dirty` otherwise). Update on purpose, between sessions. After an update, play a demo session and run the short rig measurement. Do both before the next participant.
 
-## People and models play the same environment
+## Participants and agents play the same environment
 
 **The rules of a task live in its environment**, never in the layer that shows it to a participant. **An agent sees only what a participant saw.**
 

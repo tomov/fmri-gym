@@ -3,7 +3,7 @@
 
 The `vizdoom` backend's curricula: ViZDoom's stock scenarios, one each, and every map of Freedoom Phase 1 and Phase 2. They run on COOM's engine. The curriculum of a Freedoom map includes `common/freedoom1.json` or `common/freedoom2.json`. It states only the map and its title ([Shared phases](../reference/curriculum.md#shared-phases-__include)). Each stock scenario has its own buttons, so its curriculum writes its phase in full. The controller versions (`*-GMPD3-stick-nav`) keep each phase in `common/`. There is one phase per stock scenario, and one each for Freedoom Phase 1 and Phase 2. `all-GMPD3-stick-nav.json` and the level curricula share these phases.
 
-## Setup
+## Installation
 
 Install the backend with `uv sync --extra vizdoom`. Freedoom (https://freedoom.github.io/) is a free replacement for Doom's game data. Its Phase 1 (`freedoom1.wad`, E1M1–E4M9) replaces Doom. Its Phase 2 (`freedoom2.wad`, MAP01–MAP32) replaces Doom II. Both WADs ship inside the vizdoom package. The package registers every map as `VizdoomFreedoom1E<e>M<m>-S<skill>-v0` / `VizdoomFreedoom2MAP<nn>-S<skill>-v0`. To play another map, change `game`. `VizdoomDoom*` plays the original WADs, which are not free. Every Freedoom curriculum here plays skill 2. A Freedoom map ends when the avatar reaches the exit, with reward 1. The scenario's own `episode_timeout` is 60 minutes. `freedoom1.cfg`/`freedoom2.cfg` turn the automap buffer on. That buffer would put a second panel next to the screen in `render()`. The run would also log that panel every frame. To prevent this, the shared phases set `env_kwargs.automap_buffer_enabled` false.
 

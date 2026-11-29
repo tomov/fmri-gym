@@ -3,7 +3,7 @@
 
 The `vgdl` backend's curricula: one per game, plus `all.json`, every game for 15 s in a row. Each game's phase is in one place, `common/<game>.json` (controls, level 0, `block_size` 25, 15 fps). Its own curriculum and `all.json` both include it ([Shared phases](../reference/curriculum.md#shared-phases-__include)).
 
-## Setup
+## Installation
 
 The games come from [tomov/language_and_experience @ dbp](https://github.com/tomov/language_and_experience/tree/dbp). This fork's `dbp` branch ports VGDL to gymnasium. Thus VGDL runs on gymnasium and numpy 2, in the same Python environment as every other backend. The fork is the `external/vgdl` submodule, at its pinned commit on that branch (see [the installation page](../setup/install.md)). A game's files are `<repo>/games/<game>_v0/<game>.txt` and `<game>_lvl<level>.txt`. Here `<repo>` is that checkout, or the one that the phase's `repo` names.
 

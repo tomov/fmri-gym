@@ -3,7 +3,7 @@
 
 The `minihack` backend's curricula: one MiniHack task per file. A task's two views share their game phase in `common/<task>.json` (controls, instructions, settings). The curriculum of each view states only the environment id. The designed levels share no phase.
 
-## Setup
+## Installation
 
 `uv sync --extra minihack` installs MiniHack, NLE and `minihack_levels`. NLE needs `setuptools<81`. Reference: https://github.com/facebookresearch/minihack
 
