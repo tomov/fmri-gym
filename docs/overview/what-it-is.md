@@ -25,10 +25,6 @@ Around a run, NeuroimaGym provides the tools a session needs: a form to describe
 - **Not a session launcher for other programs.** A session is a shell script with one line per run: any shell plays it, and [session launchers](../sessions/launchers.md) can manage it. A line of a session script can start any other program, which keeps its own data.
 - **Not a scanner or recording controller.** It waits for the scanner's trigger or sends codes to the MEG or EEG recording; the scanner and the recording system control the acquisition itself.
 
-## Who uses it, and with what
-
-It is used by labs that put games and tasks in the scanner or the MEG, and by labs that compare participants with artificial agents on the same tasks. Other experiment programs can read its rig file too, so that a rig's screen geometry, trigger key and data folder are written once for every program a session runs.
-
 ## Where to go next
 
 - How a run, a session and a rig fit together: [How it works](how-it-works.md).
