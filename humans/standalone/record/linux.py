@@ -20,7 +20,7 @@ import sys
 import time
 from typing import Any
 
-from . import FrontApplication, SessionLoggerError
+from . import FrontApplication, RecordingError
 
 #: The kernel's ``struct input_event``: a ``timeval``, then type, code and value.
 _EVENT = struct.Struct("@llHHi")
@@ -44,12 +44,12 @@ class LinuxDevices:
     def __init__(self) -> None:
         """Open every event node.
 
-        :raises SessionLoggerError: if ``perf_counter`` is not on ``CLOCK_MONOTONIC``, or a node
+        :raises RecordingError: if ``perf_counter`` is not on ``CLOCK_MONOTONIC``, or a node
             cannot be read.
         """
         implementation = time.get_clock_info("perf_counter").implementation
         if implementation != "clock_gettime(CLOCK_MONOTONIC)":
-            raise SessionLoggerError(f"neuroimagym record: perf_counter reads {implementation}, "
+            raise RecordingError(f"neuroimagym record: perf_counter reads {implementation}, "
                                     "not the kernel's CLOCK_MONOTONIC")
         #: each device's identity, by its index
         self._devices: list[dict[str, Any]] = []
@@ -67,7 +67,7 @@ class LinuxDevices:
                 self._open(device)
             except PermissionError:
                 self.close()
-                raise SessionLoggerError(f"neuroimagym record: {device['path']} ({device['name']}) "
+                raise RecordingError(f"neuroimagym record: {device['path']} ({device['name']}) "
                                          "cannot be read by this user") from None
 
     def record(self) -> dict[str, Any]:

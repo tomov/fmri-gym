@@ -45,9 +45,9 @@ SUBCOMMANDS: dict[str, Subcommand] = {
     "next-session": Subcommand("humans.standalone.next_session",
                                "print a subject's next free session number, for a session "
                                "script"),
-    "record": Subcommand("humans.standalone.session_logger",
+    "record": Subcommand("humans.standalone.record",
                          "record a session's input devices from the OS: start, mark, stop"),
-    "parse-logs": Subcommand("humans.standalone.bids_from_logs",
+    "parse-logs": Subcommand("humans.standalone.parse_logs",
                              "write a behavioural BIDS dataset, and each run's timeline, from "
                              "the runs' logs"),
 }

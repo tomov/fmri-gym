@@ -16,7 +16,7 @@ import sys
 import time
 from typing import Any
 
-from . import FrontApplication, SessionLoggerError
+from . import FrontApplication, RecordingError
 
 _CF = ctypes.CDLL("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")
 _IOKIT = ctypes.CDLL("/System/Library/Frameworks/IOKit.framework/IOKit")
@@ -107,7 +107,7 @@ class MacDevices:
     def __init__(self) -> None:
         """Open every HID device, and watch for more.
 
-        :raises SessionLoggerError: if ``perf_counter`` is not on mach absolute time, or IOKit
+        :raises RecordingError: if ``perf_counter`` is not on mach absolute time, or IOKit
             will not open a device (a keyboard-type device without the Input Monitoring
             permission).
         """
@@ -130,7 +130,7 @@ class MacDevices:
         try:
             for handle in _devices(self._manager):
                 self._open(handle)
-        except SessionLoggerError:
+        except RecordingError:
             self.close()
             raise
         _IOHIDManagerRegisterDeviceMatchingCallback(self._manager, self._matching_callback, None)
@@ -162,7 +162,7 @@ class MacDevices:
     def _open(self, handle: int) -> int:
         """Open a device, read its values from now on, and give it the next index.
 
-        :raises SessionLoggerError: if IOKit will not open it.
+        :raises RecordingError: if IOKit will not open it.
         """
         _open_device(handle)
         index = len(self._devices)
@@ -209,7 +209,7 @@ class MacDevices:
         found = time.perf_counter()
         try:
             index = self._open(device)
-        except SessionLoggerError as error:
+        except RecordingError as error:
             index = len(self._devices)
             _CFRetain(device)
             self._devices.append({**_identity(device), "error": str(error)})
@@ -249,14 +249,14 @@ def _lsappinfo(*arguments: str) -> str:
 def _seconds_per_mach_tick() -> float:
     """Seconds per mach absolute time unit, checked to be ``perf_counter``'s clock.
 
-    :raises SessionLoggerError: if ``perf_counter`` is more than a millisecond off mach time.
+    :raises RecordingError: if ``perf_counter`` is more than a millisecond off mach time.
     """
     timebase = _Timebase()
     _mach_timebase_info(ctypes.byref(timebase))
     seconds_per_tick = timebase.numer / timebase.denom / 1e9
     gap = time.perf_counter() - _mach_absolute_time() * seconds_per_tick
     if abs(gap) > 1e-3:
-        raise SessionLoggerError(f"neuroimagym record: perf_counter is {gap:+.3f} s off mach "
+        raise RecordingError(f"neuroimagym record: perf_counter is {gap:+.3f} s off mach "
                                 "absolute time, the clock of IOKit's stamps")
     return seconds_per_tick
 
@@ -269,15 +269,15 @@ def _cfstring(text: str) -> int:
 def _open_device(device: int) -> None:
     """Open ``device`` for reading.
 
-    :raises SessionLoggerError: if IOKit will not open it (a keyboard-type device without the
+    :raises RecordingError: if IOKit will not open it (a keyboard-type device without the
         Input Monitoring permission).
     """
     opened = _IOHIDDeviceOpen(device, 0)
     if opened == _NOT_PERMITTED:
-        raise SessionLoggerError("neuroimagym record: this app lacks the Input Monitoring "
+        raise RecordingError("neuroimagym record: this app lacks the Input Monitoring "
                                 "permission, which reading a keyboard-type device takes")
     if opened != 0:
-        raise SessionLoggerError(f"neuroimagym record: IOKit would not open "
+        raise RecordingError(f"neuroimagym record: IOKit would not open "
                                 f"{_string_property(device, 'Product')!r} (IOReturn {opened:#x})")
 
 

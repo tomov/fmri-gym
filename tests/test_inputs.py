@@ -804,7 +804,7 @@ linux_only = pytest.mark.skipif(not sys.platform.startswith("linux"), reason="th
 
 @linux_only
 def test_the_linux_reader_writes_each_kernel_record_at_the_kernels_time():
-    from humans.standalone.session_logger import linux
+    from humans.standalone.record import linux
     read_end, write_end = os.pipe()
     devices = object.__new__(linux.LinuxDevices)
     devices._devices = [{"name": "Trigger Box", "path": "/dev/input/event7"}]
@@ -825,7 +825,7 @@ def test_the_linux_reader_writes_each_kernel_record_at_the_kernels_time():
 
 @linux_only
 def test_the_linux_reader_opens_every_node_and_stops_at_one_it_cannot_read(monkeypatch):
-    from humans.standalone.session_logger import SessionLoggerError, linux
+    from humans.standalone.record import RecordingError, linux
     present = [{"name": "Trigger Box", "path": "/dev/input/event7"},
                {"name": "Keyboard", "path": "/dev/input/event2"}]
     monkeypatch.setattr(linux, "_present_devices", lambda: present)
@@ -833,23 +833,23 @@ def test_the_linux_reader_opens_every_node_and_stops_at_one_it_cannot_read(monke
     def refuse(path, flags):
         raise PermissionError(path)
     monkeypatch.setattr(linux.os, "open", refuse)
-    with pytest.raises(SessionLoggerError, match=re.escape(
+    with pytest.raises(RecordingError, match=re.escape(
             "/dev/input/event7 (Trigger Box) cannot be read by this user")):
         linux.LinuxDevices()
 
 
 @linux_only
 def test_the_linux_reader_stops_when_perf_counter_is_not_the_kernels_clock(monkeypatch):
-    from humans.standalone.session_logger import SessionLoggerError, linux
+    from humans.standalone.record import RecordingError, linux
     monkeypatch.setattr(linux.time, "get_clock_info",
                         lambda name: types.SimpleNamespace(implementation="something else"))
-    with pytest.raises(SessionLoggerError, match="perf_counter reads something else"):
+    with pytest.raises(RecordingError, match="perf_counter reads something else"):
         linux.LinuxDevices()
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="the Linux reader's nodes are POSIX files")
 def test_the_linux_reader_adds_a_device_plugged_in_and_one_it_cannot_read(monkeypatch, capsys):
-    from humans.standalone.session_logger import linux
+    from humans.standalone.record import linux
     present: list[dict] = []
     readable: set[str] = set()
     pipes: list[int] = []
@@ -901,12 +901,12 @@ def test_a_rig_naming_device_events_is_refused():
 #: or the error ``FAKE_DEVICES_ERROR`` when it is set.
 _FAKE_READERS = """
 import importlib, json, os, sys, time
-from humans.standalone.session_logger import SessionLoggerError
+from humans.standalone.record import RecordingError
 
 class FakeDevices:
     def __init__(self):
         if os.environ.get("FAKE_DEVICES_ERROR"):
-            raise SessionLoggerError(os.environ["FAKE_DEVICES_ERROR"])
+            raise RecordingError(os.environ["FAKE_DEVICES_ERROR"])
 
     def record(self):
         return {"reader": "fake", "clock": "perf_counter",
@@ -922,7 +922,7 @@ class FakeDevices:
 # This OS's reader alone: another OS's cannot be imported here.
 module, reader = {"darwin": ("macos", "MacDevices"), "win32": ("windows", "WindowsDevices")}.get(
     sys.platform, ("linux", "LinuxDevices"))
-setattr(importlib.import_module("humans.standalone.session_logger." + module), reader,
+setattr(importlib.import_module("humans.standalone.record." + module), reader,
         FakeDevices)
 """
 
@@ -954,18 +954,18 @@ def test_a_session_is_recorded_from_start_to_stop_with_its_marks(tmp_path, fake_
                                                                   capsys):
     import json
 
-    from humans.standalone import session_logger
+    from humans.standalone import record
     fake_devices.setenv("FAKE_DEVICES", json.dumps([{"name": "Pad"}, {"name": "Keyboard"}]))
-    recording = session_logger.start_recording(_rig(tmp_path), "sub-01", 2, os.getpid())
+    recording = record.start_recording(_rig(tmp_path), "sub-01", 2, os.getpid())
     beh = tmp_path / "data" / "sub-01" / "ses-002" / "beh"
     try:
         assert os.path.dirname(recording) == str(beh), "straight into the session's beh/"
         assert os.path.basename(recording).startswith("sub-01_ses-002_session-")
         assert "every input device (2)" in capsys.readouterr().err
-        assert session_logger.is_recording(recording)
-        session_logger.mark_recording(recording, "run 1: the localizer, été")
+        assert record.is_recording(recording)
+        record.mark_recording(recording, "run 1: the localizer, été")
     finally:
-        assert session_logger.stop_recording(recording)
+        assert record.stop_recording(recording)
     assert os.listdir(beh) == [os.path.basename(recording)], "the events file alone is left"
     lines = [json.loads(line) for line in open(recording, encoding="utf-8")]
     first, last = lines[0], lines[-1]
@@ -979,13 +979,13 @@ def test_a_session_is_recorded_from_start_to_stop_with_its_marks(tmp_path, fake_
     assert [mark["text"] for mark in marks] == ["run 1: the localizer, été"]
     assert last["how"] == "stopped" and last["counts"]["mark"] == 1
     assert last["devices_added"] == [] and last["devices_gone"] == []
-    assert not session_logger.is_recording(recording)
+    assert not record.is_recording(recording)
     from humans.save import bids
     assert bids.next_session(str(tmp_path / "data"), "sub-01") == 1
     os.makedirs(tmp_path / "data" / "sub-01" / "ses-001")
     assert bids.next_session(str(tmp_path / "data"), "sub-01") == 3, "a recording takes its session"
-    assert session_logger.stop_recording(recording), "stopping a stopped recording is harmless"
-    session_logger.mark_recording(recording, "too late")
+    assert record.stop_recording(recording), "stopping a stopped recording is harmless"
+    record.mark_recording(recording, "too late")
     assert "has stopped, so this mark is not in it" in capsys.readouterr().err
     assert os.listdir(beh) == [os.path.basename(recording)], "a late mark writes nothing"
 
@@ -995,55 +995,55 @@ def test_a_recording_ends_itself_when_its_session_ends_without_stopping_it(tmp_p
     import subprocess
     import time
 
-    from humans.standalone import session_logger
+    from humans.standalone import record
     session = subprocess.Popen(["sleep", "60"])
-    recording = session_logger.start_recording(_rig(tmp_path), "sub-01", 1, session.pid)
+    recording = record.start_recording(_rig(tmp_path), "sub-01", 1, session.pid)
     session.kill()                              # killed: no stop will come
     session.wait()
     deadline = time.monotonic() + 10
-    while session_logger.is_recording(recording) and time.monotonic() < deadline:
+    while record.is_recording(recording) and time.monotonic() < deadline:
         time.sleep(0.1)
     lines = [json.loads(line) for line in open(recording)]
     assert lines[-2]["type"] == "session_ended" and lines[-2]["pid"] == session.pid
     assert lines[-1]["type"] == "recording_end" and lines[-1]["how"] == "session_ended"
-    assert not session_logger.is_recording(recording), "its recorder has exited"
-    assert session_logger.stop_recording(recording), "a stop after it is harmless"
+    assert not record.is_recording(recording), "its recorder has exited"
+    assert record.stop_recording(recording), "a stop after it is harmless"
 
 
 def test_a_recording_does_not_start_for_a_session_that_is_not_running(tmp_path, fake_devices):
     import subprocess
 
-    from humans.standalone import session_logger
+    from humans.standalone import record
     session = subprocess.Popen(["true"])
     session.wait()
-    with pytest.raises(session_logger.SessionLoggerError, match="is not running"):
-        session_logger.start_recording(_rig(tmp_path), "sub-01", 1, session.pid)
+    with pytest.raises(record.RecordingError, match="is not running"):
+        record.start_recording(_rig(tmp_path), "sub-01", 1, session.pid)
     assert not (tmp_path / "data").exists(), "nothing is written"
 
 
 def test_a_recording_is_never_written_over(tmp_path, fake_devices):
-    from humans.standalone import session_logger
-    fake_devices.setattr(session_logger.time, "strftime", lambda _: "20261119T120000")
+    from humans.standalone import record
+    fake_devices.setattr(record.time, "strftime", lambda _: "20261119T120000")
     rig = _rig(tmp_path)
-    recording = session_logger.start_recording(rig, "sub-01", 1, os.getpid())
-    assert session_logger.stop_recording(recording)
+    recording = record.start_recording(rig, "sub-01", 1, os.getpid())
+    assert record.stop_recording(recording)
     beh = os.path.dirname(recording)
 
     def files_in_beh():
         return {name: open(os.path.join(beh, name), "rb").read() for name in os.listdir(beh)}
     before = files_in_beh()
-    with pytest.raises(session_logger.SessionLoggerError, match="never written over"):
-        session_logger.start_recording(rig, "sub-01", 1, os.getpid())
+    with pytest.raises(record.RecordingError, match="never written over"):
+        record.start_recording(rig, "sub-01", 1, os.getpid())
     assert files_in_beh() == before
-    with pytest.raises(session_logger.SessionLoggerError, match="not a recording's events"):
-        session_logger.stop_recording(beh)
+    with pytest.raises(record.RecordingError, match="not a recording's events"):
+        record.stop_recording(beh)
 
 
 def test_a_recording_does_not_start_when_a_device_cannot_be_read(tmp_path, fake_devices):
-    from humans.standalone import session_logger
+    from humans.standalone import record
     fake_devices.setenv("FAKE_DEVICES_ERROR", "neuroimagym record: the Pad cannot be read")
-    with pytest.raises(session_logger.SessionLoggerError, match="the Pad cannot be read"):
-        session_logger.start_recording(_rig(tmp_path), "sub-01", 1, os.getpid())
+    with pytest.raises(record.RecordingError, match="the Pad cannot be read"):
+        record.start_recording(_rig(tmp_path), "sub-01", 1, os.getpid())
     beh = tmp_path / "data" / "sub-01" / "ses-001" / "beh"
     errors = [name for name in os.listdir(beh) if name.endswith("_errors.log")]
     assert errors and "the Pad cannot be read" in (beh / errors[0]).read_text(), \
@@ -1055,7 +1055,7 @@ def test_a_recording_writes_each_line_as_it_comes_between_a_first_and_a_last(tmp
     import queue
     import threading
 
-    from humans.standalone.session_logger.recorder import record_session_events
+    from humans.standalone.record.recorder import record_session_events
     path = tmp_path / "session_events.jsonl"
     stop = threading.Event()
     side_lines = queue.Queue()
@@ -1090,8 +1090,8 @@ def test_a_recording_lists_the_devices_plugged_in_and_unplugged_and_stop_says_so
     import queue
     import threading
 
-    from humans.standalone import session_logger
-    from humans.standalone.session_logger.recorder import record_session_events
+    from humans.standalone import record
+    from humans.standalone.record.recorder import record_session_events
     stop = threading.Event()
     reads = iter([[{"type": "device_added", "perf_time": 2.0, "device": 1, "name": "Pad"},
                    {"type": "device_gone", "perf_time": 3.0, "device": 1}]])
@@ -1110,7 +1110,7 @@ def test_a_recording_lists_the_devices_plugged_in_and_unplugged_and_stop_says_so
     last = json.loads(recording.read_text().splitlines()[-1])
     assert last["devices_added"] == [{"perf_time": 2.0, "device": 1, "name": "Pad"}]
     assert last["devices_gone"] == [{"device": 1, "perf_time": 3.0}]
-    assert session_logger.stop_recording(str(recording))
+    assert record.stop_recording(str(recording))
     assert "'Pad' (device 1) was unplugged at" in capsys.readouterr().err
 
 
@@ -1119,7 +1119,7 @@ def test_a_stall_is_a_sleep_that_woke_late(monkeypatch):
     import threading
     import time
 
-    from humans.standalone.session_logger import recorder
+    from humans.standalone.record import recorder
     side_lines = queue.Queue()
     stop = threading.Event()
     sleeps, real_sleep = iter([0.001, 0.031]), time.sleep
@@ -1141,7 +1141,7 @@ def test_a_focus_line_is_written_each_time_another_application_has_the_focus(mon
     import queue
     import threading
 
-    from humans.standalone.session_logger import FrontApplication, recorder
+    from humans.standalone.record import FrontApplication, recorder
     kitty, game = FrontApplication("kitty", 10), FrontApplication("python3", 20)
     answers = iter([kitty, kitty, None, game, game])
     side_lines = queue.Queue()
@@ -1159,7 +1159,7 @@ def test_a_focus_line_is_written_each_time_another_application_has_the_focus(mon
 
 
 def test_the_linux_front_application_is_the_active_windows_process(monkeypatch):
-    from humans.standalone.session_logger import FrontApplication, linux
+    from humans.standalone.record import FrontApplication, linux
     answers = {("-root", "_NET_ACTIVE_WINDOW"): "_NET_ACTIVE_WINDOW(WINDOW): window id # 0x4a00007",
                ("-id", "0x4a00007", "_NET_WM_PID"): "_NET_WM_PID(CARDINAL) = 4242"}
     monkeypatch.setattr(linux, "_xprop", lambda *arguments: answers.get(arguments, ""))
@@ -1174,7 +1174,7 @@ def test_the_linux_front_application_is_the_active_windows_process(monkeypatch):
 
 @pytest.mark.skipif(sys.platform != "darwin", reason="the macOS reader")
 def test_the_macos_front_application_is_what_launchservices_puts_in_front(monkeypatch):
-    from humans.standalone.session_logger import FrontApplication, macos
+    from humans.standalone.record import FrontApplication, macos
     answers = {("front",): "ASN:0x0-0x77077:\n",
                ("info", "-only", "name,pid", "ASN:0x0-0x77077:"):
                    '"LSDisplayName"="kitty"\n"pid"=1324\n'}
@@ -1187,14 +1187,14 @@ def _raw_input(kind, body: bytes) -> bytes:
     """A Windows ``RAWINPUT`` of ``kind`` (0 mouse, 1 keyboard, 2 HID) from device handle 7."""
     import ctypes
 
-    from humans.standalone.session_logger import windows
+    from humans.standalone.record import windows
     header = windows._RawInputHeader(type=kind, device=7, wparam=0)
     header.size = ctypes.sizeof(header) + len(body)
     return bytes(header) + body
 
 
 def test_a_windows_keys_raw_input_is_a_line_with_its_scancode_and_whether_it_went_down():
-    from humans.standalone.session_logger import windows
+    from humans.standalone.record import windows
 
     def key(make_code, flags):
         return _raw_input(1, bytes(windows._RawKeyboard(make_code=make_code, flags=flags,
@@ -1210,7 +1210,7 @@ def test_a_windows_keys_raw_input_is_a_line_with_its_scancode_and_whether_it_wen
 
 
 def test_a_windows_mouse_and_hid_raw_input_are_lines_as_windows_gives_them():
-    from humans.standalone.session_logger import windows
+    from humans.standalone.record import windows
     mouse = _raw_input(0, bytes(windows._RawMouse(button_flags=1, last_x=-3, last_y=4)))
     [line] = windows.lines_of_raw_input(mouse, 1, 2.0, None, set())
     assert (line["button_flags"], line["last_x"], line["last_y"]) == (1, -3, 4)
@@ -1241,7 +1241,7 @@ def test_the_control_file_passes_on_each_line_once_and_whole(tmp_path):
     import queue
     import threading
 
-    from humans.standalone.session_logger.recorder import follow_control_file
+    from humans.standalone.record.recorder import follow_control_file
     path = tmp_path / "control.jsonl"
     side_lines = queue.Queue()
     stop = threading.Event()

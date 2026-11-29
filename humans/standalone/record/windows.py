@@ -23,7 +23,7 @@ import time
 from types import SimpleNamespace
 from typing import Any
 
-from . import FrontApplication, SessionLoggerError
+from . import FrontApplication, RecordingError
 
 _HANDLE = ctypes.c_void_p
 _USHORT, _ULONG, _LONG, _UINT = ctypes.c_uint16, ctypes.c_uint32, ctypes.c_int32, ctypes.c_uint32
@@ -148,7 +148,7 @@ class WindowsDevices:
     def __init__(self) -> None:
         """Find every raw input device, and start receiving their input.
 
-        :raises SessionLoggerError: if Windows will not send this process their input.
+        :raises RecordingError: if Windows will not send this process their input.
         """
         win32 = _win32()
         present = _raw_input_devices(win32)
@@ -172,7 +172,7 @@ class WindowsDevices:
         self._receiver.start()
         self._receiver_started.wait()
         if self._receiver_failure is not None:
-            raise SessionLoggerError(self._receiver_failure)
+            raise RecordingError(self._receiver_failure)
 
     def record(self) -> dict[str, Any]:
         """The reader, the clock of its stamps, and each device plugged in now by its index."""
@@ -491,9 +491,9 @@ def _message_window(win32: SimpleNamespace) -> int:
     window_class = _WindowClass(
         size=ctypes.sizeof(_WindowClass),
         window_procedure=ctypes.cast(win32.user32.DefWindowProcW, ctypes.c_void_p).value,
-        instance=instance, class_name="neuroimagym_session_logger")
+        instance=instance, class_name="neuroimagym_record")
     win32.user32.RegisterClassExW(ctypes.byref(window_class))
-    return win32.user32.CreateWindowExW(0, "neuroimagym_session_logger", "neuroimagym record", 0, 0,
+    return win32.user32.CreateWindowExW(0, "neuroimagym_record", "neuroimagym record", 0, 0,
                                         0, 0, 0, _HWND_MESSAGE, None, instance, None) or 0
 
 

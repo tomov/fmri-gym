@@ -845,8 +845,8 @@ def _rig_of_team(tmp_path: Path, data_root: Path) -> str:
     return str(path)
 
 
-def test_bids_from_logs_writes_a_dataset_and_a_timeline_of_each_started_run(tmp_path, capsys):
-    from humans.standalone.bids_from_logs import main
+def test_parse_logs_writes_a_dataset_and_a_timeline_of_each_started_run(tmp_path, capsys):
+    from humans.standalone.parse_logs import main
     data = tmp_path / "data"
     _run_folder(data)
     _run_folder(data, f"{LABEL}_02", has_started=False)          # stopped at start-up
@@ -865,9 +865,9 @@ def test_bids_from_logs_writes_a_dataset_and_a_timeline_of_each_started_run(tmp_
     (2, "2 attempts reached the trigger"),
     (None, "log format 1, recorded before runs kept a log of their own"),
 ])
-def test_bids_from_logs_writes_nothing_when_it_would_have_to_choose(tmp_path, log_format,
+def test_parse_logs_writes_nothing_when_it_would_have_to_choose(tmp_path, log_format,
                                                                       problem):
-    from humans.standalone.bids_from_logs import main
+    from humans.standalone.parse_logs import main
     data = tmp_path / "data"
     _run_folder(data, log_format=log_format)
     if log_format is not None:

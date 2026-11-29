@@ -24,7 +24,7 @@ from typing import IO, Any, Protocol
 from ...config.rig import RigConfig
 from ...save.provenance import platform_info, versions
 from . import (CLOCK_INTERVAL_S, FLUSH_INTERVAL_S, READ_TIMEOUT_S, FrontApplication,
-               RecordingFiles, SessionLoggerError, is_process_running)
+               RecordingFiles, RecordingError, is_process_running)
 
 #: Seconds between two looks at the control file for a line the commands added.
 CONTROL_POLL_S = 0.05
@@ -68,7 +68,7 @@ def main(argv: list[str] | None = None) -> None:
     rig = RigConfig.open(args.rig)
     try:
         devices = open_devices()
-    except SessionLoggerError as error:
+    except RecordingError as error:
         sys.exit(str(error))            # the message alone: the command that started it raises
     front_application = front_application_reader()
     side_lines: queue.Queue[dict[str, Any]] = queue.Queue()
@@ -94,7 +94,7 @@ def open_devices() -> OpenDevices:
     """This OS's reader of every input device, its devices open.
 
     :return: the reader.
-    :raises SessionLoggerError: on an OS with no reader, or a device the OS will not let this
+    :raises RecordingError: on an OS with no reader, or a device the OS will not let this
         process read.
     """
     if sys.platform.startswith("linux"):
@@ -106,7 +106,7 @@ def open_devices() -> OpenDevices:
     if sys.platform == "win32":
         from .windows import WindowsDevices
         return WindowsDevices()
-    raise SessionLoggerError(f"neuroimagym record: no device reader for {sys.platform}")
+    raise RecordingError(f"neuroimagym record: no device reader for {sys.platform}")
 
 
 def front_application_reader() -> Callable[[], FrontApplication | None] | None:

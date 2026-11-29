@@ -7,7 +7,7 @@ not a run: each is a subcommand of its own, and nothing outside this package imp
 - ``neuroimagym gamepad`` (:mod:`.gamepad_calibration`): calibrate a controller and see what
   it sends.
 - :mod:`.photodiode`: the flip-to-photon offset of a rig.
-- ``neuroimagym record`` (:mod:`.session_logger`): a session's own recording, beside whatever it
+- ``neuroimagym record`` (:mod:`.record`): a session's own recording, beside whatever it
   runs: every input device read from the OS with the OS's own time, marks, the clock.
 
 The windows import PySide6 at the top, so the commands import them only when they open one,

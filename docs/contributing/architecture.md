@@ -91,10 +91,10 @@ flowchart TB
     window --> forms
     measure --> gamepad_calibration
     measure --> photodiode
-    bids_from_logs --> events_table --> run_timeline
-    bids_from_logs --> timeline_text --> run_timeline
+    parse_logs --> events_table --> run_timeline
+    parse_logs --> timeline_text --> run_timeline
     run_timeline --> key_codes
-    run_timeline --> session_logger
+    run_timeline --> record
 ```
 
 `cli.py` imports each tool by its name only when it is run, so a command that opens no window and plays no game loads neither. Each tool also imports from the layers below: the rig measurement reaches into the display, the sound, the triggers and the inputs to time them, and `next_session.py` reads a rig and the data folder.

@@ -95,7 +95,7 @@ nigym = "humans.standalone.cli:main"
 [tool.setuptools]
 packages = ["humans", "humans.adapters", "humans.config", "humans.inputs", "humans.keymaps",
             "humans.outputs", "humans.save", "humans.standalone",
-            "humans.standalone.rig_setup", "humans.standalone.session_logger", "humans.sync"]
+            "humans.standalone.rig_setup", "humans.standalone.record", "humans.sync"]
 
 # `uv sync` installs the `dev` group by default, so every checkout can run the
 # tests and the linter without naming an extra; `--no-dev` leaves them out.

@@ -57,7 +57,7 @@ _DETACHED: dict[str, Any] = (
     if sys.platform == "win32" else {"start_new_session": True})
 
 
-class SessionLoggerError(RuntimeError):
+class RecordingError(RuntimeError):
     """The session cannot be recorded: a device is missing or unreadable, or the recorder
     stopped."""
 
@@ -84,10 +84,10 @@ class RecordingFiles(NamedTuple):
     def of_events_file(cls, events_path: str) -> RecordingFiles:
         """The files of the recording whose events file is ``events_path``.
 
-        :raises SessionLoggerError: if ``events_path`` is not named like a recording's events.
+        :raises RecordingError: if ``events_path`` is not named like a recording's events.
         """
         if not events_path.endswith(SESSION_EVENTS_SUFFIX):
-            raise SessionLoggerError(f"neuroimagym record: {events_path} is not a recording's "
+            raise RecordingError(f"neuroimagym record: {events_path} is not a recording's "
                                      f"events file (its name ends in {SESSION_EVENTS_SUFFIX})")
         stem = os.path.abspath(events_path.removesuffix(SESSION_EVENTS_SUFFIX))
         return cls.named(os.path.dirname(stem), os.path.basename(stem))
@@ -136,7 +136,7 @@ def main(argv: Sequence[str] | None = None, prog: str | None = None) -> None:
 
     :param argv: the command line; the process's by default.
     :param prog: the command's name in its usage line and errors.
-    :raises SessionLoggerError: when ``start`` cannot record.
+    :raises RecordingError: when ``start`` cannot record.
     """
     args = build_parser(prog).parse_args(argv)
     if args.command == "start":
@@ -167,13 +167,13 @@ def start_recording(rig_path: str, subject: str, session: int, session_pid: int)
     :param session: the session number, from 1.
     :param session_pid: the session's own process.
     :return: the recording's events file, absolute, once its first line is on disk.
-    :raises SessionLoggerError: if the process ``session_pid`` is not running, if a recording of
+    :raises RecordingError: if the process ``session_pid`` is not running, if a recording of
         that name is already there, if the recorder
         stops before its first line (a device the OS will not let it read: its message says
         which) or does not write it in :data:`START_TIMEOUT_S`.
     """
     if not is_process_running(session_pid):
-        raise SessionLoggerError(f"neuroimagym record: the session's process {session_pid} is not "
+        raise RecordingError(f"neuroimagym record: the session's process {session_pid} is not "
                                  "running, so its recording would end at once")
     rig = RigConfig.open(rig_path)
     subject_label = bids.subject_label(subject)
@@ -182,7 +182,7 @@ def start_recording(rig_path: str, subject: str, session: int, session_pid: int)
         subject=subject_label, session=session, start=time.strftime(RECORDING_TIME_FORMAT)))
     os.makedirs(folder, exist_ok=True)
     if any(os.path.exists(path) for path in files):
-        raise SessionLoggerError(f"neuroimagym record: a recording named {files.name} is already "
+        raise RecordingError(f"neuroimagym record: a recording named {files.name} is already "
                                  f"in {folder}, and a recording is never written over")
     with open(files.errors, "x") as errors:
         recorder = subprocess.Popen(
@@ -193,11 +193,11 @@ def start_recording(rig_path: str, subject: str, session: int, session_pid: int)
     deadline = time.monotonic() + START_TIMEOUT_S
     while read_first_line(files.events) is None:
         if recorder.poll() is not None:
-            raise SessionLoggerError(_recorder_errors(files) or "neuroimagym record: the recorder "
+            raise RecordingError(_recorder_errors(files) or "neuroimagym record: the recorder "
                                      f"stopped before recording (exit {recorder.returncode})")
         if time.monotonic() > deadline:
             recorder.kill()
-            raise SessionLoggerError(f"neuroimagym record: the recorder wrote nothing in "
+            raise RecordingError(f"neuroimagym record: the recorder wrote nothing in "
                                      f"{START_TIMEOUT_S:g} s; its errors: "
                                      f"{_recorder_errors(files)}")
         time.sleep(0.05)
