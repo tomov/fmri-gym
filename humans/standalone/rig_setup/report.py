@@ -36,7 +36,7 @@ import pygame
 
 from ...config import rig as rig_file
 from ...inputs import ControlNames
-from ...save.provenance import platform_info, versions
+from ...save.provenance import DISTRIBUTION_NAME, package_version_of, platform_info, versions
 from .measure import (LONG, QUICK, SUBJECT, TESTS, RigMeasurement, detect_outputs, input_devices,
                       port_name)
 
@@ -63,7 +63,8 @@ COLUMNS: list[tuple[str, tuple[str, ...], str, str | None]] = [
     ("failure", ("failure",), "Why each failed, test: reason; ...", None),
     *[(f"{t}_status", ("tests", t, "status"), f"The {t} test: pass, fail, offline (read "
        "in the recording) or not run", None) for t in TESTS],
-    ("fmri_gym_version", ("versions", "fmri_gym"), "fmri-gym package version", None),
+    ("neuroimagym_version", ("versions", DISTRIBUTION_NAME), "The version of this code, "
+     "neuroimagym (fmri-gym before 0.2.0)", None),
     ("git_commit", ("versions", "git"), "git describe of the checkout (-dirty: edited)", None),
     ("os", ("platform", "system"), "Operating system", None),
     ("python", ("versions", "python"), "Python version", None),
@@ -258,8 +259,10 @@ def rows(roots: list[str]) -> list[dict[str, str]]:
 
 
 def row(manifest: dict) -> list[str]:
-    """The manifest's values for :data:`COLUMNS`, as TSV cells."""
-    return [_cell(_get(manifest, path)) for _, path, _, _ in COLUMNS]
+    """The manifest's values for :data:`COLUMNS`, as TSV cells; the manifest is not changed."""
+    recorded = {**manifest, "versions": {**manifest["versions"],
+                                         DISTRIBUTION_NAME: package_version_of(manifest["versions"])}}
+    return [_cell(_get(recorded, path)) for _, path, _, _ in COLUMNS]
 
 
 def sidecar() -> dict[str, dict[str, str]]:
@@ -509,7 +512,8 @@ def report(m: dict) -> str:
     verdict = "PASS" if m["status"] == "pass" else f"FAIL ({m['failed_tests']})"
     lines = [f"# Rig measurement {rig['site']}/{rig['rig']}: {verdict}", "",
              f"{m['start_time']} · `{m['run']['label']}` "
-             f"(attempt {m['run']['attempt']}) · fmri-gym {m['versions']['fmri_gym']} "
+             f"(attempt {m['run']['attempt']}) · {DISTRIBUTION_NAME} "
+             f"{package_version_of(m['versions'])} "
              f"(`{m['versions']['git']}`)", "",
              "| test | verdict | why |", "|---|---|---|"]
     for test, v in m["tests"].items():
@@ -1148,7 +1152,7 @@ def render_html(m: dict, folder: str, history: list[dict[str, str]]) -> str:
     body = [f'<header><h1>Rig measurement · {_e(rig["site"])} / {_e(rig["rig"])}</h1>'
             f'<div class="meta">{_e(m["start_time"])} · {_e(m["run"]["label"])} · PI '
             f'{_e(rig.get("pi", "?"))} · {_e(rig.get("modality", "?"))} · '
-            f'fmri-gym {_e(m["versions"]["fmri_gym"])} '
+            f'{DISTRIBUTION_NAME} {_e(package_version_of(m["versions"]))} '
             f'({_e(m["versions"]["git"])})</div></header>',
             f'<div class="hero">{_status("pass" if not failed else "fail")} {_e(verdict)}</div>',
             '<div class="card">' + _html_table(["test", "verdict", "why"], [

@@ -38,7 +38,7 @@ import gymnasium as gym
 import numpy as np
 from gymnasium import spaces
 
-#: fmri-gym's ``external/arc3``; this file is ``gym/arc3/arc3_gym/env.py``.
+#: neuroimagym's ``external/arc3``; this file is ``gym/arc3/arc3_gym/env.py``.
 DEFAULT_GAMES_DIR = Path(__file__).resolve().parents[3] / "external" / "arc3"
 _RESET, _CLICK = 0, 6
 _ENDED = ("WIN", "GAME_OVER")
@@ -72,7 +72,7 @@ class Arc3Env(gym.Env):
 
     :param game: four-letter game id (``"ls20"``), or ``"ls20-9607627b"`` for one version.
     :param environments_dir: the folder :func:`fetch` filled. Defaults to ``external/arc3``
-        under the fmri-gym root.
+        under the neuroimagym root.
     :param cell_px: pixels per grid cell in ``render()``.
     :param render_mode: ``"rgb_array"`` or ``None``; ``render()`` always returns the picture.
     :raises RuntimeError: if the game's files are not in ``environments_dir``, or the toolkit

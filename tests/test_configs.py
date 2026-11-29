@@ -1,6 +1,7 @@
-"""Every config in the repo is one ``fmri-play`` would start, and the suite's table covers every backend.
+"""Every config in the repo is one ``neuroimagym play`` would start, and the suite's table covers
+every backend.
 
-Engine-free: nothing is built. ``validate_curriculum`` is the check ``fmri_play``
+Engine-free: nothing is built. ``validate_curriculum`` is the check ``neuroimagym play``
 runs before the window opens, so a config that fails here fails at the desk.
 """
 

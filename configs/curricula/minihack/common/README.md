@@ -1,21 +1,21 @@
 # MiniHack curricula
 
-The `minihack` backend's curricula: one MiniHack task per file. A task's two views share their game phase in `common/<task>.json` (keys, instructions, settings) and state only the env id; the designed levels stand alone.
+The `minihack` backend's curricula: one MiniHack task per file. A task's two views share their game phase in `common/<task>.json` (controls, instructions, settings), so each view's curriculum states only the environment id; the designed levels share no phase.
 
-## Setup
+## Installation
 
-`uv sync --extra minihack` (MiniHack, NLE and `minihack_levels`; NLE needs `setuptools<81`). Reference: https://github.com/facebookresearch/minihack
+`uv sync --extra minihack` installs MiniHack, NLE and `minihack_levels`; NLE needs `setuptools<81`. Reference: https://github.com/facebookresearch/minihack
 
 ## Two views of each task
 
 Each standard task has two curricula on the same level:
 
-- `<task>.json` plays `minihack_levels`' `-Allocentric-v0` twin of the MiniHack id, whose `pixel_crop` is fixed on the level's map: the level holds still and the agent moves.
-- `<task>_egocentric.json` plays MiniHack's own id, whose `pixel_crop` is a 9x9 window centred on the agent: the agent holds still and the level slides.
+- `<task>.json` plays `minihack_levels`' `-Allocentric-v0` twin of the MiniHack id, whose `pixel_crop` is fixed on the level's map: the level holds still and the avatar moves.
+- `<task>_egocentric.json` plays MiniHack's own id, whose `pixel_crop` is a 9x9 window centred on the avatar: the avatar holds still and the level slides.
 
 ## Keys
 
-Every phase is `is_turn_based`: action 0 (move N) is also the noop, so a real-time loop would walk the agent north on its own. Arrows map to the cardinals; the instructions' Controls text is kept in sync with `controls` by hand.
+Every phase is `is_turn_based`: action 0 (move N) is also the noop, so a real-time loop would walk the avatar north on its own. The arrows map to the cardinal directions. Keep the instructions' Controls text in sync with `controls` by hand.
 
 | shared phase | action space | keys |
 |---|---|---|
@@ -24,15 +24,15 @@ Every phase is `is_turn_based`: action 0 (move N) is also the noop, so a real-ti
 | `eat` | Discrete(85), the full command set, of which movement and 29=EAT are mapped | arrows, A/S/Z/C, and SPACE to eat |
 | designed levels | Discrete(4): 0=N, 1=E, 2=S, 3=W | arrows only |
 
-**Eating** is two NetHack steps: SPACE (eat), then NetHack asks "eat it? [ynq]" and the player answers A, the NW diagonal, which sends NetHack's y. The prompt is drawn on the tty message line, which is not part of the pixel observation, so the game seems to freeze after SPACE; the instructions give the SPACE-then-A recipe. In NetHack y and n are also the NW and SE movement keys, so Y (action 7, 'y') and N (action 5, 'n') double as yes and no.
+**Eating** is two NetHack steps: SPACE sends the eat command, NetHack asks "eat it? [ynq]", and the participant answers A, the NW diagonal, which sends NetHack's y. NetHack draws the prompt on the tty message line, which is not part of the pixel observation, so the game seems to freeze after SPACE. The instructions give the SPACE-then-A recipe. In NetHack, y and n are also the NW and SE movement keys, so Y (action 7, 'y') and N (action 5, 'n') double as yes and no.
 
 ## Blocking
 
-Each block is its task played until completed (`mode` `episode`, `n_episodes` 1, `advance_on` `["won"]`): a death or the env's own step limit restarts the same level, and `duration` caps the block (300 s for the standard tasks, 600 or 900 s for the designed levels). ESC is the experimenter's way out.
+Each block is its task, played until completed (`mode` `episode`, `n_episodes` 1, `advance_on` `["won"]`); a death or the environment's own step limit restarts the same level. `duration` caps the block at 300 s for the standard tasks, and at 600 or 900 s for the designed levels. ESC is the experimenter's way out.
 
 ## Designed levels
 
-`room_*`, `mazewalk_*` and `river_*` other than the standard tasks are custom MiniHack layouts from `minihack_levels`, with no monsters or traps, four-direction movement, and a fixed `seed`. Holding X for 1.5 s opens the pause menu (reset, forfeit, resume; UP/DOWN to move, SPACE to pick). In the river levels unfilled water cannot be entered, and filling it with boulders keeps the game's native randomness: the seed reproduces a tested route, not every possible action sequence.
+The `room_*`, `mazewalk_*` and `river_*` levels other than the standard tasks are custom MiniHack layouts from `minihack_levels`, with no monsters or traps, four-direction movement, and a fixed `seed`. Holding X for 1.5 s opens the pause menu (reset, forfeit, resume; UP/DOWN to move, SPACE to pick). In the river levels, the avatar cannot enter unfilled water, and filling it with boulders keeps the game's native randomness: the seed reproduces a tested route, not every possible action sequence.
 
 ## Curricula
 
@@ -59,5 +59,5 @@ Each block is its task played until completed (`mode` `episode`, `n_episodes` 1,
 | `room_beyond_the_next_wall.json` | Room: Beyond the Next Wall |
 | `room_find_the_connections.json` | Room: Find the Connections |
 | `room_look_before_moving.json` | Room: Look Before Moving |
-| `practice-GMPD3-stick-nav.json` (in `minihack/`) | nine levels on a controller's left stick, from a small room through monsters, a dark room, a maze and a river to three designed levels, each capped at 60-240 s, from `common/navigate-GMPD3-stick-nav.json`: the four cardinal moves only (a turn-based step is one control's press, so a stick diagonal is two moves), hold X for the pause menu |
+| `practice-GMPD3-stick-nav.json` (in `minihack/`) | nine levels on a controller's left stick, each capped at 60-240 s, from a small room through monsters, a dark room, a maze and a river to three designed levels. Each includes `common/navigate-GMPD3-stick-nav.json`, which maps the four cardinal moves only: a turn-based step is one button press, so a stick diagonal is two moves. Hold X for the pause menu. |
 | `all.json` (in `minihack/`) | room5x5, room15x15, mazewalk9x9, corridor, river, eat (allocentric) in a row |

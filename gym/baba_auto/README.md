@@ -2,7 +2,7 @@
 
 Baba Is Auto: [Baba Is You](https://hempuli.com/baba/) as simulated by [utilForever/baba-is-auto](https://github.com/utilForever/baba-is-auto), a C++17 engine with a pybind11 module (`pyBaba`), as a Gymnasium env. `pyBaba` exposes the `Game` alone -- the RL envs upstream ships speak `gym` 0.24, hard-code a map path and render into a window -- so this holds one `pyBaba.Game`, presents the Gymnasium contract in front of it and draws the picture with the GUI's own sprites. The rules stay in the simulator; nothing of upstream is copied here.
 
-The engine comes from fmri-gym's `external/baba_auto` checkout, at the commit its README pins. `setup.py` builds `pyBaba` from it (cmake, ninja and pybind11 come from `build-system.requires`; you need a C++17 compiler and the Python headers, `python3-dev` on Ubuntu), and the env reads its maps and sprites from it at run time:
+The engine comes from neuroimagym's `external/baba_auto` checkout, at the commit its README pins. `setup.py` builds `pyBaba` from it (cmake, ninja and pybind11 come from `build-system.requires`; you need a C++17 compiler and the Python headers, `python3-dev` on Ubuntu), and the env reads its maps and sprites from it at run time:
 
 ```bash
 git clone https://github.com/utilForever/baba-is-auto.git ../../external/baba_auto   # from this directory

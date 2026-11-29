@@ -1,6 +1,7 @@
 #!/bin/bash
-# Play one fmri-play run in the image, on this machine's X display and PulseAudio server.
-# The arguments are fmri-play's; FMRI_GYM_IMAGE names another image than fmri-gym:latest.
+# Play one run (neuroimagym play) in the image, on this machine's X display and PulseAudio server.
+# The arguments are neuroimagym play's; NEUROIMAGYM_IMAGE names another image than
+# neuroimagym:latest.
 # The GPU and sound devices are passed when the machine has them, a TTY when there is one (a CI
 # runner has none of the three).
 opts=()
@@ -25,5 +26,5 @@ docker run \
   -e PUPIL_PATH=/src/pupil \
   -e PULSE_SERVER=unix:${XDG_RUNTIME_DIR}/pulse/native \
   -e XDG_RUNTIME_DIR=${XDG_RUNTIME_DIR} \
-  "${FMRI_GYM_IMAGE:-fmri-gym:latest}" \
-  /venv/bin/python3 /venv/bin/fmri-play "$@"
+  "${NEUROIMAGYM_IMAGE:-neuroimagym:latest}" \
+  /venv/bin/python3 /venv/bin/neuroimagym play "$@"

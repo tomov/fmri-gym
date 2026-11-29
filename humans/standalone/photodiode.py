@@ -524,7 +524,7 @@ def _readout(t: np.ndarray, x: np.ndarray, arrays: dict, summary: dict) -> None:
     arrays["sound_time"] = sound
     arrays["sound_offset_s"] = sound - on
     arrays["av_offset_s"] = sound - edges[idx]
-    # The part that is the hardware's: fmri-gym chooses its own flip-to-DAC delay
+    # The part that is the hardware's: neuroimagym chooses its own flip-to-DAC delay
     # at each start-up, the amplifier, tubes and earphones add the same every time.
     arrays["acoustic_offset_s"] = sound - arrays["click_dac"]
     summary["sound_offset"] = summarize(arrays["sound_offset_s"], on)

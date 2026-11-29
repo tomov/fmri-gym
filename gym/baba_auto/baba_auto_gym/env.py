@@ -8,7 +8,7 @@ is the contract). Its ``pyBaba`` module exposes ``Game`` alone: no gym env
 open a window to render). This env holds one ``pyBaba.Game`` and presents the
 Gymnasium contract in front of it; the rules stay in the simulator. The
 maps and sprites are read from a utilForever/baba-is-auto checkout, ``repo=``
-or fmri-gym's ``external/baba_auto`` (the one ``pyBaba`` was built from).
+or neuroimagym's ``external/baba_auto`` (the one ``pyBaba`` was built from).
 
 The picture is the one baba-is-auto's own GUI draws (``Extensions/BabaGUI``):
 its 24x24 sprites, one tile per cell, KEKE turned to face where it walks, on
@@ -46,13 +46,13 @@ _ROTATION = {pyBaba.Direction.NONE: 0, pyBaba.Direction.RIGHT: 0, pyBaba.Directi
 _REWARD = {pyBaba.PlayState.WON: 200.0, pyBaba.PlayState.LOST: -100.0}
 
 
-#: fmri-gym's ``external/baba_auto``; this file is ``gym/baba_auto/baba_auto_gym/env.py``.
+#: neuroimagym's ``external/baba_auto``; this file is ``gym/baba_auto/baba_auto_gym/env.py``.
 _DEFAULT_REPO = Path(__file__).resolve().parents[3] / "external" / "baba_auto"
-_CLONE = "git submodule update --init external/baba_auto  (a submodule of fmri-gym)"
+_CLONE = "git submodule update --init external/baba_auto  (a submodule of neuroimagym)"
 
 
 def _repo(repo: str | None) -> Path:
-    """The baba-is-auto checkout: ``repo``, or fmri-gym's ``external/baba_auto``.
+    """The baba-is-auto checkout: ``repo``, or neuroimagym's ``external/baba_auto``.
 
     :raises RuntimeError: nothing at the resolved path.
     """
@@ -67,7 +67,7 @@ def map_path(game: str, repo: str | None = None) -> Path:
 
     :param game: a map name under the checkout's ``Resources/Maps``
         (``baba_is_you``, ``out_of_reach``, ...) or the path of a map file.
-    :param repo: the baba-is-auto checkout; default fmri-gym's ``external/baba_auto``.
+    :param repo: the baba-is-auto checkout; default neuroimagym's ``external/baba_auto``.
     :raises FileNotFoundError: no such map.
     """
     if Path(game).is_file():
@@ -96,7 +96,7 @@ class BabaAutoEnv(gym.Env):
 
     :param game: a map name under the checkout's ``Resources/Maps``, or a
         path to a map file.
-    :param repo: the baba-is-auto checkout; default fmri-gym's ``external/baba_auto``.
+    :param repo: the baba-is-auto checkout; default neuroimagym's ``external/baba_auto``.
     :raises ValueError: the map has an object the GUI has no sprite for.
     """
 

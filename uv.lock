@@ -1,5 +1,5 @@
 version = 1
-revision = 3
+revision = 5
 requires-python = ">=3.10, <3.14"
 resolution-markers = [
     "python_full_version >= '3.12'",
@@ -84,13 +84,13 @@ name = "arc-agi"
 version = "0.9.9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "arcengine", marker = "python_full_version >= '3.12'" },
-    { name = "flask", marker = "python_full_version >= '3.12'" },
-    { name = "matplotlib", version = "3.11.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "pillow", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", marker = "python_full_version >= '3.12'" },
-    { name = "python-dotenv", marker = "python_full_version >= '3.12'" },
-    { name = "requests", marker = "python_full_version >= '3.12'" },
+    { name = "arcengine" },
+    { name = "flask" },
+    { name = "matplotlib", version = "3.11.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "pillow" },
+    { name = "pydantic" },
+    { name = "python-dotenv" },
+    { name = "requests" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/f3/7d/503f6fc60e6ae28d65502d1225ed4723fa83246c48041b7b169dd12bd212/arc_agi-0.9.9.tar.gz", hash = "sha256:ee822d83f4ea4ccb96377ecbc81ffe1e9e7ded15300aedf88150b7f4743a2bc8", size = 35253, upload-time = "2026-06-10T21:35:17.84Z" }
 wheels = [
@@ -102,9 +102,9 @@ name = "arc3-gym"
 version = "0.1.0"
 source = { editable = "gym/arc3" }
 dependencies = [
-    { name = "arc-agi", marker = "python_full_version >= '3.12'" },
-    { name = "gymnasium", marker = "python_full_version >= '3.12'" },
-    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "arc-agi" },
+    { name = "gymnasium" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" } },
 ]
 
 [package.metadata]
@@ -119,8 +119,8 @@ name = "arcengine"
 version = "0.9.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "pydantic", marker = "python_full_version >= '3.12'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" } },
+    { name = "pydantic" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/dd/16/35b3087ac0661f8373530d83e1d2907dc7f281255698f024bd4eb3fe548d/arcengine-0.9.3.tar.gz", hash = "sha256:76441c15fde092a071ca95edce5e643385ab270304f59c1172b460048fffcdfe", size = 29544, upload-time = "2026-01-29T03:06:32.086Z" }
 wheels = [
@@ -434,7 +434,7 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 dependencies = [
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/66/54/eb9bfc647b19f2009dd5c7f5ec51c4e6ca831725f1aea7a993034f483147/contourpy-1.3.2.tar.gz", hash = "sha256:b6945942715a034c671b7fc54f9588126b0b8bf23db2696e3ca8328f3ff0ab54", size = 13466130, upload-time = "2025-04-15T17:47:53.79Z" }
 wheels = [
@@ -504,7 +504,7 @@ resolution-markers = [
     "python_full_version == '3.11.*'",
 ]
 dependencies = [
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/58/01/1253e6698a07380cd31a736d248a3f2a50a7c88779a1813da27503cadc2a/contourpy-1.3.3.tar.gz", hash = "sha256:083e12155b210502d0bca491432bb04d56dc3432f95a979b429f2848c3dbe880", size = 13466174, upload-time = "2025-07-26T12:03:12.549Z" }
 wheels = [
@@ -567,7 +567,7 @@ resolution-markers = [
     "python_full_version >= '3.12'",
 ]
 dependencies = [
-    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" } },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/83/5a/a55177dd22553a277388e8a1b3220e92de91bacb28356cdc73caa240121d/contourpy-1.4.0.tar.gz", hash = "sha256:20156f5a1ac4f8ce02656e39a61e82164a3d359796dc8026f75b062783d500e1", size = 13323726, upload-time = "2026-09-11T19:05:05.808Z" }
 wheels = [
@@ -673,10 +673,10 @@ wheels = [
 
 [package.optional-dependencies]
 epath = [
-    { name = "fsspec", marker = "python_full_version < '3.11'" },
-    { name = "importlib-resources", marker = "python_full_version < '3.11'" },
-    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
-    { name = "zipp", marker = "python_full_version < '3.11'" },
+    { name = "fsspec" },
+    { name = "importlib-resources" },
+    { name = "typing-extensions" },
+    { name = "zipp" },
 ]
 
 [[package]]
@@ -694,9 +694,9 @@ wheels = [
 
 [package.optional-dependencies]
 epath = [
-    { name = "fsspec", marker = "python_full_version >= '3.11'" },
-    { name = "typing-extensions", marker = "python_full_version >= '3.11'" },
-    { name = "zipp", marker = "python_full_version >= '3.11'" },
+    { name = "fsspec" },
+    { name = "typing-extensions" },
+    { name = "zipp" },
 ]
 
 [[package]]
@@ -704,7 +704,7 @@ name = "exceptiongroup"
 version = "1.3.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/50/79/66800aadf48771f6b62f7eb014e352e5d06856655206165d775e675a02c9/exceptiongroup-1.3.1.tar.gz", hash = "sha256:8b412432c6055b0b7d14c310000ae93352ed6754f70fa8f7c34141f91c4e3219", size = 30371, upload-time = "2025-11-21T23:01:54.787Z" }
 wheels = [
@@ -725,220 +725,16 @@ name = "flask"
 version = "3.1.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "blinker", marker = "python_full_version >= '3.12'" },
-    { name = "click", marker = "python_full_version >= '3.12'" },
-    { name = "itsdangerous", marker = "python_full_version >= '3.12'" },
-    { name = "jinja2", marker = "python_full_version >= '3.12'" },
-    { name = "markupsafe", marker = "python_full_version >= '3.12'" },
-    { name = "werkzeug", marker = "python_full_version >= '3.12'" },
+    { name = "blinker" },
+    { name = "click" },
+    { name = "itsdangerous" },
+    { name = "jinja2" },
+    { name = "markupsafe" },
+    { name = "werkzeug" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/26/00/35d85dcce6c57fdc871f3867d465d780f302a175ea360f62533f12b27e2b/flask-3.1.3.tar.gz", hash = "sha256:0ef0e52b8a9cd932855379197dd8f94047b359ca0a78695144304cb45f87c9eb", size = 759004, upload-time = "2026-02-19T05:00:57.678Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/7f/9c/34f6962f9b9e9c71f6e5ed806e0d0ff03c9d1b0b2340088a0cf4bce09b18/flask-3.1.3-py3-none-any.whl", hash = "sha256:f4bcbefc124291925f1a26446da31a5178f9483862233b23c0c96a20701f670c", size = 103424, upload-time = "2026-02-19T05:00:56.027Z" },
-]
-
-[[package]]
-name = "fmri-gym"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "gymnasium" },
-    { name = "h5py" },
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "pygame-ce" },
-    { name = "replay-state-gym" },
-    { name = "setuptools" },
-    { name = "sounddevice" },
-]
-
-[package.optional-dependencies]
-aigamestore = [
-    { name = "aigamestore-gym" },
-    { name = "replay-state-gym" },
-]
-ale = [
-    { name = "ale-py" },
-]
-all = [
-    { name = "aigamestore-gym" },
-    { name = "ale-py" },
-    { name = "arc3-gym", marker = "python_full_version >= '3.12'" },
-    { name = "baba-auto-gym" },
-    { name = "box2d" },
-    { name = "coom-gym" },
-    { name = "crafter-gym" },
-    { name = "gymnasium", extra = ["mujoco"] },
-    { name = "hidapi" },
-    { name = "minihack" },
-    { name = "minihack-levels" },
-    { name = "nle" },
-    { name = "pylsl" },
-    { name = "pyparallel" },
-    { name = "pyserial" },
-    { name = "pyside6-essentials" },
-    { name = "replay-state-gym" },
-    { name = "rushhour-gym" },
-    { name = "shimmy" },
-    { name = "stable-retro" },
-    { name = "supertuxkart-gym" },
-    { name = "tile-match-gym" },
-    { name = "vgdl-gym" },
-    { name = "vizdoom" },
-    { name = "vizdoom-gym" },
-]
-arc3 = [
-    { name = "arc3-gym", marker = "python_full_version >= '3.12'" },
-    { name = "replay-state-gym" },
-]
-baba = [
-    { name = "baba-gym" },
-    { name = "replay-state-gym" },
-]
-baba-auto = [
-    { name = "baba-auto-gym" },
-    { name = "replay-state-gym" },
-]
-box2d = [
-    { name = "box2d" },
-]
-coom = [
-    { name = "coom-gym" },
-    { name = "replay-state-gym" },
-    { name = "vizdoom-gym" },
-]
-crafter = [
-    { name = "crafter-gym" },
-]
-dbp = [
-    { name = "aigamestore-gym" },
-    { name = "baba-auto-gym" },
-    { name = "coom-gym" },
-    { name = "crafter-gym" },
-    { name = "minihack" },
-    { name = "minihack-levels" },
-    { name = "nle" },
-    { name = "replay-state-gym" },
-    { name = "rushhour-gym" },
-    { name = "supertuxkart-gym" },
-    { name = "vizdoom" },
-    { name = "vizdoom-gym" },
-]
-gui = [
-    { name = "pyside6-essentials" },
-]
-minihack = [
-    { name = "minihack" },
-    { name = "minihack-levels" },
-    { name = "nle" },
-    { name = "replay-state-gym" },
-]
-mujoco = [
-    { name = "gymnasium", extra = ["mujoco"] },
-]
-nethack = [
-    { name = "minihack-levels" },
-    { name = "nle" },
-    { name = "replay-state-gym" },
-]
-retro = [
-    { name = "stable-retro" },
-]
-rushhour = [
-    { name = "replay-state-gym" },
-    { name = "rushhour-gym" },
-]
-shimmy = [
-    { name = "shimmy" },
-]
-stk = [
-    { name = "supertuxkart-gym" },
-]
-tilematch = [
-    { name = "tile-match-gym" },
-]
-triggers = [
-    { name = "hidapi" },
-    { name = "pylsl" },
-    { name = "pyparallel" },
-    { name = "pyserial" },
-]
-vgdl = [
-    { name = "vgdl-gym" },
-]
-vizdoom = [
-    { name = "replay-state-gym" },
-    { name = "vizdoom" },
-    { name = "vizdoom-gym" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "import-linter", version = "2.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "import-linter", version = "2.16", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "pytest" },
-    { name = "pytest-timeout" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "aigamestore-gym", marker = "extra == 'aigamestore'", editable = "gym/aigamestore" },
-    { name = "ale-py", marker = "extra == 'ale'" },
-    { name = "arc3-gym", marker = "python_full_version >= '3.12' and extra == 'arc3'", editable = "gym/arc3" },
-    { name = "baba-auto-gym", marker = "extra == 'baba-auto'", editable = "gym/baba_auto" },
-    { name = "baba-gym", marker = "extra == 'baba'", editable = "gym/baba" },
-    { name = "box2d", marker = "extra == 'box2d'", specifier = ">=2.3.10" },
-    { name = "coom-gym", marker = "extra == 'coom'", editable = "gym/coom" },
-    { name = "crafter-gym", marker = "extra == 'crafter'", editable = "gym/crafter" },
-    { name = "fmri-gym", extras = ["dbp", "ale", "retro", "nethack", "vgdl", "arc3", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui"], marker = "extra == 'all'" },
-    { name = "fmri-gym", extras = ["vizdoom", "coom", "aigamestore", "crafter", "rushhour", "baba-auto", "minihack", "stk"], marker = "extra == 'dbp'" },
-    { name = "gymnasium" },
-    { name = "gymnasium", extras = ["mujoco"], marker = "extra == 'mujoco'" },
-    { name = "h5py" },
-    { name = "hidapi", marker = "extra == 'triggers'" },
-    { name = "minihack", marker = "extra == 'minihack'" },
-    { name = "minihack-levels", marker = "extra == 'minihack'", editable = "gym/minihack" },
-    { name = "minihack-levels", marker = "extra == 'nethack'", editable = "gym/minihack" },
-    { name = "nle", marker = "extra == 'minihack'", specifier = ">=1.3" },
-    { name = "nle", marker = "extra == 'nethack'", specifier = ">=1.3" },
-    { name = "numpy" },
-    { name = "pygame-ce" },
-    { name = "pylsl", marker = "extra == 'triggers'" },
-    { name = "pyparallel", marker = "extra == 'triggers'" },
-    { name = "pyserial", marker = "extra == 'triggers'" },
-    { name = "pyside6-essentials", marker = "extra == 'gui'", specifier = ">=6.6" },
-    { name = "replay-state-gym", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'aigamestore'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'arc3'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'baba'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'baba-auto'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'coom'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'minihack'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'nethack'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'rushhour'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'vizdoom'", editable = "gym/replay_state" },
-    { name = "rushhour-gym", marker = "extra == 'rushhour'", specifier = ">=0.8.0" },
-    { name = "setuptools", specifier = "<81" },
-    { name = "shimmy", marker = "extra == 'shimmy'" },
-    { name = "sounddevice" },
-    { name = "stable-retro", marker = "extra == 'retro'" },
-    { name = "supertuxkart-gym", marker = "extra == 'stk'", specifier = ">=0.1.5" },
-    { name = "tile-match-gym", marker = "extra == 'tilematch'" },
-    { name = "vgdl-gym", marker = "extra == 'vgdl'", editable = "gym/vgdl" },
-    { name = "vizdoom", marker = "extra == 'vizdoom'" },
-    { name = "vizdoom-gym", marker = "extra == 'coom'", editable = "gym/vizdoom" },
-    { name = "vizdoom-gym", marker = "extra == 'vizdoom'", editable = "gym/vizdoom" },
-]
-provides-extras = ["ale", "retro", "crafter", "baba", "baba-auto", "vgdl", "minihack", "nethack", "aigamestore", "arc3", "vizdoom", "coom", "rushhour", "stk", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui", "dbp", "all"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "import-linter", specifier = ">=2.15" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-timeout" },
-    { name = "ruff" },
 ]
 
 [[package]]
@@ -1375,11 +1171,11 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 dependencies = [
-    { name = "click", marker = "python_full_version < '3.11'" },
-    { name = "grimp", version = "3.18", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "rich", marker = "python_full_version < '3.11'" },
-    { name = "tomli", marker = "python_full_version < '3.11'" },
-    { name = "typing-extensions", marker = "python_full_version < '3.11'" },
+    { name = "click" },
+    { name = "grimp", version = "3.18", source = { registry = "https://pypi.org/simple" } },
+    { name = "rich" },
+    { name = "tomli" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/3c/81/1bb414f8c8bcd024499e91f112d317c36a86bc264da1fd43f9797fc2b7b0/import_linter-2.15.tar.gz", hash = "sha256:1da912bea5e172a82a3ce617b5543f75cf64dc0d8f4d9b46c5578b68ccb81590", size = 1405973, upload-time = "2026-09-04T14:47:56.097Z" }
 wheels = [
@@ -1395,9 +1191,9 @@ resolution-markers = [
     "python_full_version == '3.11.*'",
 ]
 dependencies = [
-    { name = "click", marker = "python_full_version >= '3.11'" },
-    { name = "grimp", version = "3.19", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "rich", marker = "python_full_version >= '3.11'" },
+    { name = "click" },
+    { name = "grimp", version = "3.19", source = { registry = "https://pypi.org/simple" } },
+    { name = "rich" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/f0/70/ac97afe41a04239a60c9d92fbe593294bf6501309d728af4a400e569d786/import_linter-2.16.tar.gz", hash = "sha256:c5bd0d38bdef46c7251120266b3bf72662bc8cd989a8fe461499936e12e8c6fa", size = 1405978, upload-time = "2026-11-06T13:48:21.617Z" }
 wheels = [
@@ -1436,7 +1232,7 @@ name = "jinja2"
 version = "3.1.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "markupsafe", marker = "python_full_version >= '3.12'" },
+    { name = "markupsafe" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz", hash = "sha256:0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d", size = 245115, upload-time = "2025-03-05T20:05:02.478Z" }
 wheels = [
@@ -1618,15 +1414,15 @@ resolution-markers = [
     "python_full_version < '3.11'",
 ]
 dependencies = [
-    { name = "contourpy", version = "1.3.2", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "cycler", marker = "python_full_version < '3.11'" },
-    { name = "fonttools", marker = "python_full_version < '3.11'" },
-    { name = "kiwisolver", marker = "python_full_version < '3.11'" },
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "packaging", marker = "python_full_version < '3.11'" },
-    { name = "pillow", marker = "python_full_version < '3.11'" },
-    { name = "pyparsing", marker = "python_full_version < '3.11'" },
-    { name = "python-dateutil", marker = "python_full_version < '3.11'" },
+    { name = "contourpy", version = "1.3.2", source = { registry = "https://pypi.org/simple" } },
+    { name = "cycler" },
+    { name = "fonttools" },
+    { name = "kiwisolver" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" } },
+    { name = "packaging" },
+    { name = "pillow" },
+    { name = "pyparsing" },
+    { name = "python-dateutil" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/63/1b/4be5be87d43d327a0cf4de1a56e86f7f84c89312452406cf122efe2839e6/matplotlib-3.10.9.tar.gz", hash = "sha256:fd66508e8c6877d98e586654b608a0456db8d7e8a546eb1e2600efd957302358", size = 34811233, upload-time = "2026-04-24T00:14:13.539Z" }
 wheels = [
@@ -1681,17 +1477,17 @@ resolution-markers = [
     "python_full_version == '3.11.*'",
 ]
 dependencies = [
-    { name = "contourpy", version = "1.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "contourpy", version = "1.3.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "contourpy", version = "1.4.0", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "cycler", marker = "python_full_version >= '3.11'" },
-    { name = "fonttools", marker = "python_full_version >= '3.11'" },
-    { name = "kiwisolver", marker = "python_full_version >= '3.11'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "cycler" },
+    { name = "fonttools" },
+    { name = "kiwisolver" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
     { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "packaging", marker = "python_full_version >= '3.11'" },
-    { name = "pillow", marker = "python_full_version >= '3.11'" },
-    { name = "pyparsing", marker = "python_full_version >= '3.11'" },
-    { name = "python-dateutil", marker = "python_full_version >= '3.11'" },
+    { name = "packaging" },
+    { name = "pillow" },
+    { name = "pyparsing" },
+    { name = "python-dateutil" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e7/c8/9aa712a0afb882649424dd8de8ad9aa6235e796e84c6052e8f6dc1598d0d/matplotlib-3.11.2.tar.gz", hash = "sha256:cec596316640f2b394b8f0daa0ea61a8eae82d017b620b9f202befb972a59ea4", size = 32660610, upload-time = "2026-09-11T19:05:31.214Z" }
 wheels = [
@@ -1797,6 +1593,210 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/98/b3/8e14f18a4d983697b6cb8b44b436dab9a4bc0dcb445e2ec45147e018a620/mujoco-3.13.0-cp313-cp313-manylinux_2_27_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:862cc7510639824d7740d39a408abc54300febd12432e5e56d52d6c93334cfe7", size = 19104285, upload-time = "2026-09-09T15:38:58.375Z" },
     { url = "https://files.pythonhosted.org/packages/e6/1d/a04b3d96ecd5ada2cf340ea68a163de610bfe4ec8929c4d3edcb9d9c8bb6/mujoco-3.13.0-cp313-cp313-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:3d0befa6869355a91b7bd452c71a98bc3f93bd94cb96c3f4eaae4172cc6a8975", size = 20379173, upload-time = "2026-09-09T15:39:01.31Z" },
     { url = "https://files.pythonhosted.org/packages/d2/b2/9e26281c4150fdde0fd9277891dd7655e674a118cdb15c4c137c53742968/mujoco-3.13.0-cp313-cp313-win_amd64.whl", hash = "sha256:101571a624e3cf2c2d4c7e08772d50973dc29863587b18f03b753f399538fe8d", size = 17232226, upload-time = "2026-09-09T15:39:03.845Z" },
+]
+
+[[package]]
+name = "neuroimagym"
+version = "0.2.0"
+source = { editable = "." }
+dependencies = [
+    { name = "gymnasium" },
+    { name = "h5py" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pygame-ce" },
+    { name = "replay-state-gym" },
+    { name = "setuptools" },
+    { name = "sounddevice" },
+]
+
+[package.optional-dependencies]
+aigamestore = [
+    { name = "aigamestore-gym" },
+    { name = "replay-state-gym" },
+]
+ale = [
+    { name = "ale-py" },
+]
+all = [
+    { name = "aigamestore-gym" },
+    { name = "ale-py" },
+    { name = "arc3-gym", marker = "python_full_version >= '3.12'" },
+    { name = "baba-auto-gym" },
+    { name = "box2d" },
+    { name = "coom-gym" },
+    { name = "crafter-gym" },
+    { name = "gymnasium", extra = ["mujoco"] },
+    { name = "hidapi" },
+    { name = "minihack" },
+    { name = "minihack-levels" },
+    { name = "nle" },
+    { name = "pylsl" },
+    { name = "pyparallel" },
+    { name = "pyserial" },
+    { name = "pyside6-essentials" },
+    { name = "replay-state-gym" },
+    { name = "rushhour-gym" },
+    { name = "shimmy" },
+    { name = "stable-retro" },
+    { name = "supertuxkart-gym" },
+    { name = "tile-match-gym" },
+    { name = "vgdl-gym" },
+    { name = "vizdoom" },
+    { name = "vizdoom-gym" },
+]
+arc3 = [
+    { name = "arc3-gym", marker = "python_full_version >= '3.12'" },
+    { name = "replay-state-gym" },
+]
+baba = [
+    { name = "baba-gym" },
+    { name = "replay-state-gym" },
+]
+baba-auto = [
+    { name = "baba-auto-gym" },
+    { name = "replay-state-gym" },
+]
+box2d = [
+    { name = "box2d" },
+]
+coom = [
+    { name = "coom-gym" },
+    { name = "replay-state-gym" },
+    { name = "vizdoom-gym" },
+]
+crafter = [
+    { name = "crafter-gym" },
+]
+dbp = [
+    { name = "aigamestore-gym" },
+    { name = "baba-auto-gym" },
+    { name = "coom-gym" },
+    { name = "crafter-gym" },
+    { name = "minihack" },
+    { name = "minihack-levels" },
+    { name = "nle" },
+    { name = "replay-state-gym" },
+    { name = "rushhour-gym" },
+    { name = "supertuxkart-gym" },
+    { name = "vizdoom" },
+    { name = "vizdoom-gym" },
+]
+gui = [
+    { name = "pyside6-essentials" },
+]
+minihack = [
+    { name = "minihack" },
+    { name = "minihack-levels" },
+    { name = "nle" },
+    { name = "replay-state-gym" },
+]
+mujoco = [
+    { name = "gymnasium", extra = ["mujoco"] },
+]
+nethack = [
+    { name = "minihack-levels" },
+    { name = "nle" },
+    { name = "replay-state-gym" },
+]
+retro = [
+    { name = "stable-retro" },
+]
+rushhour = [
+    { name = "replay-state-gym" },
+    { name = "rushhour-gym" },
+]
+shimmy = [
+    { name = "shimmy" },
+]
+stk = [
+    { name = "supertuxkart-gym" },
+]
+tilematch = [
+    { name = "tile-match-gym" },
+]
+triggers = [
+    { name = "hidapi" },
+    { name = "pylsl" },
+    { name = "pyparallel" },
+    { name = "pyserial" },
+]
+vgdl = [
+    { name = "vgdl-gym" },
+]
+vizdoom = [
+    { name = "replay-state-gym" },
+    { name = "vizdoom" },
+    { name = "vizdoom-gym" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "import-linter", version = "2.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "import-linter", version = "2.16", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "pytest" },
+    { name = "pytest-timeout" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aigamestore-gym", marker = "extra == 'aigamestore'", editable = "gym/aigamestore" },
+    { name = "ale-py", marker = "extra == 'ale'" },
+    { name = "arc3-gym", marker = "python_full_version >= '3.12' and extra == 'arc3'", editable = "gym/arc3" },
+    { name = "baba-auto-gym", marker = "extra == 'baba-auto'", editable = "gym/baba_auto" },
+    { name = "baba-gym", marker = "extra == 'baba'", editable = "gym/baba" },
+    { name = "box2d", marker = "extra == 'box2d'", specifier = ">=2.3.10" },
+    { name = "coom-gym", marker = "extra == 'coom'", editable = "gym/coom" },
+    { name = "crafter-gym", marker = "extra == 'crafter'", editable = "gym/crafter" },
+    { name = "gymnasium" },
+    { name = "gymnasium", extras = ["mujoco"], marker = "extra == 'mujoco'" },
+    { name = "h5py" },
+    { name = "hidapi", marker = "extra == 'triggers'" },
+    { name = "minihack", marker = "extra == 'minihack'" },
+    { name = "minihack-levels", marker = "extra == 'minihack'", editable = "gym/minihack" },
+    { name = "minihack-levels", marker = "extra == 'nethack'", editable = "gym/minihack" },
+    { name = "neuroimagym", extras = ["dbp", "ale", "retro", "nethack", "vgdl", "arc3", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui"], marker = "extra == 'all'" },
+    { name = "neuroimagym", extras = ["vizdoom", "coom", "aigamestore", "crafter", "rushhour", "baba-auto", "minihack", "stk"], marker = "extra == 'dbp'" },
+    { name = "nle", marker = "extra == 'minihack'", specifier = ">=1.3" },
+    { name = "nle", marker = "extra == 'nethack'", specifier = ">=1.3" },
+    { name = "numpy" },
+    { name = "pygame-ce" },
+    { name = "pylsl", marker = "extra == 'triggers'" },
+    { name = "pyparallel", marker = "extra == 'triggers'" },
+    { name = "pyserial", marker = "extra == 'triggers'" },
+    { name = "pyside6-essentials", marker = "extra == 'gui'", specifier = ">=6.6" },
+    { name = "replay-state-gym", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'aigamestore'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'arc3'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'baba'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'baba-auto'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'coom'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'minihack'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'nethack'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'rushhour'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'vizdoom'", editable = "gym/replay_state" },
+    { name = "rushhour-gym", marker = "extra == 'rushhour'", specifier = ">=0.8.0" },
+    { name = "setuptools", specifier = "<81" },
+    { name = "shimmy", marker = "extra == 'shimmy'" },
+    { name = "sounddevice" },
+    { name = "stable-retro", marker = "extra == 'retro'" },
+    { name = "supertuxkart-gym", marker = "extra == 'stk'", specifier = ">=0.1.5" },
+    { name = "tile-match-gym", marker = "extra == 'tilematch'" },
+    { name = "vgdl-gym", marker = "extra == 'vgdl'", editable = "gym/vgdl" },
+    { name = "vizdoom", marker = "extra == 'vizdoom'" },
+    { name = "vizdoom-gym", marker = "extra == 'coom'", editable = "gym/vizdoom" },
+    { name = "vizdoom-gym", marker = "extra == 'vizdoom'", editable = "gym/vizdoom" },
+]
+provides-extras = ["ale", "retro", "crafter", "baba", "baba-auto", "vgdl", "minihack", "nethack", "aigamestore", "arc3", "vizdoom", "coom", "rushhour", "stk", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui", "dbp", "all"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "import-linter", specifier = ">=2.15" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-timeout" },
+    { name = "ruff" },
 ]
 
 [[package]]
@@ -2128,10 +2128,10 @@ name = "pydantic"
 version = "2.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "annotated-types", marker = "python_full_version >= '3.12'" },
-    { name = "pydantic-core", marker = "python_full_version >= '3.12'" },
-    { name = "typing-extensions", marker = "python_full_version >= '3.12'" },
-    { name = "typing-inspection", marker = "python_full_version >= '3.12'" },
+    { name = "annotated-types" },
+    { name = "pydantic-core" },
+    { name = "typing-extensions" },
+    { name = "typing-inspection" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/6b/fb/6e44b63b26efea1cec48c26d8362313310202ef5ed6e7a52f1669e64e2cd/pydantic-2.14.0.tar.gz", hash = "sha256:8a51a7aaddd60f55566d1f07bdd87b92b463903f39a8f26b71a06314cd1548ae", size = 898613, upload-time = "2026-10-08T14:34:48.341Z" }
 wheels = [
@@ -2143,7 +2143,7 @@ name = "pydantic-core"
 version = "2.50.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version >= '3.12'" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/e6/6d/196e8c819e0e934f35a1a33b3530396feadb0af4ca38fe9f995249e55794/pydantic_core-2.50.0.tar.gz", hash = "sha256:84d2d38f7d163c4dec292f379e9de1960c661795442aca6c90d706436cb3749e", size = 513355, upload-time = "2026-10-08T14:30:58.245Z" }
 wheels = [
@@ -2442,10 +2442,10 @@ name = "requests"
 version = "2.34.2"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "certifi", marker = "python_full_version >= '3.12'" },
-    { name = "charset-normalizer", marker = "python_full_version >= '3.12'" },
-    { name = "idna", marker = "python_full_version >= '3.12'" },
-    { name = "urllib3", marker = "python_full_version >= '3.12'" },
+    { name = "certifi" },
+    { name = "charset-normalizer" },
+    { name = "idna" },
+    { name = "urllib3" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz", hash = "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed", size = 142856, upload-time = "2026-05-14T19:25:27.735Z" }
 wheels = [
@@ -2676,7 +2676,7 @@ name = "typing-inspection"
 version = "0.4.4"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "typing-extensions", marker = "python_full_version >= '3.12'" },
+    { name = "typing-extensions" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a3/26/b09b8010994eccc3c09092e6b34058f36a460eea2d4c3e8b910c695975a0/typing_inspection-0.4.4.tar.gz", hash = "sha256:547274fa6b0a561ccf549cc9524b999a578e737d015d8709d021f9d0d13bea47", size = 76928, upload-time = "2026-08-12T12:37:25.997Z" }
 wheels = [
@@ -2766,7 +2766,7 @@ name = "werkzeug"
 version = "3.1.9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
-    { name = "markupsafe", marker = "python_full_version >= '3.12'" },
+    { name = "markupsafe" },
 ]
 sdist = { url = "https://files.pythonhosted.org/packages/a4/34/4dd12fc8bb7d61c91467ec3efe415ffa7d5456f799954b40c5bbaeae470e/werkzeug-3.1.9.tar.gz", hash = "sha256:55ca7c70a75689be937aa27f8ff4b018f06ff4838fc73045560bf0f5a1291060", size = 940188, upload-time = "2026-09-27T18:33:41.637Z" }
 wheels = [

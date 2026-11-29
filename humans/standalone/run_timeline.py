@@ -6,7 +6,7 @@ display, the log format -- the run's ``pygame_events.jsonl`` holds what the run 
 sent and printed, and each block's ``game_events.jsonl`` what its game did. :func:`build_timeline`
 joins them once, in seconds from the trigger: screens, blocks, episodes, presses with the step
 each was given to, the scanner's pulses, the codes sent, what was printed, and the numbers a run
-is checked by. When the session was recorded (:mod:`.session_logger`), the recording on the
+is checked by. When the session was recorded (:mod:`.record`), the recording on the
 run's clock gives each key press the time its device sent it.
 The events table (:mod:`.events_table`) and the readable timeline (:mod:`.timeline_text`)
 are both written from it.
@@ -27,7 +27,7 @@ from typing import Any
 
 from ..inputs.keyboard import NAMES
 from ..save.logging import GAME_EVENTS_FILENAME, RUN_EVENTS_FILENAME, read_lines
-from .session_logger import recordings_of_run
+from .record import recordings_of_run
 from .key_codes import (
     EV_KEY, EV_SYN, EVDEV_AXES, EVDEV_BUTTONS, EVDEV_KEYS, HID_BUTTON_PAGE, HID_KEYBOARD_PAGE,
     KEY_NAME_OF_USAGE, SYN_DROPPED, evdev_code_of_windows_key,
@@ -58,7 +58,7 @@ class LogFormatError(ValueError):
 
 @dataclass(frozen=True, slots=True)
 class SessionRecording:
-    """The recording of a run's session (:mod:`.session_logger`) that covers the run."""
+    """The recording of a run's session (:mod:`.record`) that covers the run."""
 
     #: its name: its subject, session and start
     name: str

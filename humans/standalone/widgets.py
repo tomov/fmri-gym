@@ -1,23 +1,20 @@
-"""The Qt pieces the fmri-gym windows share: forms, key tables, buttons, the style.
+"""The Qt pieces the neuroimagym windows share: forms, buttons, the style.
 
 Qt rather than tkinter: the Tk that ships with uv's Python has no font
-rendering to speak of (Tk 9 without Xft), and an editor people avoid is an
-editor that does not replace hand-edited JSON. PySide6 rather than PyQt6
+rendering to speak of (Tk 9 without Xft). PySide6 rather than PyQt6
 because it is LGPL. Only the windows import this module, and they are
 imported only when a command opens one (:mod:`humans.standalone`).
 """
 
 from __future__ import annotations
 
-import contextlib
-import signal
-from typing import Any, Callable, Iterator, Sequence
+from typing import Any, Callable, Sequence
 
 from PySide6 import QtCore, QtGui, QtWidgets
 from PySide6.QtCore import Qt
 
 from ..inputs.control_names import ControlNames
-from .forms import Field, field_values, format_action, format_value, parse_action
+from .forms import Field, field_values, format_value
 
 
 #: Qt keys -> the key names used in ``keys`` (:class:`ControlNames`); letters and digits
@@ -49,37 +46,10 @@ def app() -> QtWidgets.QApplication:
     existing = QtWidgets.QApplication.instance()
     if existing is not None:
         return existing
-    made = QtWidgets.QApplication(["fmri-gym"])
+    made = QtWidgets.QApplication(["neuroimagym"])
     made.setStyle("Fusion")
     made.setStyleSheet(STYLE)
     return made
-
-
-@contextlib.contextmanager
-def closed_by_ctrl_c(app: QtWidgets.QApplication) -> Iterator[list[bool]]:
-    """Let Ctrl+C in the terminal close the editor; yields a list that is non-empty if it did.
-
-    Qt's event loop runs in C++, and Python only acts on a signal when it next
-    runs Python code -- which Qt may not do until the mouse moves. So the
-    handler quits the loop (every loop, a modal dialog's included), and a timer
-    runs a no-op often enough for Ctrl+C to act at once. The previous handler is
-    put back after, so Ctrl+C in the session that may follow behaves as before.
-    """
-    interrupted: list[bool] = []
-
-    def on_sigint(_signum: int, _frame: Any) -> None:
-        interrupted.append(True)
-        app.quit()
-
-    previous = signal.signal(signal.SIGINT, on_sigint)
-    tick = QtCore.QTimer()
-    tick.timeout.connect(lambda: None)
-    tick.start(200)
-    try:
-        yield interrupted
-    finally:
-        tick.stop()
-        signal.signal(signal.SIGINT, previous)
 
 
 def key_name(event: QtGui.QKeyEvent) -> str | None:
@@ -220,51 +190,6 @@ class Form(QtWidgets.QWidget):
         for key in self.as_lines & values.keys():
             values[key] = values[key].split("\n")
         return values
-
-
-class KeyTable(QtWidgets.QTableWidget):
-    """Editable rows of ``control combo -> action`` for one game phase."""
-
-    def __init__(self) -> None:
-        super().__init__(0, 2)
-        self.setHorizontalHeaderLabels(["control(s)   e.g. UP or LEFT+SPACE; blank = none held",
-                                        "action   e.g. 2 or [1,0,0]"])
-        self.horizontalHeader().setSectionResizeMode(QtWidgets.QHeaderView.ResizeMode.Stretch)
-        self.verticalHeader().hide()
-        self.setSelectionBehavior(QtWidgets.QAbstractItemView.SelectionBehavior.SelectRows)
-
-    def add_row(self, key: str = "", action: str = "") -> None:
-        row = self.rowCount()
-        self.insertRow(row)
-        self.setItem(row, 0, QtWidgets.QTableWidgetItem(key))
-        self.setItem(row, 1, QtWidgets.QTableWidgetItem(action))
-        self.setCurrentCell(row, 1 if key else 0)
-
-    def remove_selected(self) -> None:
-        if self.currentRow() >= 0:
-            self.removeRow(self.currentRow())
-
-    def set(self, keys: dict) -> None:
-        self.setRowCount(0)
-        for key, action in keys.items():
-            self.add_row(key, format_action(action))
-        self.setCurrentCell(-1, -1)
-
-    def get(self) -> dict:
-        """The game keys; a blank key is the no-key action, and an empty row is ignored.
-
-        :raises ValueError: if a key has no action.
-        """
-        self.setCurrentCell(-1, -1)  # closes a cell still being typed in, keeping its text
-        out = {}
-        for row in range(self.rowCount()):
-            key, action = (self.item(row, col).text().strip() for col in (0, 1))
-            if not key and not action:
-                continue
-            if not action:
-                raise ValueError(f"keys: {key.upper()} has no action")
-            out[key.upper()] = parse_action(action)
-        return out
 
 
 class KeyCapture(QtWidgets.QDialog):

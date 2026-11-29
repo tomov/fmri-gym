@@ -3,9 +3,9 @@ requires = ["setuptools>=64"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "fmri-gym"
-version = "0.1.0"
-description = "One fMRI experiment framework for (almost) any Gymnasium-compatible game."
+name = "neuroimagym"
+version = "0.2.0"
+description = "Video games as neuroimaging tasks: any Gymnasium environment in fMRI, MEG or EEG, recorded to the frame, replayed exactly, playable by AI agents."
 readme = "README.md"
 # nle>=1.3 needs >=3.10. The ceiling is what the backends ship wheels for, and
 # uv/pip pick the newest interpreter a project allows: nle and box2d have no
@@ -38,7 +38,7 @@ retro = ["stable-retro"]
 crafter = ["crafter-gym"]
 baba = ["baba-gym", "replay-state-gym"]
 # Baba Is Auto: Baba Is You's levels on the baba-is-auto C++ engine, compiled at install time from the
-# external/baba_auto checkout (README "External checkouts"; needs a C++17
+# external/baba_auto checkout (docs/setup/install.md; needs a C++17
 # compiler and python3-dev).
 baba_auto = ["baba-auto-gym", "replay-state-gym"]
 vgdl = ["vgdl-gym"]  # the games come from the external/vgdl checkout (language_and_experience)
@@ -50,7 +50,7 @@ nethack = ["nle>=1.3", "minihack-levels", "replay-state-gym"]
 # The ten browser games as a gym env, from gym/aigamestore (see tool.uv.sources).
 aigamestore = ["aigamestore-gym", "replay-state-gym"]
 # ARC-AGI-3 games, run offline by the arc-agi toolkit (Python >= 3.12), from gym/arc3 (see
-# tool.uv.sources). The games' files are fetched once (README "ARC-AGI-3 games").
+# tool.uv.sources). The games' files are fetched once (configs/curricula/arc3/common/README.md).
 arc3 = ["arc3-gym; python_version >= '3.12'", "replay-state-gym"]
 vizdoom = ["vizdoom", "vizdoom-gym", "replay-state-gym"]
 # COOM scenarios as a gym env, from gym/coom (see tool.uv.sources). Needs the
@@ -68,48 +68,34 @@ box2d = ["box2d>=2.3.10"]
 mujoco = ["gymnasium[mujoco]"]  # run with MUJOCO_GL=egl headless
 shimmy = ["shimmy"]  # old-`gym` envs via "legacy_gym": true
 tilematch = ["tile-match-gym"]  # display + logging only
-# MEG/EEG trigger backends (README "Triggers"): `triggers.backend` lsl / serial / parallel / hid.
+# MEG/EEG trigger backends (docs/rig/triggers.md): `triggers.backend` lsl / serial / parallel / hid.
 triggers = ["pylsl", "pyserial", "pyparallel", "hidapi"]
-# The windows: rig-setup and session-editor. Essentials is the widgets half of PySide6 (LGPL),
+# The neuroimagym rig window. Essentials is the widgets half of PySide6 (LGPL),
 # without the WebEngine/3D add-ons, which would triple the download.
 gui = ["PySide6-Essentials>=6.6"]
 
-# The DBP picks (docs/DBP_FINAL_LIST.md). Not installable from an index and
+# The DBP picks (configs/BC/DBP_FINAL_LIST.md). Not installable from an index and
 # therefore not listed: craftium (prebuilt wheel on its GitHub releases) and
-# the VGDL games (a repo checkout on PYTHONPATH; see README "Running VGDL games").
+# the VGDL games (the vgdl extra, on the external/vgdl checkout; configs/curricula/vgdl/common/README.md).
 dbp = [
-    "fmri-gym[vizdoom,coom,aigamestore,crafter,rushhour,baba_auto,minihack,stk]",
+    "neuroimagym[vizdoom,coom,aigamestore,crafter,rushhour,baba_auto,minihack,stk]",
 ]
 all = [
-    "fmri-gym[dbp,ale,retro,nethack,vgdl,arc3,box2d,mujoco,shimmy,tilematch,triggers,gui]",
+    "neuroimagym[dbp,ale,retro,nethack,vgdl,arc3,box2d,mujoco,shimmy,tilematch,triggers,gui]",
 ]
 
 [project.scripts]
-fmri-play = "fmri_play:main"
-# A rig file, in a form (the `gui` extra): how this rig plays every run; with --measure,
-# measure the rig, making its rig file first if it has none. Not a run: it plays no curriculum.
-rig-setup = "humans.standalone.rig_setup.cli:main"
-# Sessions and their runs' configs (the `gui` extra). Separate from fmri-play, which
-# only ever plays one run: a session is played by running its script.
-session-editor = "humans.standalone:session_editor_main"
-# The next free session number for a subject: a session script's first line, so
-# all of its runs land in one session. Nothing else reads the disk for a number.
-fmri-ses = "humans.standalone.session_script:fmri_ses_main"
-# The game controller plugged in: calibrate it (each run with that controller reads
-# its newest calibration), see what it sends, and tune how its stick axes are read.
-gamepad-calibration = "humans.standalone.gamepad_calibration:main"
-# A behavioural BIDS dataset made from the runs' logs, by hand: one events table per run, and
-# each run's timeline in words.
-bids-from-logs = "humans.standalone.bids_from_logs:main"
-# A session's own recording, beside whatever it runs: the rig's input devices read from the OS
-# with the OS's own time, its marks and the clock. start, mark, stop.
-session-logger = "humans.standalone.session_logger:main"
+# One command, a subcommand per tool (humans/standalone/cli.py): `neuroimagym play` plays one
+# run; rig, gamepad, next-session, record and parse-logs are the tools around a run, which
+# the run never imports. `neuroimagym` alone lists them.
+neuroimagym = "humans.standalone.cli:main"
+# The same command under a shorter name.
+nigym = "humans.standalone.cli:main"
 
 [tool.setuptools]
 packages = ["humans", "humans.adapters", "humans.config", "humans.inputs", "humans.keymaps",
             "humans.outputs", "humans.save", "humans.standalone",
-            "humans.standalone.rig_setup", "humans.standalone.session_logger", "humans.sync"]
-py-modules = ["fmri_play"]
+            "humans.standalone.rig_setup", "humans.standalone.record", "humans.sync"]
 
 # `uv sync` installs the `dev` group by default, so every checkout can run the
 # tests and the linter without naming an extra; `--no-dev` leaves them out.
@@ -149,7 +135,7 @@ arc3-gym = { path = "gym/arc3", editable = true }
 replay-state-gym = { path = "gym/replay_state", editable = true }
 vizdoom-gym = { path = "gym/vizdoom", editable = true }
 
-# Who may import whom (docs/DEPENDENCIES.md), checked by `lint-imports` in CI. The gym/
+# Who may import whom (docs/contributing/architecture.md), checked by `lint-imports` in CI. The gym/
 # packages are read from their folders, so run it as
 # PYTHONPATH="$(printf '%s:' gym/*/)" uv run lint-imports
 # Type-hint imports count like any other.
@@ -166,15 +152,15 @@ name = "humans's layers: each imports only the ones below it"
 type = "layers"
 containers = ["humans"]
 layers = [
-    "standalone", "run", "popup", "config", "adapters", "keymaps | outputs", "sync | inputs",
-    "save",
+    "standalone", "play", "run", "popup", "config", "adapters", "keymaps | outputs",
+    "sync | inputs", "save",
 ]
 
 [[tool.importlinter.contracts]]
 name = "Only the adapters import a game engine or a gym/ package"
 type = "forbidden"
 source_modules = [
-    "humans.standalone", "humans.run", "humans.popup", "humans.config",
+    "humans.standalone", "humans.play", "humans.run", "humans.popup", "humans.config",
     "humans.keymaps", "humans.outputs", "humans.save", "humans.sync", "humans.inputs",
 ]
 forbidden_modules = [

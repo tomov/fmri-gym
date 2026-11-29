@@ -355,7 +355,7 @@ def _measure_triggers(rig_measurement: RigMeasurement, summary: dict, arrays: di
     pulses = t.sync.mode == "wait"
     if not (t.enabled or pulses):
         tests["triggers"] = Verdict("not run", "this rig sends no codes and waits for no "
-                                               "scanner (rig-setup, Triggers step)")
+                                               "scanner (neuroimagym rig, Triggers step)")
         return
     if t.enabled:
         def on_send(label: str, value: int, number: int, total: int) -> None:
@@ -457,7 +457,8 @@ def _measure_controls(rig_measurement: RigMeasurement, summary: dict, arrays: di
     controllers = _controllers(rig_measurement.inputs)
     if not controllers and not rig.response_keys:
         tests["controls"] = Verdict("not run", "this rig lists no controller and types no "
-                                               "response keys (rig-setup, Response devices step)")
+                                               "response keys (neuroimagym rig, Response devices "
+                                               "step)")
         return
     summary["devices"] = input_devices()
     summary["inputs"] = rig_measurement.inputs.status()
@@ -600,7 +601,7 @@ def _measure_photodiode(rig_measurement: RigMeasurement, summary: dict, arrays: 
                    n=settings.flashes, on_ms=settings.flash_on_ms,
                    gap_ms=list(settings.flash_gap_ms), corner=patch.corner, patch_px=patch.size_px)
     if readout == "none":
-        tests["photodiode"] = Verdict("not run", "the rig has no photodiode (rig-setup, "
+        tests["photodiode"] = Verdict("not run", "the rig has no photodiode (neuroimagym rig, "
                                                  "Rig measurement equipment step)")
         if not clicks:
             return
@@ -915,8 +916,8 @@ def lsl_probe(timeout: float = 3.0) -> str:
         import pylsl
     except ImportError:
         return "pylsl not installed (pip install pylsl)"
-    source = f"fmri_gym_check_{os.getpid()}"
-    outlet = pylsl.StreamOutlet(pylsl.StreamInfo("fmri_gym_check", "Markers", 1, 0,
+    source = f"neuroimagym_check_{os.getpid()}"
+    outlet = pylsl.StreamOutlet(pylsl.StreamInfo("neuroimagym_check", "Markers", 1, 0,
                                                  "int32", source))
     inlet = _lsl_inlet(source, timeout)
     if inlet is None:

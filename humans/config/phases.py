@@ -3,8 +3,8 @@
 A curriculum's JSON is read once, at load (:class:`~humans.config.curriculum.Curriculum`),
 and each phase becomes the object of its ``type``. Each class states its fields'
 defaults in one place, its ``from_dict``, and what a phase of its type must
-look like in its ``problems``, which the editor's Check and the load share, so
-a wrong value is refused before the window opens and never read as a default.
+look like in its ``problems``, which the load runs, so a wrong value is refused
+before the window opens and never read as a default.
 
 Every phase keeps the JSON it was read from as ``spec``: the manifest records
 it, a resumed run compares it, and a game phase's adapter reads its backend's

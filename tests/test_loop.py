@@ -69,7 +69,7 @@ def test_loop_resumes_a_curriculum_played_to_its_end(tmp_path):
 def test_loop_without_duration_is_refused(tmp_path):
     config = write_curriculum(CURRICULUM, tmp_path / "loop.json")
     done = subprocess.run(
-        [sys.executable, "fmri_play.py", "--curriculum", str(config), "--subject", "sub-test",
+        [sys.executable, "-m", "humans.play", "--curriculum", str(config), "--subject", "sub-test",
          "--ses", "1", "--run", "1", "--rig", "configs/examples/rigs/laptop.json", "--loop",
          "--dummy-trigger"],
         cwd=REPO, capture_output=True, text=True, timeout=60,

@@ -1,4 +1,4 @@
-"""``gamepad-calibration``: calibrate a controller, see what it sends, and tune how it is read.
+"""``neuroimagym gamepad``: calibrate a controller, see what it sends, and tune how it is read.
 
 A stick axis rests off centre, travels further one way than the other, and moves its centre
 between sessions, so each is measured on the rig it is used on. :func:`calibrate` measures every
@@ -23,7 +23,7 @@ from collections import deque
 from dataclasses import replace
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Callable, NamedTuple
+from typing import Any, Callable, NamedTuple, Sequence
 
 import pygame
 
@@ -620,7 +620,7 @@ class _Scope:
         :param kinds: the kinds of controller to look for
             (:data:`humans.inputs.CONTROLLER_CLASSES_BY_NAME`).
         """
-        self.canvas = _Canvas("gamepad-calibration")
+        self.canvas = _Canvas("neuroimagym gamepad")
         font = "Menlo,Monaco,monospace"
         self.f_big, self.f, self.f_sm = (pygame.font.SysFont(font, n) for n in (17, 13, 11))
         self.kinds = kinds
@@ -885,15 +885,28 @@ _ACTIONS: dict[str, Callable[[_Scope], None]] = {
 }
 
 
-def main() -> None:
-    """``gamepad-calibration [--rig <rig file>]``."""
+def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
+    """The command line: the rig whose controllers to look for. Builds nothing else.
+
+    :param prog: the command's name in its usage line; the program's own by default.
+    """
     p = argparse.ArgumentParser(
-        description="Calibrate the controller plugged in, see what it sends and what fmri-gym "
-                    "makes of it, and tune how its stick axes are read, with the buttons along "
+        prog=prog, description="Calibrate the controller plugged in, see what it sends and "
+                    "what neuroimagym makes of it, and tune how its stick axes are read, with the "
+                    "buttons along "
                     "the top. Calibrations are kept in " + os.fspath(calibrations_dir()))
     p.add_argument("--rig", default=None, metavar="RIG.json",
                    help='the rig file whose "inputs" to look for (default: any controller)')
-    rig = p.parse_args().rig
+    return p
+
+
+def main(argv: Sequence[str] | None = None, prog: str | None = None) -> None:
+    """Calibrate the controller plugged in, of the rig's kinds when ``--rig`` names one.
+
+    :param argv: the command line; the process's by default.
+    :param prog: the command's name in its usage line and errors.
+    """
+    rig = build_parser(prog).parse_args(argv).rig
     input_device_names = RigConfig.open(rig).inputs if rig else tuple(CONTROLLER_CLASSES_BY_NAME)
     _Scope(tuple(n for n in input_device_names if n in CONTROLLER_CLASSES_BY_NAME)).loop()
 

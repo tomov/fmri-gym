@@ -1,4 +1,4 @@
-"""``rig-setup``: a rig's file, made, checked and changed in its form, and the rig measured.
+"""``neuroimagym rig``: a rig's file, made, checked and changed in its form, and the rig measured.
 
 It is not a run and plays no curriculum. **The rig file** (:mod:`humans.config.rig`, one per
 rig) says what software cannot see: the site and rig, the PI, the monitor or projector, the
@@ -7,10 +7,10 @@ its file: when it is missing or invalid, the form opens to fill it in first
 (:func:`ensure_rig`); a rig whose file says nothing of its triggers is asked for them, and the
 answer is saved in the rig file: no rig measurement is anyone's default::
 
-    rig-setup [--rig <rig file>]                    # the form; without --rig, pick a rig
-    rig-setup --rig <rig file> --measure [--long] [--measurements <names>]
-    rig-setup report <rig measurement folder>...    # re-file rig measurements already run
-    rig-setup pool data/ /mnt/siteB/data/ --out rigmeasurements.tsv
+    neuroimagym rig [--rig <rig file>]                    # the form; without --rig, pick a rig
+    neuroimagym rig --rig <rig file> --measure [--long] [--measurements <names>]
+    neuroimagym rig report <rig measurement folder>...    # re-file rig measurements already run
+    neuroimagym rig pool data/ /mnt/siteB/data/ --out rigmeasurements.tsv
 """
 
 from __future__ import annotations
@@ -55,13 +55,13 @@ def prepare(rig: rig_file.RigConfig) -> tuple[rig_file.RigConfig, str | None]:
 
 
 def _ask_triggers(rig: rig_file.RigConfig) -> rig_file.RigConfig:
-    """The rig once its file has trigger settings, chosen in rig-config's Triggers step.
+    """The rig once its file has trigger settings, chosen in the form's Triggers step.
 
     :raises ValueError: with no screen for the form, or when it is cancelled.
     """
     where = rig.path
-    fix = (f'{where} has no "triggers": set them with rig-config --rig {where} or in the '
-           "file, or in the form a rig measurement opens")
+    fix = (f'{where} has no "triggers": set them with neuroimagym rig --rig {where} or in '
+           "the file, or in the form a rig measurement opens")
     if not can_show_form():
         raise ValueError(f"rig measurement: {fix}; there is no screen here for the form")
     from .window import fill_rig
@@ -148,10 +148,13 @@ def can_show_form() -> bool:
                                            or os.environ.get("WAYLAND_DISPLAY"))
 
 
-def main(argv: Sequence[str] | None = None) -> None:
-    """``rig-setup``: the form, the measurement, or ``report`` / ``pool`` (the module docstring)."""
+def build_parser(prog: str | None = None) -> argparse.ArgumentParser:
+    """The command line: the form, the measurement, or ``report`` / ``pool``. Builds nothing else.
+
+    :param prog: the command's name in its usage line; the program's own by default.
+    """
     p = argparse.ArgumentParser(
-        prog="rig-setup", description="Make, check or change a rig file in a form, or measure "
+        prog=prog, description="Make, check or change a rig file in a form, or measure "
         "the rig (--measure), making its file first when it is missing or invalid. report and "
         "pool re-file and stack the rig measurements already filed.")
     p.add_argument("--rig", help="the rig file, e.g. configs/<team>/rigs/<rig>.json; made when "
@@ -169,10 +172,21 @@ def main(argv: Sequence[str] | None = None) -> None:
     f = sub.add_parser("report", help="re-file rig measurements already run: their reports and the "
                                       "data root's rigmeasurements.tsv, with this version")
     f.add_argument("folders", nargs="+", help="rig measurement folders")
-    f.add_argument("--data-root", default="data")
+    f.add_argument("--data-root", default="data",
+                   help="the data root whose rigmeasurements.tsv to write (default: data)")
     q = sub.add_parser("pool", help="stack every rig measurement under the roots into one table")
-    q.add_argument("roots", nargs="+")
+    q.add_argument("roots", nargs="+", help="data roots to look for rig measurements in")
     q.add_argument("--out", help="file to write (default: stdout)")
+    return p
+
+
+def main(argv: Sequence[str] | None = None, prog: str | None = None) -> None:
+    """The form, the measurement, or ``report`` / ``pool`` (the module docstring).
+
+    :param argv: the command line; the process's by default.
+    :param prog: the command's name in its usage line and errors.
+    """
+    p = build_parser(prog)
     args = p.parse_args(argv)
     if args.command == "report":
         _refile(args.folders, args.data_root)

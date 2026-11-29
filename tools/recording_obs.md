@@ -1,14 +1,14 @@
 # Local OBS comparison
 
-This is an experimental controller, independent of the fmri-gym experiment loop.
+This is an experimental controller, independent of the neuroimagym experiment loop.
 Requires OBS 28+ on X11, `xprop`, `pactl`, and Python with `websocket-client`. Protocol/source
 settings are based on OBS 30.0.2; actual recording must be validated on the machine.
 
 Prepare a **new** private configuration directory (does not launch OBS):
 
 ```bash
-python tools/recording_obs.py --state /tmp/fmri-obs-test prepare \
-  --output /tmp/fmri-obs-recordings --width 640 --height 480 --fps 60
+python tools/recording_obs.py --state /tmp/neuroimagym-obs-test prepare \
+  --output /tmp/neuroimagym-obs-recordings --width 640 --height 480 --fps 60
 ```
 
 Run the printed `launch_command` separately. It uses `XDG_CONFIG_HOME`, creates no
@@ -18,8 +18,8 @@ it is not passed on the command line or printed. OBS listens on its usual networ
 interfaces, with authentication required; the controller connects only to loopback.
 
 Open the game's 640×480 window and route **only that process** to a dedicated Pulse
-sink named `fmri_gym_record_validation` in the examples below. Names must be
-`fmri_gym_record` or `fmri_gym_record_<suffix>`. This script does not
+sink named `neuroimagym_record_validation` in the examples below. Names must be
+`neuroimagym_record` or `neuroimagym_record_<suffix>`. This script does not
 create that sink or change audio routing. Check the sink's streams separately.
 If playback is looped to speakers, use the same route in baseline/PyAV comparisons.
 
@@ -30,8 +30,8 @@ game stream against `pactl --format=json list sink-inputs` and the sink index.
 For this PipeWire 1.0.5 machine, launch only the game process with both variables:
 
 ```bash
-PIPEWIRE_NODE=fmri_gym_record_validation \
-PULSE_SINK=fmri_gym_record_validation python your_game_command.py
+PIPEWIRE_NODE=neuroimagym_record_validation \
+PULSE_SINK=neuroimagym_record_validation python your_game_command.py
 ```
 
 `PIPEWIRE_NODE` selects the ALSA PipeWire target; `PULSE_SINK` covers Pulse clients
@@ -45,12 +45,12 @@ Verify recorded audio is nonzero before accepting a run.
 This controller validates the monitor's identity, not the game's actual routing.
 
 ```bash
-python tools/recording_obs.py --state /tmp/fmri-obs-test setup \
-  --window-id 0x123456 --title 'fmri-gym Recording Validation' \
-  --sink-monitor fmri_gym_record_validation.monitor
-python tools/recording_obs.py --state /tmp/fmri-obs-test start
-python tools/recording_obs.py --state /tmp/fmri-obs-test stat --count 20 --interval 1
-python tools/recording_obs.py --state /tmp/fmri-obs-test stop
+python tools/recording_obs.py --state /tmp/neuroimagym-obs-test setup \
+  --window-id 0x123456 --title 'neuroimagym Recording Validation' \
+  --sink-monitor neuroimagym_record_validation.monitor
+python tools/recording_obs.py --state /tmp/neuroimagym-obs-test start
+python tools/recording_obs.py --state /tmp/neuroimagym-obs-test stat --count 20 --interval 1
+python tools/recording_obs.py --state /tmp/neuroimagym-obs-test stop
 ```
 
 Replace the window ID with the live game's ID. Selection uses **only this XID**,
@@ -88,7 +88,7 @@ Python API (import from this file):
 prepare(state_dir, output_dir, width=640, height=480, fps=60)
 # Launch the returned launch_args with launch_env merged into os.environ.
 with OBSClient(state_dir) as obs:
-    obs.setup_sources(window_id, title, 'fmri_gym_record_validation.monitor')
+    obs.setup_sources(window_id, title, 'neuroimagym_record_validation.monitor')
     before = obs.stats()
     obs.start()  # waits for OBS_WEBSOCKET_OUTPUT_STARTED
     try:

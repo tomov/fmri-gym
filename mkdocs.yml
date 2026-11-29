@@ -1,0 +1,147 @@
+# The documentation website, built from the Markdown files in docs/.
+# Preview it on your computer:  uvx --with mkdocs-material --with mkdocs-print-site-plugin --with mkdocs-git-revision-date-localized-plugin mkdocs serve
+# Build the HTML and PDF versions:  ./build_docs.sh
+site_name: NeuroimaGym
+site_description: "Video games as neuroimaging tasks: any Gymnasium environment in fMRI, MEG or EEG, recorded to the frame, replayed exactly, playable by AI agents."
+repo_url: https://github.com/hyruuk/neuroimagym
+edit_uri: edit/main/docs/
+docs_dir: docs
+# The figures' TikZ sources: tools/docs_images.py makes the SVG files the pages show.
+exclude_docs: |
+  images/src/
+strict: true
+
+theme:
+  name: material
+  icon:
+    logo: material/brain
+  features:
+    # The sections of the site as tabs, each with its pages in the left column
+    - navigation.tabs
+    - navigation.tabs.sticky
+    - navigation.sections
+    - navigation.indexes
+    - navigation.top
+    - navigation.footer
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.tabs.link
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: indigo
+      accent: indigo
+      toggle: {icon: material/brightness-7, name: Dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: indigo
+      accent: indigo
+      toggle: {icon: material/brightness-4, name: Light mode}
+
+plugins:
+  - search
+  # Each page says when it last changed, from git; a page not committed yet says today.
+  - git-revision-date-localized:
+      type: date
+      fallback_to_build_date: true
+  # Works from a folder opened with a browser, with no server (only for ./build_docs.sh)
+  - offline:
+      enabled: !ENV [OFFLINE, false]
+  # Every page on one page, print_page.html, which ./build_docs.sh prints to the PDF. Keep it last.
+  - print-site:
+      add_to_navigation: false
+      add_cover_page: true
+      add_table_of_contents: true
+      toc_depth: 2
+      enumerate_headings: false
+      add_full_urls: false
+      print_page_title: neuroimagym documentation
+
+extra_css:
+  - stylesheets/print.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc: {permalink: true}
+  - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tasklist: {custom_checkbox: true}
+  - pymdownx.tabbed: {alternate_style: true}
+
+nav:
+  - Home: index.md
+  - Overview:
+      - What it is: overview/what-it-is.md
+      - Features: overview/features.md
+      - How it works: overview/how-it-works.md
+      - Rules for reliable data: overview/rules.md
+  - Get started:
+      - Installation: setup/install.md
+      - Your first run: tutorial/first-run.md
+  - The rig:
+      - The rig file: rig/rig-file.md
+      - Making a rig file: rig/make-a-rig.md
+      - Measuring the rig: rig/measure-the-rig.md
+      - Controllers and calibration: rig/controllers.md
+      - Triggers and sync: rig/triggers.md
+  - Curricula (Runs):
+      - Curricula: sessions/curricula.md
+      - What happens in a run: sessions/what-happens-in-a-run.md
+      - Curriculum format: reference/curriculum.md
+  - Sessions:
+      - Session scripts: sessions/session-scripts.md
+      - Running a session: sessions/run-a-session.md
+      - The session recording: sessions/recording.md
+      - Eye tracking: sessions/eye-tracking.md
+      - Session launchers: sessions/launchers.md
+  - Data:
+      - Output and data format: data/output.md
+      - From the logs to BIDS: data/parse-logs.md
+      - Replay and savestates: data/replay.md
+      - Timing: data/timing.md
+  - Backends and models:
+      - backends/index.md
+      - Gymnasium: backends/gym.md
+      - Atari (ALE): backends/ale.md
+      - stable-retro: backends/retro.md
+      - Crafter: backends/crafter.md
+      - MiniHack: backends/minihack.md
+      - NetHack: backends/nethack.md
+      - ViZDoom: backends/vizdoom.md
+      - COOM: backends/coom.md
+      - VGDL: backends/vgdl.md
+      - Baba Is AI: backends/baba.md
+      - Baba Is Auto: backends/baba_auto.md
+      - Rush Hour: backends/rushhour.md
+      - AI GameStore: backends/aigamestore.md
+      - ARC-AGI-3: backends/arc3.md
+      - SuperTuxKart: backends/stk.md
+      - Playing with a model: agents/models.md
+  - Reference:
+      - Commands: reference/cli.md
+      - The configs folder: reference/configs-layout.md
+      - Glossary: reference/glossary.md
+      - Troubleshooting: troubleshooting.md
+  - Contributing:
+      - contributing/index.md
+      - Architecture: contributing/architecture.md
+      - Adding a backend: contributing/add-a-backend.md
+      - Tests and CI: contributing/testing.md
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn

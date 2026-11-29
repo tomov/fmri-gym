@@ -16,6 +16,7 @@ import json
 import math
 import os
 import re
+import sys
 import time
 from dataclasses import dataclass
 from datetime import datetime
@@ -196,8 +197,17 @@ def _made(value: Any, where: str) -> datetime:
 
 def calibrations_dir() -> Path:
     """Where this machine's calibrations are kept, one file per controller per measurement."""
-    base = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
-    return Path(base).expanduser() / "fmri-gym" / "pads"
+    return _config_home() / "neuroimagym" / "pads"
+
+
+def _former_calibrations_dir() -> Path:
+    """Where versions before 0.2.0 kept the calibrations: read when :func:`calibrations_dir`
+    has none of a controller's."""
+    return _config_home() / "fmri-gym" / "pads"
+
+
+def _config_home() -> Path:
+    return Path(os.environ.get("XDG_CONFIG_HOME") or "~/.config").expanduser()
 
 
 def read(path: Path) -> ControllerCalibration:
@@ -218,15 +228,25 @@ def read(path: Path) -> ControllerCalibration:
 def newest(device: str) -> tuple[Path, ControllerCalibration] | None:
     """The newest calibration file of ``device`` in :func:`calibrations_dir`, by file time,
     and its contents; or None. Only that file is read: older ones, and other devices', are not.
+    When that folder has none of the device's, the folder of versions before 0.2.0 is read
+    instead, and the console says so.
 
     :raises CalibrationError: when that file is malformed.
     """
+    path = _newest_file_of_device(calibrations_dir(), device)
+    if path is None:
+        path = _newest_file_of_device(_former_calibrations_dir(), device)
+        if path is not None:
+            print(f"calibration: {device!r} is read through {path}, in the folder of versions "
+                  f"before 0.2.0; move its files to {calibrations_dir()}", file=sys.stderr)
+    return None if path is None else (path, read(path))
+
+
+def _newest_file_of_device(folder: Path, device: str) -> Path | None:
+    """The newest calibration file of ``device`` in ``folder``, by file time; or None."""
     files_of_device = [(path.stat().st_mtime_ns, path.name, path)
-                       for path in calibrations_dir().glob(f"{_slug(device)}_*.json")]
-    if not files_of_device:
-        return None
-    _, _, path = max(files_of_device)
-    return path, read(path)
+                       for path in folder.glob(f"{_slug(device)}_*.json")]
+    return max(files_of_device)[2] if files_of_device else None
 
 
 def _slug(name: str) -> str:

@@ -46,9 +46,9 @@ def _actions() -> list[list[bool]]:
 
 _ACTIONS = _actions()
 
-#: fmri-gym's ``external/coom``; this file is ``gym/coom/coom_gym/env.py``.
+#: neuroimagym's ``external/coom``; this file is ``gym/coom/coom_gym/env.py``.
 _DEFAULT_REPO = Path(__file__).resolve().parents[3] / "external" / "coom"
-_CLONE = "git submodule update --init external/coom  (a submodule of fmri-gym)"
+_CLONE = "git submodule update --init external/coom  (a submodule of neuroimagym)"
 
 
 def _configure_audio(game: Any, *, enabled: bool, efx: bool) -> None:
@@ -93,7 +93,7 @@ class COOMEnv(gym.Env):
     :param scenario: directory name under ``COOM/env/scenarios`` (``pitfall``,
         ``chainsaw``, ...).
     :param repo: the TTomilin/COOM checkout. Defaults to ``external/coom``
-        under the fmri-gym root.
+        under the neuroimagym root.
     :param task: WAD variant inside the scenario (default ``default``; some
         scenarios ship ``hard``, ``blue``, ``red``, ...).
     :param seed: seed applied before the game is initialised.

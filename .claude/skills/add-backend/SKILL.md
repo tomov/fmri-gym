@@ -1,6 +1,6 @@
 ---
 name: add-backend
-description: Add a new game engine (backend) to fmri-gym, or wrap a game that has no Gymnasium env: the adapter, the gym/ package, the config, the pyproject extra, the tests row, and the traps that make a backend look fine and replay wrong. Use when asked to add, port or wire up a game.
+description: Add a new game engine (backend) to NeuroimaGym, or wrap a game that has no Gymnasium env: the adapter, the gym/ package, the config, the pyproject extra, the tests row, and the traps that make a backend look fine and replay wrong. Use when asked to add, port or wire up a game.
 ---
 
 # Adding a backend
@@ -22,9 +22,9 @@ Then play it, through the suite and by hand:
 
 ```bash
 uv run pytest --backend <BACKEND>
-uv run fmri-play --subject sub-test --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json \
+uv run nigym play --subject sub-test --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json \
     --curriculum configs/curricula/<BACKEND>/levels/<GAME>.json
-uv run ruff check humans fmri_play.py agents tests
+uv run ruff check humans agents tests
 PYTHONPATH="$(printf '%s:' gym/*/)" uv run lint-imports   # who imports whom: pyproject.toml's contracts
 ```
 

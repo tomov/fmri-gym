@@ -19,8 +19,7 @@ from humans.save.bids import task_label
 from humans.adapters.base import EnvAdapter, HudSettings
 from humans.keymaps import ContinuousBoxKeymap, DiscreteBoxKeymap, make_keymap
 from humans.config.curriculum import (
-    check_shape, game_changes, is_common_file, load_curriculum, save_curriculum,
-    shared_overrides, validate_curriculum,
+    check_shape, game_changes, is_common_file, load_curriculum, validate_curriculum,
 )
 from humans.save.logging import (
     AUDIO_FILENAME, EVENTS_FILENAME, FORMAT, FRAMES_FILENAME, GAME_EVENTS_FILENAME,
@@ -510,47 +509,6 @@ def _level(tmp_path, monkeypatch) -> Path:
     ]})
 
 
-def test_an_unchanged_curriculum_saves_as_it_was_written(tmp_path, monkeypatch):
-    path = _level(tmp_path, monkeypatch)
-    loaded = load_curriculum(str(path), keep_includes=True)
-    assert loaded["curriculum"][1]["__include"] == "common/game.json"   # from the working dir
-    assert shared_overrides(loaded) == []
-    written = json.loads(path.read_text())
-    save_curriculum(loaded, str(path))
-    assert json.loads(path.read_text()) == written
-
-
-def test_saving_elsewhere_keeps_the_include_pointing_at_the_shared_phase(tmp_path, monkeypatch):
-    path = _level(tmp_path, monkeypatch)
-    loaded = load_curriculum(str(path), keep_includes=True)
-    save_curriculum(loaded, str(tmp_path / "copy.json"))
-    assert json.loads((tmp_path / "copy.json").read_text())["curriculum"][1]["__include"] == \
-        "common/game.json"
-    assert load_curriculum("copy.json") == load_curriculum(str(path))
-
-
-def test_a_change_to_the_shared_part_is_said_and_saved_as_the_phase_own(tmp_path, monkeypatch):
-    path = _level(tmp_path, monkeypatch)
-    loaded = load_curriculum(str(path), keep_includes=True)
-    loaded["curriculum"][1]["fps"] = 60
-    assert any("fps" in line and "own" in line for line in shared_overrides(loaded))
-    save_curriculum(loaded, str(path))
-    game = json.loads(path.read_text())["curriculum"][1]
-    assert game == {"__include": "../common/game.json", "game": "CartPole-v0",
-                    "instructions": {"title": "Level 1"}, "fps": 60}
-
-
-def test_a_removal_from_the_shared_part_saves_the_phase_in_full(tmp_path, monkeypatch):
-    path = _level(tmp_path, monkeypatch)
-    loaded = load_curriculum(str(path), keep_includes=True)
-    del loaded["curriculum"][1]["instructions"]["text"]
-    assert any("instructions.text" in line and "in full" in line
-               for line in shared_overrides(loaded))
-    save_curriculum(loaded, str(path))
-    game = json.loads(path.read_text())["curriculum"][1]
-    assert "__include" not in game and "text" not in game["instructions"]
-
-
 def test_game_changes_ignore_comments_and_resumable_fields():
     then = {**PHASE, "duration": 30.0, "## why": "a"}
     assert game_changes(then, {**PHASE, "duration": 60.0, "## why": "b"}) == []
@@ -585,7 +543,7 @@ def test_include_refuses(tmp_path, include, shared, problem):
     (["external/coom"], {"coom"}, False),
     (["configs/curricula/vizdoom/levels/basic.json"], {"vizdoom"}, False),
     (["configs/curricula/gym/classic_control.json"], {"gym"}, False),
-    (["README.md", "docs/SAVESTATES.md", "tests/README.md"], set(), False),
+    (["README.md", "docs/data/replay.md", "tests/README.md"], set(), False),
     (["tests/test_core.py"], set(), True),
 ])
 def test_changed_files_select_backends(paths, direct, core):
@@ -781,12 +739,12 @@ def _run_folder(data_root: Path, folder: str = LABEL, has_started: bool = True,
         "rig": {"path": "configs/lab/rigs/desk.json",
                 "triggers": {"sync": {"mode": "wait", "key": "EQUALS"}}},
         "display": {"size": [640, 480], "vsync": True, "refresh_rate": 100.0, "driver": "x11"},
-        "versions": {"fmri_gym": "0.1", "git": "abc1234", "python": "3.12", "pygame": "2.5",
+        "versions": {"neuroimagym": "0.2", "git": "abc1234", "python": "3.12", "pygame": "2.5",
                      "sdl": "2.32"},
         "platform": {"system": "Linux", "hostname": "rig",
                      "perf_counter": {"implementation": "clock_gettime(CLOCK_MONOTONIC)"}}}
     if log_format is not None:
-        manifest["log_format"] = {"format": "fmri-gym-log", "version": log_format}
+        manifest["log_format"] = {"format": "neuroimagym-log", "version": log_format}
     (run / "manifest.json").write_text(json.dumps(manifest))
 
     def line(line_type, perf_time, block=None, **fields):
@@ -863,10 +821,16 @@ def test_the_timeline_in_words_heads_with_the_record_and_its_checks(tmp_path):
     from humans.standalone.timeline_text import timeline_text
     record = RunRecord.read(str(_run_folder(tmp_path)))
     text = timeline_text(record, build_timeline(record))
-    assert text.startswith(f"run       {LABEL} (attempt 1)\ncode      fmri-gym 0.1, git abc1234")
+    assert text.startswith(f"run       {LABEL} (attempt 1)\ncode      neuroimagym 0.2, git abc1234")
     assert "scanner pulses  1\n" in text
     assert "LEFT, held 0.280 s, to frame 0 of episode 0" in text
     assert "episode  0 ends: won, score 1" in text and "code     task_stop = 16" in text
+
+
+def test_a_record_written_before_the_rename_still_gives_the_code_version():
+    from humans.save.provenance import package_version_of
+    assert package_version_of({"neuroimagym": "0.2.0", "git": "abc1234"}) == "0.2.0"
+    assert package_version_of({"fmri_gym": "0.1.0", "git": "abc1234"}) == "0.1.0"
 
 
 def _rig_of_team(tmp_path: Path, data_root: Path) -> str:
@@ -881,8 +845,8 @@ def _rig_of_team(tmp_path: Path, data_root: Path) -> str:
     return str(path)
 
 
-def test_bids_from_logs_writes_a_dataset_and_a_timeline_of_each_started_run(tmp_path, capsys):
-    from humans.standalone.bids_from_logs import main
+def test_parse_logs_writes_a_dataset_and_a_timeline_of_each_started_run(tmp_path, capsys):
+    from humans.standalone.parse_logs import main
     data = tmp_path / "data"
     _run_folder(data)
     _run_folder(data, f"{LABEL}_02", has_started=False)          # stopped at start-up
@@ -901,9 +865,9 @@ def test_bids_from_logs_writes_a_dataset_and_a_timeline_of_each_started_run(tmp_
     (2, "2 attempts reached the trigger"),
     (None, "log format 1, recorded before runs kept a log of their own"),
 ])
-def test_bids_from_logs_writes_nothing_when_it_would_have_to_choose(tmp_path, log_format,
+def test_parse_logs_writes_nothing_when_it_would_have_to_choose(tmp_path, log_format,
                                                                       problem):
-    from humans.standalone.bids_from_logs import main
+    from humans.standalone.parse_logs import main
     data = tmp_path / "data"
     _run_folder(data, log_format=log_format)
     if log_format is not None:

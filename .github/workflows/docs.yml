@@ -1,0 +1,60 @@
+# On every pull request and push that changes the docs: builds the HTML and PDF versions
+# (./build_docs.sh) and attaches them to the run, as "neuroimagym-docs" under the run's Artifacts.
+# On a push to main, also publishes the website on GitHub Pages (Settings > Pages > Source:
+# GitHub Actions), unless the repository is private.
+name: docs
+
+on:
+  pull_request:
+    paths: [docs/**, mkdocs.yml, build_docs.sh, .github/workflows/docs.yml]
+  push:
+    branches: [main]
+    paths: [docs/**, mkdocs.yml, build_docs.sh, .github/workflows/docs.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NO_MKDOCS_2_WARNING: 1
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: astral-sh/setup-uv@v6
+      - run: ./build_docs.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: neuroimagym-docs
+          retention-days: 14
+          path: |
+            dist/neuroimagym-docs-html.zip
+            dist/neuroimagym-docs.pdf
+  build:
+    if: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: {fetch-depth: 0}
+      - uses: astral-sh/setup-uv@v6
+      - run: uvx --with mkdocs-material --with mkdocs-print-site-plugin --with mkdocs-git-revision-date-localized-plugin mkdocs build --site-dir site
+      - uses: actions/upload-pages-artifact@v3
+        with: {path: site}
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

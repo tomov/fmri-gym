@@ -62,7 +62,9 @@ from typing import Any
 
 import numpy as np
 
-FORMAT = "fmri-gym-log"
+#: What wrote the log; logs written before version 0.2.0 say ``fmri-gym-log``, and their
+#: layout is the same, which :data:`VERSION` says.
+FORMAT = "neuroimagym-log"
 #: 2: the run's own ``pygame_events.jsonl``, beside its blocks' ``game_events.jsonl``.
 VERSION = 2
 #: The run's log.

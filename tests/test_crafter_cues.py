@@ -51,7 +51,7 @@ def _load_engine() -> None:
 
     from humans.adapters.crafter import CrafterAdapter
     # Not `import crafter`: with the repo root on sys.path, crafter's optional
-    # `import gym` finds fmri-gym's own gym/ directory instead of old gym and dies
+    # `import gym` finds neuroimagym's own gym/ directory instead of old gym and dies
     # on it. `crafter_gym.import_crafter` is the env package's answer to that, and
     # the adapter under test goes through the same door.
     crafter = crafter_gym.import_crafter()

@@ -1,8 +1,8 @@
-"""The curriculum: what one run plays. Load, save, check.
+"""The curriculum: what one run plays. Load and check.
 
-A curriculum is one JSON file: a ``curriculum`` list of phases (see README);
+A curriculum is one JSON file: a ``curriculum`` list of phases (docs/reference/curriculum.md);
 a key that starts with ``##`` is a comment, anywhere. Several runs make a session, which is a shell
-script (:func:`humans.gui.write_session`), not a curriculum.
+script, not a curriculum.
 
 The file says what is played, not who plays it or where: subject and test
 switches are the run config (:mod:`humans.config.run`), and the window,
@@ -94,13 +94,10 @@ def game_changes(then: dict, now: dict) -> list[str]:
                   and k not in RESUMABLE_CHANGES and not is_comment(k))
 
 
-def load_curriculum(path: str, keep_includes: bool = False) -> dict:
+def load_curriculum(path: str) -> dict:
     """Load a curriculum file, each phase's ``__include`` resolved.
 
     :param path: JSON file path.
-    :param keep_includes: a phase that includes a shared one also keeps its
-        ``__include``, as a path from the working directory, so that
-        :func:`save_curriculum` writes it as an include again.
     :return: the curriculum dict, every phase in full.
     :raises ValueError: if the file does not have the curriculum shape
         (see :func:`check_shape`).
@@ -108,7 +105,7 @@ def load_curriculum(path: str, keep_includes: bool = False) -> dict:
     with open(path) as f:
         curriculum = json.load(f)
     if isinstance(curriculum, dict) and isinstance(curriculum.get("curriculum"), list):
-        curriculum["curriculum"] = [_resolve(phase, path, frozenset(), keep_includes)
+        curriculum["curriculum"] = [_resolve(phase, path, frozenset())
                                     for phase in curriculum["curriculum"]]
     return check_shape(curriculum, path)
 
@@ -134,10 +131,9 @@ def overlay(base: dict, top: dict) -> dict:
     return merged
 
 
-def _resolve(phase: Any, path: str, seen: frozenset[str], keep: bool = False) -> Any:
+def _resolve(phase: Any, path: str, seen: frozenset[str]) -> Any:
     """``phase`` laid over the phase its ``__include`` names, which may include another.
 
-    :param keep: the result keeps ``__include``, as a path from the working directory.
     :raises ValueError: if the include is not a path to a JSON object, or comes back round.
     """
     if not isinstance(phase, dict) or INCLUDE_KEY not in phase:
@@ -148,9 +144,8 @@ def _resolve(phase: Any, path: str, seen: frozenset[str], keep: bool = False) ->
         raise ValueError(f'{path}: "{INCLUDE_KEY}" must name a file next to it, got {name!r}')
     if target in seen:
         raise ValueError(f"{path}: {name} includes itself, through {sorted(seen)}")
-    own = overlay(_shared_phase(target, seen | {target}),
-                  {k: v for k, v in phase.items() if k != INCLUDE_KEY})
-    return {INCLUDE_KEY: os.path.relpath(target), **own} if keep else own
+    return overlay(_shared_phase(target, seen | {target}),
+                   {k: v for k, v in phase.items() if k != INCLUDE_KEY})
 
 
 def _shared_phase(path: str, seen: frozenset[str] = frozenset()) -> dict:
@@ -163,102 +158,6 @@ def _shared_phase(path: str, seen: frozenset[str] = frozenset()) -> dict:
     if not isinstance(base, dict):
         raise ValueError(f"{path}: a shared phase is one JSON object")
     return _resolve(base, path, seen | {path})
-
-
-def shared_overrides(curriculum: dict) -> list[str]:
-    """What the phases that keep their ``__include`` change of the shared phase, one line each.
-
-    Laying a phase over its shared one only adds and replaces, so a changed
-    value is saved as this phase's own; a removed one cannot be, and the
-    phase is saved in full, without its include (:func:`save_curriculum`).
-    Either way the other curricula that include the shared phase keep it as
-    it is.
-
-    :param curriculum: as :func:`load_curriculum` with ``keep_includes`` gives it, edited.
-    """
-    lines = []
-    for i, phase in enumerate(curriculum["curriculum"]):
-        if INCLUDE_KEY not in phase:
-            continue
-        shared = phase[INCLUDE_KEY]
-        own = {k: v for k, v in phase.items() if k != INCLUDE_KEY}
-        changed, removed = _departures(_shared_phase(shared), own)
-        if changed:
-            lines.append(f"phase {i}: {', '.join(changed)} differ from {shared}; saved as "
-                         "this phase's own")
-        if removed:
-            lines.append(f"phase {i}: {', '.join(removed)} removed from what {shared} gives; "
-                         f'saved in full, without "{INCLUDE_KEY}"')
-    return lines
-
-
-def _departures(base: dict, phase: dict, at: str = "") -> tuple[list[str], list[str]]:
-    """The keys ``base`` sets that ``phase`` gives another value, and those it lacks."""
-    changed, removed = [], []
-    for key, value in base.items():
-        name = at + key
-        if key not in phase:
-            removed.append(name)
-        elif isinstance(value, dict) and isinstance(phase[key], dict):
-            more = _departures(value, phase[key], name + ".")
-            changed += more[0]
-            removed += more[1]
-        elif phase[key] != value:
-            changed.append(name)
-    return changed, removed
-
-
-def _difference(phase: dict, base: dict) -> dict:
-    """What ``phase`` lays over ``base`` to become itself (:func:`overlay`'s inverse)."""
-    out = {}
-    for key, value in phase.items():
-        if isinstance(value, dict) and isinstance(base.get(key), dict):
-            inner = _difference(value, base[key])
-            if inner:
-                out[key] = inner
-        elif key not in base or base[key] != value:
-            out[key] = value
-    return out
-
-
-def _compact(phase: dict, path: str) -> dict:
-    """``phase`` as the file at ``path`` writes it: its include and what it adds, if it can."""
-    if INCLUDE_KEY not in phase:
-        return phase
-    shared = _shared_phase(phase[INCLUDE_KEY])
-    own = {k: v for k, v in phase.items() if k != INCLUDE_KEY}
-    if _departures(shared, own)[1]:
-        return own
-    name = os.path.relpath(phase[INCLUDE_KEY], os.path.dirname(os.path.abspath(path)))
-    return {INCLUDE_KEY: name, **_difference(own, shared)}
-
-
-def save_curriculum(curriculum: dict, path: str) -> None:
-    """Write ``curriculum`` as indented JSON.
-
-    A phase that keeps its ``__include`` (:func:`load_curriculum`) is written
-    as the include and what the phase adds to the shared one, or in full when
-    it lacks something the shared phase sets (:func:`shared_overrides`).
-
-    :param curriculum: curriculum dict.
-    :param path: destination file path.
-    """
-    phases = [_compact(phase, path) for phase in curriculum["curriculum"]]
-    with open(path, "w") as f:
-        json.dump({**curriculum, "curriculum": phases}, f, indent=2)
-        f.write("\n")
-
-
-def new_curriculum() -> dict:
-    """A minimal starting curriculum: one message, one fixation, one game."""
-    return {
-        "curriculum": [
-            {"type": "message", "text": "Get ready\n\n(press SPACE to start)"},
-            {"type": "fixation", "duration": 2.0},
-            {"type": "game", "backend": "ale", "game": "ALE/Pong-v5", "mode": "duration",
-             "duration": 60.0, "fps": 30, "controls": {"UP": 2, "DOWN": 3}},
-        ],
-    }
 
 
 def validate_curriculum(curriculum: dict) -> list[str]:

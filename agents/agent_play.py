@@ -238,7 +238,7 @@ def main() -> None:
     p.add_argument("--policy-seed", type=int, default=0)
     args = p.parse_args()
 
-    # The same load and check fmri_play runs, so one curriculum file suits both players.
+    # The same load and check `neuroimagym play` runs, so one curriculum file suits both players.
     # No run label to derive seeds from: a phase that pins none plays 1000 + its index.
     curriculum, _ = Curriculum.load(args.curriculum).with_seeds(lambda i: 1000 + i)
     outdir = args.outdir or os.path.join(

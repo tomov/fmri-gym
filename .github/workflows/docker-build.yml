@@ -57,7 +57,7 @@ jobs:
           context: .
           file: Dockerfile
           load: true
-          tags: fmri-gym:latest
+          tags: neuroimagym:latest
           cache-from: type=gha
           cache-to: type=gha,mode=max
 

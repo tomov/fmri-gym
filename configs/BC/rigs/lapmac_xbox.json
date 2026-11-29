@@ -30,7 +30,7 @@
     },
     "backend": "null",
     "hid_device": "mcc-1208fs",
-    "lsl_stream_name": "fmri_gym",
+    "lsl_stream_name": "neuroimagym",
     "pulse_ms": 10.0,
     "on_frame": true,
     "frame_every": 1,
