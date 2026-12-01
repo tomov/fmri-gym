@@ -18,6 +18,7 @@ import argparse
 import math
 import os
 import statistics
+import sys
 import time
 from collections import deque
 from dataclasses import replace
@@ -165,7 +166,8 @@ class _Task:
 
     def __init__(self, controller: Controller, screen: pygame.Surface,
                  present: Callable[[], None],
-                 to_canvas: Callable[[tuple[int, int]], tuple[int, int]] | None) -> None:
+                 to_canvas: Callable[[tuple[int, int]], tuple[int, int]] | None,
+                 ignored_buttons: frozenset[str] = frozenset()) -> None:
         self.controller, self.screen, self.present = controller, screen, present
         self.to_canvas = to_canvas
         w, self.h = screen.get_size()
@@ -177,7 +179,9 @@ class _Task:
                                         for n in (62, 25, 15))
         self.cancel = None if to_canvas is None else pygame.Rect(w - 150, self.h - 60, 130, 40)
         self.clock = _FrameClock()
-        self.buttons = cue_order(controller.BUTTON_NAMES)
+        #: the buttons asked for and recorded: an ignored one is neither, pressed or not
+        self.buttons = [button for button in cue_order(controller.BUTTON_NAMES)
+                        if button not in ignored_buttons]
         self.samples: list[dict] = []
         self.t0 = self.now = self.clock.tick()
 
@@ -407,7 +411,7 @@ def _measure(task: _Task) -> tuple[int, int]:
 
 def calibrate(controller: Controller, screen: pygame.Surface, present: Callable[[], None],
               to_canvas: Callable[[tuple[int, int]], tuple[int, int]] | None = None,
-              ) -> CalibrationResult | None:
+              ignored_buttons: frozenset[str] = frozenset()) -> CalibrationResult | None:
     """Measure every axis of ``controller`` on ``screen``, and write its new calibration.
 
     Hands off until every axis is still; each axis pushed to its stop each way;
@@ -418,11 +422,12 @@ def calibrate(controller: Controller, screen: pygame.Surface, present: Callable[
 
     :param present: shows ``screen``.
     :param to_canvas: a window position -> ``screen``'s; given, the screen has a Cancel button.
+    :param ignored_buttons: buttons that are not asked for and not read, such as a broken one.
     :return: what was written; None when ESC, Cancel or the window closing stopped
         it, with nothing written.
     :raises CalibrationError: when what was measured would not read back, with nothing written.
     """
-    task = _Task(controller, screen, present, to_canvas)
+    task = _Task(controller, screen, present, to_canvas, ignored_buttons)
     try:
         confirmed, wrong = _measure(task)
     except _Quit:
@@ -614,12 +619,15 @@ def _draw_tiles(screen: pygame.Surface, font: pygame.font.Font, controller: Cont
 class _Scope:
     """The tool's window: what the controller sends, what is made of it, and the buttons."""
 
-    def __init__(self, kinds: tuple[str, ...]) -> None:
+    def __init__(self, kinds: tuple[str, ...],
+                 ignored_buttons: frozenset[str] = frozenset()) -> None:
         """Open the window, and the first controller plugged in of ``kinds``.
 
         :param kinds: the kinds of controller to look for
             (:data:`humans.inputs.CONTROLLER_CLASSES_BY_NAME`).
+        :param ignored_buttons: buttons the calibration does not ask for and does not read.
         """
+        self.ignored_buttons = ignored_buttons
         self.canvas = _Canvas("gamepad-calibration")
         font = "Menlo,Monaco,monospace"
         self.f_big, self.f, self.f_sm = (pygame.font.SysFont(font, n) for n in (17, 13, 11))
@@ -674,7 +682,8 @@ class _Scope:
         """Run the calibration of every axis and button, in this window."""
         try:
             result = calibrate(self.controller, self.canvas.surface,
-                               self.canvas.present, self.canvas.to_canvas)
+                               self.canvas.present, self.canvas.to_canvas,
+                               self.ignored_buttons)
         except CalibrationError as exc:
             self.reload("")
             self.say(f"NOT calibrated, nothing written: {exc}", seconds=15.0)
@@ -893,9 +902,18 @@ def main() -> None:
                     "the top. Calibrations are kept in " + os.fspath(calibrations_dir()))
     p.add_argument("--rig", default=None, metavar="RIG.json",
                    help='the rig file whose "inputs" to look for (default: any controller)')
-    rig = p.parse_args().rig
+    p.add_argument("--ignore-button", action="append", default=[], metavar="CONTROL",
+                   choices=sorted(c for c in ASK_ORDER), dest="ignored_buttons",
+                   help="a button the calibration does not ask for and does not read, such as "
+                        "a broken one; give it once per button")
+    args = p.parse_args()
+    rig, ignored_buttons = args.rig, frozenset(args.ignored_buttons)
+    if ignored_buttons:
+        print(f"gamepad-calibration: NOT asking for and NOT reading {sorted(ignored_buttons)}",
+              file=sys.stderr)
     input_device_names = RigConfig.open(rig).inputs if rig else tuple(CONTROLLER_CLASSES_BY_NAME)
-    _Scope(tuple(n for n in input_device_names if n in CONTROLLER_CLASSES_BY_NAME)).loop()
+    _Scope(tuple(n for n in input_device_names if n in CONTROLLER_CLASSES_BY_NAME),
+           ignored_buttons).loop()
 
 
 if __name__ == "__main__":

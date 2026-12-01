@@ -18,7 +18,7 @@
     }
   },
   "has_audio": true,
-  "data_root": "data",
+  "data_root": "/Users/psychology/GitHub/DBP/DBP_Welcome/data/",
   "start_fixation": 10.0,
   "end_fixation": 10.0,
   "inputs": [
@@ -44,5 +44,8 @@
       "episode_start": 32,
       "scanner_start": 64
     }
+  },
+  "eyelink": {
+    "host_ip": "100.1.1.1"
   }
 }

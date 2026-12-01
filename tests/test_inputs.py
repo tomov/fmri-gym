@@ -292,6 +292,18 @@ def test_the_buttons_are_asked_for_in_order_and_the_system_ones_not():
                      "LEFTSHOULDER", "RIGHTSHOULDER", "TRIGGERLEFT", "TRIGGERRIGHT"]
 
 
+@pytest.mark.parametrize("is_stuck_down", [False, True])
+def test_an_ignored_button_is_not_asked_for_and_not_read(config_home, screen, is_stuck_down):
+    d = _ScriptedController()
+    frames = [frame for frame in _frames(d) if "S_B" not in frame[1]]     # S_B is never pressed
+    if is_stuck_down:
+        frames = [(axes, buttons | {"S_B"}) for axes, buttons in frames]  # or is always down
+    d.frames = iter(frames)
+    result = cal.calibrate(d, screen, lambda: None, ignored_buttons=frozenset({"S_B"}))
+    assert (result.confirmed, result.corrections) == (8 + 1, 0)
+    assert set(result.calibration.axes) == {LX, LY, RX, RY}
+
+
 def test_a_calibration_stopped_part_way_writes_nothing(config_home, screen):
     d = _ScriptedController()
     d.frames = iter(_frames(d)[:100])
