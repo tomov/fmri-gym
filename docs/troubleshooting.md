@@ -20,7 +20,7 @@ Fix the cause, never the message. Find out why the message came before you edit 
 - **`this window needs PySide6: ...`** (`nigym rig`): add `--extra gui` to your `uv sync` line.
 - **`this crafter's Env has no ..., which the adapter reads for cue prediction and the semantic legend. ...`**: crafter was installed from PyPI rather than the build its curricula expect. Sync the `crafter` extra, which pins that build.
 - **SuperTuxKart cannot start, on a machine its package brings no game for**: the package has a game for Linux x86-64 and macOS only. Build the game, and name its binary in `STK_ENV_BIN`.
-- **A `*-GMPD3-stick-nav-analog` SuperTuxKart curriculum stops on its `controls`**: its `""` action is not one of the environment's, because these curricula need a `supertuxkart-gym` that is not released yet. Install it from its branch, as the backend's [README](backends/stk.md#installation) says.
+- **A `*-GMPD3-stick-nav-analog` SuperTuxKart curriculum stops on its `controls`**: its `""` action is not one of the environment's, because these curricula need `supertuxkart-gym` 0.1.6 or later and the environment has an older one. Run `uv sync --extra stk` again (with every other extra you use).
 
 ## The rig file
 
