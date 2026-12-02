@@ -529,7 +529,8 @@ class Run:
 
         Shows the participant the readiness screen and tells the experimenter on
         stderr what this run will do and what to press; then either waits for the
-        trigger key, sends the start code (``sync.mode``), or neither; then calls
+        trigger key, with the participant told so, sends the start code
+        (``sync.mode``), or neither; then calls
         :meth:`Clock.trigger`, records the trigger time on the logger and sends
         ``task_start``.
         """
@@ -541,6 +542,8 @@ class Run:
         _wait_for_control(self.inputs, self.display, START_KEY, self.logger, self.triggers,
                           dummy_trigger=self.config.dummy_trigger)
         if self.sync.mode == "wait":
+            self.display.draw_text("Please keep your head as still as possible.\n\n"
+                                   "Waiting for the scanner...")
             print(f">>> WAITING for the scanner's trigger key {self.sync.key!r}",
                   file=sys.stderr)
             self.display.take_focus()

@@ -61,7 +61,7 @@ From the participant's side, a run is a series of screens: a request to keep sti
 
 - [ ] The participant's screen asks them to keep their head still. When they are ready, press RETURN.
 - [ ] The run then starts the way the rig says:
-    - in fMRI, the console says `>>> WAITING for the scanner's trigger key`: start the scanner's sequence, and the run starts at its first trigger;
+    - in fMRI, the participant's screen says the run waits for the scanner, and the console says `>>> WAITING for the scanner's trigger key`: start the scanner's sequence, and the run starts at its first trigger;
     - with a start code, the run sends it (`>>> STARTING the recording`) and starts;
     - with no sync, the run starts at RETURN.
 - [ ] During the run, watch:
