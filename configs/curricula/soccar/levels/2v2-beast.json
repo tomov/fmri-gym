@@ -1,0 +1,9 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/soccar.json",
+      "env_kwargs": {"team_size": 2, "bots": {"blue2": "beast", "orange1": "beast", "orange2": "beast"}},
+      "instructions": {"title": "Soccar: 2v2 with Beast"}
+    }
+  ]
+}
