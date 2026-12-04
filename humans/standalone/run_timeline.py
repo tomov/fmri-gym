@@ -26,7 +26,9 @@ from pathlib import Path
 from typing import Any
 
 from ..inputs.keyboard import NAMES
-from ..save.logging import GAME_EVENTS_FILENAME, RUN_EVENTS_FILENAME, read_lines
+from ..save.logging import (
+    AUDIO_FILENAME, FRAMES_FILENAME, GAME_EVENTS_FILENAME, RUN_EVENTS_FILENAME, read_lines,
+)
 from .record import recordings_of_run
 from .key_codes import (
     EV_KEY, EV_SYN, EVDEV_AXES, EVDEV_BUTTONS, EVDEV_KEYS, HID_BUTTON_PAGE, HID_KEYBOARD_PAGE,
@@ -165,6 +167,8 @@ class Block:
     n_frames: int
     #: ``False`` when its log has no ``block_end``: the run stopped inside it
     has_ended: bool
+    frames_file: str | None
+    audio_file: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -272,8 +276,17 @@ def _blocks(record: RunRecord, end: float) -> list[Block]:
         offset = end if stop is None else stop["run_time"]
         blocks.append(Block(name, start["run_time"], offset - start["run_time"],
                             start["backend"], start["game"],
-                            sum(line["type"] == "frame" for line in lines), stop is not None))
+                            sum(line["type"] == "frame" for line in lines), stop is not None,
+                            _block_file(record.folder, name, FRAMES_FILENAME),
+                            _block_file(record.folder, name, AUDIO_FILENAME)))
     return blocks
+
+
+def _block_file(run_folder: str, block: str, filename: str) -> str | None:
+    """``block``'s ``filename``, relative to the run's own folder, or ``None`` if it has none."""
+    if not os.path.exists(os.path.join(run_folder, block, filename)):
+        return None
+    return os.path.join(block, filename)
 
 
 def _episodes(record: RunRecord) -> list[Episode]:

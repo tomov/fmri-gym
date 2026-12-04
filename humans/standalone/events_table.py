@@ -23,6 +23,10 @@ COLUMNS = {
     "duration": "Seconds the event lasted.",
     "trial_type": "What the event is.",
     "block": "The game block it belongs to: the folder holding its frames.",
+    "frames_file": "A block's recorded frames (frames.h5), relative to the run's own folder, "
+                   "not to BIDS's /stimuli; n/a for a block that kept none, or outside a block.",
+    "audio_file": "A block's recorded sound (audio.h5), relative to the run's own folder, not "
+                  "to BIDS's /stimuli; n/a for a block that played none, or outside a block.",
     "episode": "The episode of the block it belongs to, from 0.",
     "frame": "The block's frame (step) a press was given to.",
     "control": "The control pressed.",
@@ -49,6 +53,8 @@ class EventRow(NamedTuple):
     duration: float | None
     trial_type: str
     block: str | None = None
+    frames_file: str | None = None
+    audio_file: str | None = None
     episode: int | None = None
     frame: int | None = None
     control: str | None = None
@@ -66,7 +72,8 @@ def event_rows(timeline: Timeline) -> list[EventRow]:
     """
     rows = [EventRow(screen.onset, screen.duration, screen.kind, block=screen.block,
                      text=screen.text) for screen in timeline.screens]
-    rows += [EventRow(block.onset, block.duration, "block", block=block.name)
+    rows += [EventRow(block.onset, block.duration, "block", block=block.name,
+                      frames_file=block.frames_file, audio_file=block.audio_file)
              for block in timeline.blocks]
     rows += [EventRow(episode.onset, episode.duration, "episode", block=episode.block,
                       episode=episode.episode, outcome=episode.outcome, score=episode.score)
