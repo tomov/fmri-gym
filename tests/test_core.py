@@ -816,6 +816,36 @@ def test_the_events_table_has_a_row_per_screen_block_episode_and_press(tmp_path)
     assert set(sidecar) == set(header) and sidecar["onset"]["Units"] == "s"
 
 
+def test_a_blocks_row_points_to_its_frames_and_audio_files(tmp_path):
+    from humans.standalone.events_table import event_rows
+    from humans.standalone.run_timeline import RunRecord, build_timeline
+
+    run = _run_folder(tmp_path)
+    (run / BLOCK / "frames.h5").write_bytes(b"")
+    (run / BLOCK / "audio.h5").write_bytes(b"")
+    timeline = build_timeline(RunRecord.read(str(run)))
+    rows = event_rows(timeline)
+    block_row = next(row for row in rows if row.trial_type == "block")
+    assert (block_row.frames_file, block_row.audio_file) == (f"{BLOCK}/frames.h5",
+                                                              f"{BLOCK}/audio.h5")
+    press_row = next(row for row in rows if row.trial_type == "press")
+    assert (press_row.frames_file, press_row.audio_file) == (None, None), \
+        "only a block's own row names its files"
+
+
+def test_a_block_that_kept_no_frames_or_sound_gets_n_a_files(tmp_path):
+    from humans.standalone.events_table import event_rows, write_events_table
+    from humans.standalone.run_timeline import RunRecord, build_timeline
+
+    timeline = build_timeline(RunRecord.read(str(_run_folder(tmp_path))))
+    block_row = next(row for row in event_rows(timeline) if row.trial_type == "block")
+    assert (block_row.frames_file, block_row.audio_file) == (None, None)
+    table = Path(write_events_table(timeline, str(tmp_path / "beh")))
+    header, *lines = [line.split("\t") for line in table.read_text().splitlines()]
+    cells = dict(zip(header, lines[1]))          # lines[0] is the fixation row, lines[1] the block's
+    assert (cells["frames_file"], cells["audio_file"]) == ("n/a", "n/a")
+
+
 def test_the_timeline_in_words_heads_with_the_record_and_its_checks(tmp_path):
     from humans.standalone.run_timeline import RunRecord, build_timeline
     from humans.standalone.timeline_text import timeline_text

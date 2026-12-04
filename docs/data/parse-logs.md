@@ -31,6 +31,8 @@ The table has one row per screen, block, episode and button press from the trigg
 | `duration` | seconds the event lasted: a screen lasts until the next new picture, a button press until its release |
 | `trial_type` | `fixation`, `text` (instructions, a controls image, loading, an outcome, a pop-up), `block`, `episode` or `press` |
 | `block` | the block the event belongs to: its folder |
+| `frames_file` | the block's recorded frames, relative to the run's own folder, not to BIDS's `/stimuli`; `n/a` when the phase kept none |
+| `audio_file` | the block's recorded sound, relative to the run's own folder, not to BIDS's `/stimuli`; `n/a` when the block played none |
 | `episode` | the episode of that block, from 0 |
 | `frame` | for a button press, the step it was given to; `n/a` when it went to none, such as a button press in a pop-up |
 | `control` | for a button press, the control pressed |

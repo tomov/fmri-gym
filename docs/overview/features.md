@@ -44,7 +44,7 @@
 - One folder per run, BIDS-style, never overwritten: a run played again goes beside the first, with the same seeds ([Output](../data/output.md)).
 - A manifest with the full configuration, the versions and the machine; the run's log; and one log per block with its frames and sound. A crash loses at most a second.
 - Savestates, and bit-exact [replay](../data/replay.md) of any block.
-- A behavioural BIDS dataset and a readable timeline of each run ([From the logs to BIDS](../data/parse-logs.md)).
+- A behavioural BIDS dataset and a readable timeline of each run ([From the logs to BIDS](../data/parse-logs.md)), each block's row pointing to its recorded frames and sound.
 
 ## Sessions
 
