@@ -542,8 +542,7 @@ class Run:
         _wait_for_control(self.inputs, self.display, START_KEY, self.logger, self.triggers,
                           dummy_trigger=self.config.dummy_trigger)
         if self.sync.mode == "wait":
-            self.display.draw_text("Please keep your head as still as possible.\n\n"
-                                   "Waiting for the scanner...")
+            self.display.draw_text("Waiting for\nscanner trigger...")
             print(f">>> WAITING for the scanner's trigger key {self.sync.key!r}",
                   file=sys.stderr)
             self.display.take_focus()
