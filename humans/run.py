@@ -696,6 +696,9 @@ class Run:
         observation, info = adapter.reset(seed)
         if initial_state is not None:
             adapter.restore(initial_state)
+        # A reset can launch a game process, whose start makes it the active app and takes the
+        # keyboard and the controllers from this window.
+        self.display.take_focus()
         self.display.call_on_flip(self.triggers.episode_start)
         # Paced from the flip, so a slow reset does not become a burst of
         # catch-up frames. The reset frame's sound is not played: it is not a
