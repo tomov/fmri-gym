@@ -15,18 +15,7 @@ uv run nigym play --subject sub-01 --dummy-trigger --ses 1 --run 1 --rig configs
 
 The package brings the game itself, downloaded on the first run, so upgrading supertuxkart-gym upgrades the game. On Linux, the game needs OpenAL and SDL2 from the operating system (`libopenal1`, `libsdl2-2.0-0`, in the `apt` line of [the installation page](../setup/install.md)). It also needs a real OpenGL display, and does not work under `SDL_VIDEODRIVER=dummy` or with `--render-driver=vulkan`. The adapter drives `stk_gym.StkEnv` with `render_mode="rgb_array"`, so the game renders into a window that is created hidden, and every frame is read back and shown here. The participant and an agent are in front of the same environment object, and the adapter is a keymap and the fields to log. The package's PyPI page has the platforms it supports, its settings and its measured cost.
 
-**The `*-GMPD3-stick-nav-analog` curricula need a supertuxkart-gym that is not released yet**, the one in [chrplr/stk-code#6](https://github.com/chrplr/stk-code/pull/6), whose `continuous_full` has fire and rescue (Box(7)). The released 0.1.5 has Box(5), and refuses these curricula when the environment is built, because their `""` action has 7 values. Until a release has it, install the package from that branch over the released one. The game itself is unchanged, so the engine that 0.1.5 fetched into `~/.cache/supertuxkart-gym` serves it. On a Mac or on Linux, from the NeuroimaGym checkout:
-
-```bash
-uv sync --extra stk                       # and every other extra you use: the released 0.1.5, and its engine on first use
-git clone --filter=blob:none --no-checkout --branch gym-continuous-full-fire-rescue \
-    https://github.com/tomov/stk-code.git ../stk-code-gym
-git -C ../stk-code-gym sparse-checkout set python && git -C ../stk-code-gym checkout
-uv pip install --no-deps --reinstall ../stk-code-gym/python
-uv run --no-sync python -c "import stk_gym.actions as a; print(a.space_for('continuous_full'))"   # (7,)
-```
-
-Two traps. First, do not make the install editable (`-e`). An editable `stk_gym` finds the checkout around it and asks for an engine built there, not the one in the cache. Second, every `uv sync`, and every `uv run` without `--no-sync`, puts the released 0.1.5 back. Run with `uv run --no-sync`. Rerun the `uv pip install` line after a sync. The other STK curricula play on either version.
+The `*-GMPD3-stick-nav-analog` curricula need supertuxkart-gym 0.1.6 or later, whose `continuous_full` has fire and rescue (Box(7)). 0.1.5's is Box(5), and refuses these curricula when the environment is built, because their `""` action has 7 values. `pyproject.toml` asks for 0.1.6, so `uv sync --extra stk` installs a version that plays every STK curriculum.
 
 ## Tracks
 
