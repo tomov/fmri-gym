@@ -4,6 +4,9 @@ how far it must be pushed.
 One file per controller per measurement in :func:`calibrations_dir`, outside the
 checkout since it describes this machine's controller, found by the name SDL
 gives the device, in its file name (:func:`newest`), and never rewritten (:func:`write`).
+The folder of versions before 0.2.0 is kept up too: a calibration is read from it when the
+new folder has none of the controller's, and each new one is copied to it, for the programs
+that read a controller's calibration there.
 Only a device's newest file is read, so its older ones never stop a run. Each file states the
 :data:`FORMAT` it is written in. Nothing here knows which axes a controller has; each axis is
 read on its own (:meth:`AxisCalibration.normalize`).
@@ -202,7 +205,8 @@ def calibrations_dir() -> Path:
 
 def _former_calibrations_dir() -> Path:
     """Where versions before 0.2.0 kept the calibrations: read when :func:`calibrations_dir`
-    has none of a controller's."""
+    has none of a controller's, and given a copy of each new calibration (:func:`write`), since
+    other programs read a controller's newest calibration there."""
     return _config_home() / "fmri-gym" / "pads"
 
 
@@ -238,7 +242,7 @@ def newest(device: str) -> tuple[Path, ControllerCalibration] | None:
         path = _newest_file_of_device(_former_calibrations_dir(), device)
         if path is not None:
             print(f"calibration: {device!r} is read through {path}, in the folder of versions "
-                  f"before 0.2.0; move its files to {calibrations_dir()}", file=sys.stderr)
+                  f"before 0.2.0; copy its files to {calibrations_dir()}", file=sys.stderr)
     return None if path is None else (path, read(path))
 
 
@@ -258,20 +262,32 @@ def write(calibration: ControllerCalibration, samples: list[dict] | None = None)
     """Write ``calibration`` to a new file, never over another, and its recording beside it.
 
     :param samples: the frames it was measured from, written as the ``.csv`` of the same name.
+    A copy of the calibration, under the same name, goes to the folder of versions before
+    0.2.0, where other programs read a controller's newest calibration. A copy that cannot be
+    written is said on the console, and the calibration stands.
+
     :return: the calibration's path: ``<device>_<YYYYmmdd-HHMMSS>.json`` in
         :func:`calibrations_dir`.
     """
     record = calibration.record()
     ControllerCalibration.from_dict(record)         # what is written reads back
-    folder = calibrations_dir()
+    folder, former = calibrations_dir(), _former_calibrations_dir()
     folder.mkdir(parents=True, exist_ok=True)
     stem = f"{_slug(calibration.device)}_{time.strftime('%Y%m%d-%H%M%S')}"
     path, n = folder / f"{stem}.json", 1
-    while path.exists() or path.with_suffix(".csv").exists():
+    while path.exists() or path.with_suffix(".csv").exists() or (former / path.name).exists():
         n += 1
         path = folder / f"{stem}-{n}.json"
+    text = json.dumps(record, indent=2) + "\n"
     with path.open("x") as fh:
-        fh.write(json.dumps(record, indent=2) + "\n")
+        fh.write(text)
+    try:
+        former.mkdir(parents=True, exist_ok=True)
+        with (former / path.name).open("x") as fh:
+            fh.write(text)
+    except OSError as exc:
+        print(f"calibration: no copy of {path.name} in {former}, where programs that read the "
+              f"folder of versions before 0.2.0 look ({exc})", file=sys.stderr)
     if samples:
         with path.with_suffix(".csv").open("x", newline="") as fh:
             out = csv.DictWriter(fh, fieldnames=list(samples[0]))

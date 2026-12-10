@@ -96,7 +96,7 @@ A calibration file holds, for each stick axis, four raw values (where the axis r
 
 Each side of an axis is scaled by its own travel, so that each stop reads 1. A value within `drift` of rest reads 0, so that a released stick reads 0.
 
-If a controller has no file in the folder, a run reads `~/.config/fmri-gym/pads/`, the folder of versions before 0.2.0, and says so on the console: move the files to `~/.config/neuroimagym/pads/`.
+If a controller has no file in the folder, a run reads `~/.config/fmri-gym/pads/`, the folder of versions before 0.2.0, and says so on the console: copy the files to `~/.config/neuroimagym/pads/`. Each new calibration is also copied to that folder, under the same name. Other programs read a controller's newest calibration there (DBP_MEG's tasks do), so keep its files.
 
 ## When it fails
 
