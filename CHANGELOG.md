@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The commands of before 0.2.0 run again, so that a session script written before 0.2.0 still plays. Each runs the subcommand it became, with the same options, and names the new command on the console. A later version will remove them.
+
 ## 0.2.0 (2026-11-28)
 
 **The project is NeuroimaGym.** The package, the command and the repository are `neuroimagym`. The command also answers to `nigym`.

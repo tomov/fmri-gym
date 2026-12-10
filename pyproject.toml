@@ -91,6 +91,14 @@ all = [
 neuroimagym = "humans.standalone.cli:main"
 # The same command under a shorter name.
 nigym = "humans.standalone.cli:main"
+# The commands' names from before 0.2.0 (humans/standalone/old_names.py): each runs the
+# subcommand it became, so that a session script written then still plays.
+fmri-play = "humans.standalone.old_names:main"
+rig-setup = "humans.standalone.old_names:main"
+gamepad-calibration = "humans.standalone.old_names:main"
+fmri-ses = "humans.standalone.old_names:main"
+session-logger = "humans.standalone.old_names:main"
+bids-from-logs = "humans.standalone.old_names:main"
 
 [tool.setuptools]
 packages = ["humans", "humans.adapters", "humans.config", "humans.inputs", "humans.keymaps",

@@ -2,6 +2,8 @@
 
 `nigym`, or `neuroimagym` in full, is one command with a subcommand per tool, and its usage lines show whichever name started it. Run a subcommand from the repository as `uv run nigym <subcommand>`; `uv run nigym` alone lists the subcommands, and `uv run nigym --version` prints the version.
 
+A session script written before 0.2.0 still plays: each command of before 0.2.0 runs the subcommand it became ([Changelog](https://github.com/hyruuk/neuroimagym/blob/main/CHANGELOG.md)), with the same options, and says so on the console.
+
 Each section below is a subcommand's `--help`, generated from the command itself by `tools/docs_tables.py`; the test suite fails when it is out of date.
 
 <!-- generated:cli start -->
