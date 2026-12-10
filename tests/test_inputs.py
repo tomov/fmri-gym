@@ -131,6 +131,28 @@ def test_a_calibration_kept_where_versions_before_0_2_0_kept_it_is_read_and_said
     assert files.newest("Scripted")[0] == newer
 
 
+def test_a_new_calibration_is_copied_where_versions_before_0_2_0_kept_them(config_home, capsys):
+    former = config_home.parent.parent / "fmri-gym" / "pads"
+    older = _write(former, "Scripted_a.json", _set(FILE, f"axes.{LX}.on", 0.31), 1000)
+    path = files.write(files.ControllerCalibration.from_dict(copy.deepcopy(FILE)), [{"t": 0.0}])
+    copied = former / path.name
+    assert path.parent == config_home and copied.read_text() == path.read_text()
+    # a program that reads only that folder finds the new calibration, not the older one
+    assert files._newest_file_of_device(former, "Scripted") == copied != older
+    assert files.newest("Scripted")[0] == path and capsys.readouterr().err == ""
+    again = files.write(files.ControllerCalibration.from_dict(copy.deepcopy(FILE)))
+    assert again != path and (former / again.name).is_file()    # never over another, in either
+
+
+def test_a_calibration_stands_when_its_copy_cannot_be_written(config_home, capsys):
+    former = config_home.parent.parent / "fmri-gym"
+    former.parent.mkdir(parents=True, exist_ok=True)
+    former.write_text("a file where the folder would be")
+    path = files.write(files.ControllerCalibration.from_dict(copy.deepcopy(FILE)))
+    assert files.newest("Scripted")[0] == path
+    assert f"no copy of {path.name}" in capsys.readouterr().err
+
+
 def test_a_malformed_newest_calibration_stops_the_run_with_no_fallback(config_home):
     _write(config_home, "Scripted_a.json", FILE, 1000)
     bad = _write(config_home, "Scripted_b.json", _set(FILE, f"axes.{LX}.on", "0.5"), 2000)

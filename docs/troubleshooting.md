@@ -70,7 +70,7 @@ Before the window opens, the run builds each environment and checks the curricul
 - **`<file>: axes.<axis>: its centre drifts <d>, as far as its stop on its <side> side (...)`**: the stick came back from a push as far from centre as its stop. Calibrate again, and keep your hands off the stick while the tool measures the centre. If the tool refuses the calibration again, the stick is worn or the pad needs zeroing.
 - **`<file>: a calibration of '<device>', which is not a controller opened (...)`**, **`<file>: a second calibration of '<device>', ...`**: a `--calibration` file names a device that is not plugged in, or two name the same one. Pass one file per controller plugged in.
 - **`<file>: not JSON (...)`**, **`<file>: ... expected ...`**: the calibration file is damaged. Calibrate again, or pass a good file with `--calibration`.
-- **`calibration: '<device>' is read through <file>, in the folder of versions before 0.2.0; move its files to <folder>`**: the calibrations made before 0.2.0 are in `~/.config/fmri-gym/pads/`; move them into the folder named.
+- **`calibration: '<device>' is read through <file>, in the folder of versions before 0.2.0; copy its files to <folder>`**: the calibrations made before 0.2.0 are in `~/.config/fmri-gym/pads/`; copy them into the folder named. Keep the old folder: other programs read it, and each new calibration is copied to it.
 
 ## Triggers
 
