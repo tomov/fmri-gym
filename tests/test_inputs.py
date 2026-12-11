@@ -121,6 +121,28 @@ def test_an_older_calibration_is_never_read(config_home):
     assert files.newest("Scripted")[0] == newest
 
 
+def test_a_new_calibration_is_copied_where_version_0_2_0_reads_it(config_home, capsys):
+    later = config_home.parent.parent / "neuroimagym" / "pads"
+    older = _write(later, "Scripted_a.json", _set(FILE, f"axes.{LX}.on", 0.31), 1000)
+    path = files.write(files.ControllerCalibration.from_dict(copy.deepcopy(FILE)), [{"t": 0.0}])
+    copied = later / path.name
+    assert path.parent == config_home and copied.read_text() == path.read_text()
+    # version 0.2.0 reads the newest file of its folder: the new calibration, not the older one
+    assert max(later.glob("Scripted_*.json"), key=lambda p: p.stat().st_mtime_ns) == copied != older
+    assert not copied.with_suffix(".csv").exists()              # the recording is not copied
+    assert files.newest("Scripted")[0] == path and capsys.readouterr().err == ""
+    again = files.write(files.ControllerCalibration.from_dict(copy.deepcopy(FILE)))
+    assert again != path and (later / again.name).is_file()     # never over another, in either
+
+
+def test_a_calibration_stands_when_its_copy_cannot_be_written(config_home, capsys):
+    later = config_home.parent.parent / "neuroimagym"
+    later.write_text("a file where the folder would be")
+    path = files.write(files.ControllerCalibration.from_dict(copy.deepcopy(FILE)))
+    assert files.newest("Scripted")[0] == path
+    assert f"no copy of {path.name}" in capsys.readouterr().err
+
+
 def test_a_malformed_newest_calibration_stops_the_run_with_no_fallback(config_home):
     _write(config_home, "Scripted_a.json", FILE, 1000)
     bad = _write(config_home, "Scripted_b.json", _set(FILE, f"axes.{LX}.on", "0.5"), 2000)

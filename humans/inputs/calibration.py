@@ -4,6 +4,8 @@ how far it must be pushed.
 One file per controller per measurement in :func:`calibrations_dir`, outside the
 checkout since it describes this machine's controller, found by the name SDL
 gives the device, in its file name (:func:`newest`), and never rewritten (:func:`write`).
+Each new one is also copied to the folder version 0.2.0 (neuroimagym) reads first, so that a
+machine that moves to that version, or runs both, reads its newest calibration there.
 Only a device's newest file is read, so its older ones never stop a run. Each file states the
 :data:`FORMAT` it is written in. Nothing here knows which axes a controller has; each axis is
 read on its own (:meth:`AxisCalibration.normalize`).
@@ -16,6 +18,7 @@ import json
 import math
 import os
 import re
+import sys
 import time
 from dataclasses import dataclass
 from datetime import datetime
@@ -196,8 +199,18 @@ def _made(value: Any, where: str) -> datetime:
 
 def calibrations_dir() -> Path:
     """Where this machine's calibrations are kept, one file per controller per measurement."""
-    base = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
-    return Path(base).expanduser() / "fmri-gym" / "pads"
+    return _config_home() / "fmri-gym" / "pads"
+
+
+def _later_calibrations_dir() -> Path:
+    """Where version 0.2.0 (neuroimagym) keeps the calibrations. It reads a controller's newest
+    file there, and this version's folder only when it has none of the controller's there. Each
+    new calibration is copied to it (:func:`write`); nothing here reads it."""
+    return _config_home() / "neuroimagym" / "pads"
+
+
+def _config_home() -> Path:
+    return Path(os.environ.get("XDG_CONFIG_HOME") or "~/.config").expanduser()
 
 
 def read(path: Path) -> ControllerCalibration:
@@ -238,20 +251,32 @@ def write(calibration: ControllerCalibration, samples: list[dict] | None = None)
     """Write ``calibration`` to a new file, never over another, and its recording beside it.
 
     :param samples: the frames it was measured from, written as the ``.csv`` of the same name.
+    A copy of the calibration, under the same name, goes to the folder of version 0.2.0
+    (:func:`_later_calibrations_dir`). A copy that cannot be written is said on the console,
+    and the calibration stands.
+
     :return: the calibration's path: ``<device>_<YYYYmmdd-HHMMSS>.json`` in
         :func:`calibrations_dir`.
     """
     record = calibration.record()
     ControllerCalibration.from_dict(record)         # what is written reads back
-    folder = calibrations_dir()
+    folder, later = calibrations_dir(), _later_calibrations_dir()
     folder.mkdir(parents=True, exist_ok=True)
     stem = f"{_slug(calibration.device)}_{time.strftime('%Y%m%d-%H%M%S')}"
     path, n = folder / f"{stem}.json", 1
-    while path.exists() or path.with_suffix(".csv").exists():
+    while path.exists() or path.with_suffix(".csv").exists() or (later / path.name).exists():
         n += 1
         path = folder / f"{stem}-{n}.json"
+    text = json.dumps(record, indent=2) + "\n"
     with path.open("x") as fh:
-        fh.write(json.dumps(record, indent=2) + "\n")
+        fh.write(text)
+    try:
+        later.mkdir(parents=True, exist_ok=True)
+        with (later / path.name).open("x") as fh:
+            fh.write(text)
+    except OSError as exc:
+        print(f"calibration: no copy of {path.name} in {later}, where version 0.2.0 "
+              f"(neuroimagym) reads a controller's calibration ({exc})", file=sys.stderr)
     if samples:
         with path.with_suffix(".csv").open("x", newline="") as fh:
             out = csv.DictWriter(fh, fieldnames=list(samples[0]))

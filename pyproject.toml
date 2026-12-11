@@ -86,6 +86,11 @@ all = [
 
 [project.scripts]
 fmri-play = "fmri_play:main"
+# The command of version 0.2.0 (neuroimagym), under its two names: `nigym <subcommand>` runs
+# this version's tool of that subcommand (humans/standalone/nigym.py), so that a session script
+# or a scheduler written for 0.2.0 plays here too. The commands below are unchanged.
+nigym = "humans.standalone.nigym:main"
+neuroimagym = "humans.standalone.nigym:main"
 # A rig file, in a form (the `gui` extra): how this rig plays every run; with --measure,
 # measure the rig, making its rig file first if it has none. Not a run: it plays no curriculum.
 rig-setup = "humans.standalone.rig_setup.cli:main"
