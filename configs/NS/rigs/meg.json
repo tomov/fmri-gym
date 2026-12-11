@@ -1,0 +1,67 @@
+{
+  "pi": "CP",
+  "modality": "meg",
+  "monitor": "Propixx",
+  "photodiode": "yes",
+  "audio_path": "neurospin meg audio setup",
+  "trigger_hardware": "parallel ports",
+  "screen": {
+    "size": "1024x768",
+    "is_fullscreen": true,
+    "monitor": 0,
+    "has_vsync": true,
+    "geometry": {
+      "width_cm": 53.0,
+      "height_cm": 29.0,
+      "distance_cm": 104.0
+    }
+  },
+  "has_audio": true,
+  "data_root": "data",
+  "start_fixation": 2.0,
+  "end_fixation": 1.0,
+  "inputs": [
+    "keyboard"
+  ],
+  "response_keys": {
+    "L": "LEFT",
+    "R": "RIGHT",
+    "U": "UP",
+    "D": "DOWN",
+    "X": "SPACE",
+    "Y": "Y",
+    "B": "B"
+  },
+  "triggers": {
+    "sync": {
+      "mode": "send",
+      "delay": 0.0
+    },
+    "backend": "parallel",
+    "hid_device": "mcc-1208fs",
+    "port": "/dev/parport1",
+    "lsl_stream_name": "fmri_gym",
+    "pulse_ms": 10.0,
+    "on_frame": true,
+    "frame_every": 1,
+    "on_episode_start": true,
+    "codes": {
+      "frame_bits": 3,
+      "task_start": 8,
+      "task_stop": 16,
+      "episode_start": 32,
+      "scanner_start": 64
+    }
+  },
+  "rig_measurement": {
+    "photodiode": "recording",
+    "recording_hz": 1000,
+    "frame_rates": [
+      60
+    ]
+  },
+  "photodiode_patch": {
+    "corner": "tl",
+    "size_px": 120
+  }
+}

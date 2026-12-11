@@ -40,6 +40,7 @@ White triangles on the selected car show which of its two slides are legal (from
 | `all.json` | the whole puzzle library, both its blocks: 441 puzzles, one game phase each |
 | `all-GMPD3-ABXY-nav.json` | the same 441 puzzles on a controller, from `common/rushhour-GMPD3-ABXY-nav.json`: LT/RT choose the car and X/B/Y/A slide it. Hold LT for the pause menu. |
 | `all-GMPD3-stick-nav.json` | the same on a controller's left stick, from `common/rushhour-GMPD3-stick-nav.json`: LT/RT choose the car and the stick slides it. Hold X for the pause menu. |
+| `all-NS-MEG-gamepad.json` | the same 441 puzzles on a gamepad that types the keys L, R, U, D, X, Y, B (the NeuroSpin MEG's), from `common/rushhour-NS-MEG-gamepad.json`: X/Y choose the car and L/R/U/D slide it. Hold B for the pause menu. |
 | `easy.json` | 5 min of random easy puzzles (`min_moves_range` 0-12), one after another |
 
 ## `all.json`
