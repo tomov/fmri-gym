@@ -195,6 +195,29 @@
       "LEFT_STICK": ["move one square"],
       "CONTROLLER_BUTTON_X": ["hold 3 s: menu"],
       "CONTROLLER_BUTTON_Y": ["hold: show controls"]
+    },
+    "boardgames/play-GMPD3-stick-nav.png": {
+      "LEFT_STICK": ["move the cursor"],
+      "CONTROLLER_BUTTON_A": ["select"],
+      "CONTROLLER_BUTTON_B": ["take the last", "selection back"],
+      "CONTROLLER_AXIS_TRIGGERLEFT": ["previous piece", "or square"],
+      "CONTROLLER_AXIS_TRIGGERRIGHT": ["next piece", "or square"],
+      "CONTROLLER_BUTTON_Y": ["hold: show controls"]
+    },
+    "boardgames/game-GMPD3-stick-nav.png": {
+      "LEFT_STICK": ["move the cursor"],
+      "CONTROLLER_BUTTON_A": ["select"],
+      "CONTROLLER_BUTTON_B": ["take the last", "selection back"],
+      "CONTROLLER_AXIS_TRIGGERLEFT": ["previous piece", "or square"],
+      "CONTROLLER_AXIS_TRIGGERRIGHT": ["next piece", "or square"],
+      "CONTROLLER_BUTTON_X": ["hold 3 s: menu"],
+      "CONTROLLER_BUTTON_Y": ["hold: show controls"]
+    },
+    "boardgames/options-GMPD3-ABXY.png": {
+      "CONTROLLER_BUTTON_A": ["answer A"],
+      "CONTROLLER_BUTTON_B": ["answer B"],
+      "CONTROLLER_BUTTON_X": ["answer X"],
+      "CONTROLLER_BUTTON_Y": ["answer Y"]
     }
   }
 }

@@ -1,0 +1,11 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/options-GMPD3-ABXY.json",
+      "game": "Chess-v0",
+      "instructions": {"title": "Chess: which move is checkmate?"},
+      "env_kwargs": {"problems": "mate-in-1-choice", "fixation_seconds": [2.0, 6.0], "response_seconds": 12.0, "feedback_seconds": 1.0, "attempt_seconds": 14.0},
+      "mode": "episode", "n_episodes": 24, "duration": 495.0
+    }
+  ]
+}

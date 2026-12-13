@@ -1,0 +1,22 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/play.json",
+      "game": "Chess-v0",
+      "instructions": {"title": "Cursor practice", "text": [
+        "A square of the board is marked.",
+        "Bring the cursor to it, and select.",
+        "",
+        "   arrows             move the cursor",
+        "   SPACE              select",
+        "   BACKSPACE          take the last selection back",
+        "   COMMA / PERIOD     jump to the previous / next piece or square",
+        "   1 2 3 4            choose, when the screen offers a choice",
+        "",
+        "(press SPACE to start)"
+      ]},
+      "env_kwargs": {"problems": "cursor", "fixation_seconds": [1.0, 3.0], "response_seconds": 10.0, "feedback_seconds": 0.5, "attempt_seconds": 11.5},
+      "mode": "episode", "n_episodes": 20, "duration": 305.0
+    }
+  ]
+}

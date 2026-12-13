@@ -58,6 +58,9 @@ vizdoom = ["vizdoom", "vizdoom-gym", "replay-state-gym"]
 # external/coom checkout too; the COOM package itself is not installed.
 coom = ["coom-gym", "vizdoom-gym", "replay-state-gym"]
 rushhour = ["rushhour-gym>=0.8.0", "replay-state-gym"]
+# Board games (chess, k in a row), against bots or as problems: boardgames-gym, from
+# hyruuk/boardgames-gym (see tool.uv.sources). Its chess rules, python-chess 2, need Python 3.11.
+boardgames = ["boardgames-gym; python_version >= '3.11'"]
 # SuperTuxKart; the package brings the game itself. It needs a real GL display,
 # because the observation is the game's own rendering.
 stk = ["supertuxkart-gym>=0.1.5"]
@@ -82,7 +85,7 @@ dbp = [
     "fmri-gym[vizdoom,coom,aigamestore,crafter,rushhour,baba_auto,minihack,stk]",
 ]
 all = [
-    "fmri-gym[dbp,ale,retro,nethack,nethack_gym,vgdl,arc3,box2d,mujoco,shimmy,tilematch,triggers,gui]",
+    "fmri-gym[dbp,ale,retro,nethack,nethack_gym,vgdl,arc3,boardgames,box2d,mujoco,shimmy,tilematch,triggers,gui]",
 ]
 
 [project.scripts]
@@ -153,6 +156,7 @@ crafter-gym = { path = "gym/crafter", editable = true }
 vgdl-gym = { path = "gym/vgdl", editable = true }
 arc3-gym = { path = "gym/arc3", editable = true }
 replay-state-gym = { path = "gym/replay_state", editable = true }
+boardgames-gym = { git = "https://github.com/hyruuk/boardgames-gym", rev = "9a2ae3b994f636a6e8386551dea215247c47fa63" }
 vizdoom-gym = { path = "gym/vizdoom", editable = true }
 
 # Who may import whom (docs/DEPENDENCIES.md), checked by `lint-imports` in CI. The gym/
@@ -185,7 +189,7 @@ source_modules = [
 ]
 forbidden_modules = [
     "ale_py", "stable_retro", "vizdoom", "minihack", "nle", "crafter", "stk_gym",
-    "rushhour_gym", "shimmy", "Box2D", "mujoco",
+    "rushhour_gym", "shimmy", "Box2D", "mujoco", "boardgames_gym", "chess",
     "aigamestore_gym", "arc3_gym", "baba_gym", "baba_auto_gym", "coom_gym", "crafter_gym",
     "minihack_levels", "nethack_gym", "replay_state_gym", "vgdl_gym", "vizdoom_gym",
 ]

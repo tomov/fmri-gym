@@ -1,0 +1,19 @@
+{
+  "type": "game", "backend": "boardgames",
+  "instructions": {
+    "align": "left", "controls_to_dismiss": ["CONTROLLER_BUTTON_A"],
+    "text": [
+      "Each answer on the screen has the letter of a button.",
+      "Press the button of your answer.",
+      "You have one press, and a limited time.",
+      "",
+      "![controls](images/controls/boardgames/options-GMPD3-ABXY.png)",
+      "",
+      "Press A to start."
+    ]
+  },
+  "controls": {"CONTROLLER_BUTTON_A": 8, "CONTROLLER_BUTTON_B": 9, "CONTROLLER_BUTTON_X": 10, "CONTROLLER_BUTTON_Y": 11},
+  "env_kwargs": {"option_labels": ["A", "B", "X", "Y"]},
+  "hud": {"show_score": false, "show_time_remaining": false},
+  "show_outcome_duration": 0, "state_stride": 60, "frame_stride": 6, "seed": 0, "fps": 60
+}

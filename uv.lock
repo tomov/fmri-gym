@@ -191,6 +191,18 @@ wheels = [
 ]
 
 [[package]]
+name = "boardgames-gym"
+version = "0.1.0"
+source = { git = "https://github.com/hyruuk/boardgames-gym?rev=9a2ae3b994f636a6e8386551dea215247c47fa63#9a2ae3b994f636a6e8386551dea215247c47fa63" }
+dependencies = [
+    { name = "chess" },
+    { name = "gymnasium" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pygame-ce" },
+]
+
+[[package]]
 name = "box2d"
 version = "2.3.10"
 source = { registry = "https://pypi.org/simple" }
@@ -397,6 +409,15 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/9d/8a/b618149cc5207943a0242068d7a27897f56a62947b5a039085f2a22029f8/charset_normalizer-3.5.2-cp37-abi3-win_amd64.whl", hash = "sha256:9f56f72050826f63dcee7a7f55b0a77168cb3bfc553fd405e7f8f9ece75a4036", size = 200092, upload-time = "2026-09-30T04:38:49.707Z" },
     { url = "https://files.pythonhosted.org/packages/03/cf/4c66866fa9e2b1c78e3c911516d1de497a677b7ac60f1eceda74ce777ca3/charset_normalizer-3.5.2-cp37-abi3-win_arm64.whl", hash = "sha256:40ab6bffa02ae10a0581e6c198be7d2d8ca5c2a0c64e4ed3465d766df457573e", size = 294363, upload-time = "2026-09-30T04:38:51.312Z" },
     { url = "https://files.pythonhosted.org/packages/fc/ad/d07d7862a62ffa6d79d68074d14823243dd235a77c45262acbf6adeb28bf/charset_normalizer-3.5.2-py3-none-any.whl", hash = "sha256:b6b751274acb69d77b3323d6b7dbaa3c7fdfc1eb829b7eb61d262f32e1af9685", size = 68872, upload-time = "2026-09-30T04:39:21.828Z" },
+]
+
+[[package]]
+name = "chess"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/91/15/8cb0b4233688b6a526d1ca3545cc60c162057d7eef425d19cf656976d810/chess-2.0.0.tar.gz", hash = "sha256:071e69c865878394d0a17523781049b2a0d86fc32eb08a35659427c03f041299", size = 254446, upload-time = "2026-12-06T13:23:23.158Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/bf/9f/21f94e62f427b3861cff277841239756a067fe6e6877abf7b3a17b9a1146/chess-2.0.0-py3-none-any.whl", hash = "sha256:9380ec671a1a3234cbbded1605381f5e7ff3a975fdf276b28bff1faa73c65033", size = 193651, upload-time = "2026-12-06T13:23:21.929Z" },
 ]
 
 [[package]]
@@ -766,6 +787,7 @@ all = [
     { name = "ale-py" },
     { name = "arc3-gym", marker = "python_full_version >= '3.12'" },
     { name = "baba-auto-gym" },
+    { name = "boardgames-gym", marker = "python_full_version >= '3.11'" },
     { name = "box2d" },
     { name = "coom-gym" },
     { name = "crafter-gym" },
@@ -800,6 +822,9 @@ baba = [
 baba-auto = [
     { name = "baba-auto-gym" },
     { name = "replay-state-gym" },
+]
+boardgames = [
+    { name = "boardgames-gym", marker = "python_full_version >= '3.11'" },
 ]
 box2d = [
     { name = "box2d" },
@@ -893,10 +918,11 @@ requires-dist = [
     { name = "arc3-gym", marker = "python_full_version >= '3.12' and extra == 'arc3'", editable = "gym/arc3" },
     { name = "baba-auto-gym", marker = "extra == 'baba-auto'", editable = "gym/baba_auto" },
     { name = "baba-gym", marker = "extra == 'baba'", editable = "gym/baba" },
+    { name = "boardgames-gym", marker = "python_full_version >= '3.11' and extra == 'boardgames'", git = "https://github.com/hyruuk/boardgames-gym?rev=9a2ae3b994f636a6e8386551dea215247c47fa63" },
     { name = "box2d", marker = "extra == 'box2d'", specifier = ">=2.3.10" },
     { name = "coom-gym", marker = "extra == 'coom'", editable = "gym/coom" },
     { name = "crafter-gym", marker = "extra == 'crafter'", editable = "gym/crafter" },
-    { name = "fmri-gym", extras = ["dbp", "ale", "retro", "nethack", "nethack-gym", "vgdl", "arc3", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui"], marker = "extra == 'all'" },
+    { name = "fmri-gym", extras = ["dbp", "ale", "retro", "nethack", "nethack-gym", "vgdl", "arc3", "boardgames", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui"], marker = "extra == 'all'" },
     { name = "fmri-gym", extras = ["vizdoom", "coom", "aigamestore", "crafter", "rushhour", "baba-auto", "minihack", "stk"], marker = "extra == 'dbp'" },
     { name = "gymnasium" },
     { name = "gymnasium", extras = ["mujoco"], marker = "extra == 'mujoco'" },
@@ -936,7 +962,7 @@ requires-dist = [
     { name = "vizdoom-gym", marker = "extra == 'coom'", editable = "gym/vizdoom" },
     { name = "vizdoom-gym", marker = "extra == 'vizdoom'", editable = "gym/vizdoom" },
 ]
-provides-extras = ["ale", "retro", "crafter", "baba", "baba-auto", "vgdl", "minihack", "nethack-gym", "nethack", "aigamestore", "arc3", "vizdoom", "coom", "rushhour", "stk", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui", "dbp", "all"]
+provides-extras = ["ale", "retro", "crafter", "baba", "baba-auto", "vgdl", "minihack", "nethack-gym", "nethack", "aigamestore", "arc3", "vizdoom", "coom", "rushhour", "boardgames", "stk", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui", "dbp", "all"]
 
 [package.metadata.requires-dev]
 dev = [

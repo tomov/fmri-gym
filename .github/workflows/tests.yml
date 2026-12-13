@@ -67,7 +67,7 @@ jobs:
       matrix:
         # Every row of tests/backends.py without a `ci` reason, minus gym (above).
         backend: [ale, crafter, minihack, nethack, vizdoom, coom, vgdl, baba, baba_auto,
-                  rushhour, aigamestore, arc3]
+                  rushhour, aigamestore, arc3, boardgames]
     name: ${{ matrix.backend }}
     steps:
       - uses: actions/checkout@v4

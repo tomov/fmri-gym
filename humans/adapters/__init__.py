@@ -24,6 +24,9 @@ def get_adapter(backend: str, spec: dict) -> EnvAdapter:
     if backend == "ale":
         from .ale import ALEAdapter
         return ALEAdapter(spec)
+    if backend == "boardgames":
+        from .boardgames import BoardGamesAdapter
+        return BoardGamesAdapter(spec)
     if backend == "retro":
         from .retro import RetroAdapter
         return RetroAdapter(spec)

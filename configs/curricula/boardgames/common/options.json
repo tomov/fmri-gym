@@ -1,0 +1,17 @@
+{
+  "type": "game", "backend": "boardgames",
+  "instructions": {
+    "align": "left", "controls_to_dismiss": ["1"],
+    "text": [
+      "Each answer on the screen has a number.",
+      "Press the key of your answer: 1, 2, 3 or 4.",
+      "",
+      "You have one press, and a limited time.",
+      "",
+      "(press 1 to start)"
+    ]
+  },
+  "controls": {"1": 8, "2": 9, "3": 10, "4": 11},
+  "hud": {"show_score": false, "show_time_remaining": false},
+  "show_outcome_duration": 0, "state_stride": 60, "frame_stride": 6, "seed": 0, "fps": 60
+}

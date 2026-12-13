@@ -1,0 +1,10 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/game.json",
+      "game": "Chess-v0",
+      "instructions": {"title": "Chess"},
+      "env_kwargs": {"opponent": "greedy", "side": "white"}
+    }
+  ]
+}

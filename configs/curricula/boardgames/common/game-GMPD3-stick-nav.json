@@ -1,0 +1,28 @@
+{
+  "__include": "play-GMPD3-stick-nav.json",
+  "instructions": {
+    "text": [
+      "Move the cursor to what you play, and select it.",
+      "To move a piece, select the piece, then the square it goes to.",
+      "",
+      "![controls](images/controls/boardgames/game-GMPD3-stick-nav.png)",
+      "",
+      "Press A to start."
+    ]
+  },
+  "menu": {
+    "control": "CONTROLLER_BUTTON_X", "hold": 3.0, "after": 0.0, "options": ["reset", "forfeit", "resume"], "move": ["CONTROLLER_AXIS_LEFTY_UP", "CONTROLLER_AXIS_LEFTY_DOWN"], "confirm": "CONTROLLER_BUTTON_A",
+    "text": [
+      "   stick up / down   choose",
+      "   A                 select"
+    ]
+  },
+  "hint": {
+    "text": [
+      "![controls](images/controls/boardgames/game-GMPD3-stick-nav.png)",
+      "",
+      "Let go of Y to go back to the game."
+    ]
+  },
+  "mode": "duration", "duration": 600.0
+}
