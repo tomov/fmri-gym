@@ -13,6 +13,7 @@ Each level is on the keyboard and, as `<level>-GMPD3-stick-nav.json`, on a contr
 | Level | Plays | A block ends |
 |---|---|---|
 | `practice.json` | the tutorial, in two blocks: Controls (10 lessons: drive, steer, reverse, boost, drift, jump, double jump, flip, air control, ball cam), then Rules (7 lessons: score, defend, the kickoff, the walls, boost pads, demolitions, the clock) | after its last lesson is passed, or after 15:00 (Controls) and 10:30 (Rules) |
+| `drills.json` | the three sets of drills below, in three blocks: basics, mechanics, aerial shots | as each of the three |
 | `drills-basics.json` | 10 drills: shots on an open goal, rings on the floor and in the air, a first touch in the air, a save | after 3 attempts at each drill, or after 15:00 |
 | `drills-mechanics.json` | 10 drills: the power shot, the wall, the half-flip, the fast aerial, the wavedash, the carry, the catch, the flick, the speed flip, the kickoff | after 3 attempts at each drill, or after 15:00 |
 | `drills-aerials.json` | 8 drills: a goal off a touch in the air, on still balls and then on balls that move | after 3 attempts at each drill, or after 12:00 |
@@ -20,6 +21,10 @@ Each level is on the keyboard and, as `<level>-GMPD3-stick-nav.json`, on a contr
 | `3v3-beginner.json`, `3v3-easy.json`, `3v3-medium.json`, `3v3-hard.json` | a 5:00 match of 3v3. `kilobyte` at skill 1, 5, 8 or 14 drives the five other cars, teammates and opponents | at the match's end |
 
 Kilobyte's skills carry Rocket League's ranks, which are its author's estimates: 1 is Bronze I, 5 is Silver II, 8 is Gold II and 14 is Diamond II ([Bots](#bots)). They have not been measured against participants here.
+
+## A session
+
+`configs/examples/sessions/soccar-fmri-stick-nav.sh` is a session of eight runs on a controller, and `soccar-xbox-stick-nav.sh` is the same session on a desk with an Xbox controller ([Session scripts](https://github.com/hyruuk/neuroimagym/blob/main/docs/sessions/session-scripts.md)). The runs are, in order: `practice`, the 1v1 matches `1v1-beginner`, `1v1-easy` and `1v1-medium`, `drills`, then the three matches again. A match played twice has another seed the second time, so its kickoffs differ.
 
 ## Lessons and drills
 
@@ -87,7 +92,7 @@ The levels here play `kilobyte`, at one skill for every car of a match. The less
 
 ## Replay
 
-A match, a lesson and a drill replay exactly from the seed and the actions, on the computer that played them. The example of a scenario, the page an attempt opens on and the pages turned all follow from the seed and the actions. Kilobyte's network is numpy's arithmetic, which another processor or another numpy may round otherwise: a match against it is not sure to replay on another computer. Its frames and its log, as played, are complete in every case. RocketSim steps an arena's cars in the order it holds them in memory, and a match with more than two cars depends on that order. soccar-gym makes each arena with one fixed order. On Linux and macOS it finds one. On Windows it has not been seen to: there, a 3v3 may not replay, and soccar-gym warns on the console when it gives up.
+A match, a lesson and a drill replay exactly from the seed and the actions, on the computer that played them. The example of a scenario, the page an attempt opens on and the pages turned all follow from the seed and the actions. Kilobyte's network is numpy's arithmetic, which another processor or another numpy may round otherwise: a match against it is not sure to replay on another computer. Its frames and its log, as played, are complete in every case. RocketSim steps an arena's cars in the order it holds them in memory, and a match with more than two cars depends on that order. soccar-gym makes each arena with one fixed order, and warns on the console when it finds none. Its tests find one on Linux, on macOS and on Windows.
 
 ## Buttons
 
