@@ -147,7 +147,7 @@ vgdl-gym = { path = "gym/vgdl", editable = true }
 arc3-gym = { path = "gym/arc3", editable = true }
 replay-state-gym = { path = "gym/replay_state", editable = true }
 vizdoom-gym = { path = "gym/vizdoom", editable = true }
-soccar-gym = { git = "https://github.com/hyruuk/soccar-gym", rev = "6675fca12673402aed108a15d93d67928cadb71e" }
+soccar-gym = { git = "https://github.com/hyruuk/soccar-gym", rev = "331ed8d44c6fc1660a37b799a3e07ebbfbe66cf7" }
 
 # Who may import whom (docs/contributing/architecture.md), checked by `lint-imports` in CI. The gym/
 # packages are read from their folders, so run it as

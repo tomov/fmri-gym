@@ -3,26 +3,16 @@
   "instructions": {
     "align": "left", "controls_to_dismiss": ["CONTROLLER_BUTTON_A"],
     "text": [
-      "A match of soccar, as in Rocket League: you drive a blue car, bots the others.",
+      "Soccar, as in Rocket League: you drive a blue car, and bots drive the others.",
       "Score in the orange goal, and keep the ball out of yours.",
       "",
       "![controls](images/controls/soccar/soccar-GMPD3-stick-nav.png)",
       "",
-      "Controls:",
-      "   RT                   throttle",
-      "   LT                   reverse",
-      "   stick left / right   steer (in the air: turn)",
-      "   stick up / down      nose down / nose up",
-      "   A                    jump",
-      "   B                    boost",
-      "   X                    powerslide (in the air: roll)",
-      "   Y                    ball cam on / off",
-      "",
       "Press A to start."
     ]
   },
-  "controls": {"CONTROLLER_AXIS_TRIGGERRIGHT": 0, "CONTROLLER_AXIS_TRIGGERLEFT": 1, "CONTROLLER_AXIS_LEFTX_LEFT": 2, "CONTROLLER_AXIS_LEFTX_RIGHT": 3, "CONTROLLER_AXIS_LEFTY_UP": 4, "CONTROLLER_AXIS_LEFTY_DOWN": 5, "CONTROLLER_BUTTON_A": 6, "CONTROLLER_BUTTON_B": 7, "CONTROLLER_BUTTON_X": 8, "CONTROLLER_BUTTON_Y": 9},
+  "controls": {"CONTROLLER_AXIS_TRIGGERRIGHT": 0, "CONTROLLER_AXIS_TRIGGERLEFT": 1, "CONTROLLER_AXIS_LEFTX_LEFT": 2, "CONTROLLER_AXIS_LEFTX_RIGHT": 3, "CONTROLLER_AXIS_LEFTY_UP": 4, "CONTROLLER_AXIS_LEFTY_DOWN": 5, "CONTROLLER_BUTTON_A": 6, "CONTROLLER_BUTTON_X": 7, "CONTROLLER_BUTTON_B": 8, "CONTROLLER_BUTTON_Y": 9},
   "hud": {"show_score": false, "show_time_remaining": false},
-  "env_kwargs": {"match_seconds": 300},
+  "env_kwargs": {"match_seconds": 300, "input_names": {"throttle": "the right trigger", "reverse": "the left trigger", "steer": "the stick", "pitch": "the stick", "forward": "the stick forward", "jump": "A", "boost": "X", "powerslide": "B", "ball_cam": "Y"}},
   "mode": "episode", "n_episodes": 1, "duration": 600.0, "fps": 60
 }

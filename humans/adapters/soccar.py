@@ -2,9 +2,10 @@
 
 The game is ``soccar_gym`` (github.com/hyruuk/soccar-gym, pinned in pyproject.toml):
 RocketSim's physics of Rocket League, a match's rules (kickoff countdown, clock, goals,
-overtime, demolitions), scripted bots that take turns at the ball, and frames drawn offscreen
-with OpenGL from Rocket League's car cam and ball cam, its scoreboard, clock and boost meter
-included. The subject drives blue's first car, ``blue1``; bots drive the others.
+overtime, demolitions), bots, and frames drawn offscreen with OpenGL from Rocket League's car
+cam and ball cam, its scoreboard, clock and boost meter included. The subject drives blue's
+first car, ``blue1``; bots drive the others. With ``env_kwargs.scenario`` an episode is one
+attempt at a scenario of a pack, a lesson or a drill, in place of a match.
 
 Actions: the env's digital input (its default ``input_mode``) is a MultiBinary(12) of a
 controller's buttons, so a phase's ``controls`` are button indices and held controls combine:
@@ -15,8 +16,10 @@ the stick left / right rolls), 9 ball cam (a press switches the camera), 10 air 
 
 ``env_kwargs`` go to the env: ``match_seconds``, ``team_size`` (cars a team: 1, 2 or 3),
 ``ticks_per_step``, ``render_width``, ``render_height``, ``camera`` (Rocket League's camera
-settings by name), ``controller`` (dead zone and sensitivities), ``bots`` (each car's bot)
-and ``car_bodies`` (each car's body).
+settings by name), ``controller`` (dead zone and sensitivities), ``bots`` (each car's bot),
+``car_bodies`` (each car's body), ``input_names`` (what holds each input, for the env's
+text), and for scenarios ``scenario``, ``scenario_order``, ``attempt_start``,
+``attempt_countdown`` and ``examples``.
 
 Savestate: RocketSim's own state set drops Bullet's contact caches, so a restored arena drifts
 at its next contact. The env is deterministic from ``reset(seed=)`` and the actions, so the
@@ -50,12 +53,21 @@ class SoccarAdapter(EnvAdapter):
         return self.env.unwrapped.metadata["render_fps"]
 
     def outcome(self, terminated: bool, truncated: bool) -> tuple[str, str]:
-        # A match ends only with a winner: a tie at 0:00 goes to overtime.
         if not terminated:
             return super().outcome(terminated, truncated)
+        if "scenario_outcome" in self.last_info:
+            return self._attempt_outcome()
+        # A match ends only with a winner: a tie at 0:00 goes to overtime.
         blue, orange = self.last_info["blue_score"], self.last_info["orange_score"]
         result = "won" if blue > orange else "lost"
         return result, f"You {result} {blue} - {orange}"
+
+    def _attempt_outcome(self) -> tuple[str, str]:
+        """An attempt at a scenario: passed is won, failed is lost. An example is neither."""
+        if self.last_info["scenario_example"]:
+            return "terminated", ""
+        passed = self.last_info["scenario_outcome"] == "passed"
+        return ("won", "Passed") if passed else ("lost", "Failed")
 
     def capture(self, obs: Any, info: dict, want_blob: bool = True) -> FrameState:
         # Every SAMPLE_FIELDS column every frame: the match, the ball, both cars, what happened

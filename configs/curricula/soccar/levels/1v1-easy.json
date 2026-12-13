@@ -1,0 +1,9 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/soccar.json",
+      "env_kwargs": {"bots": {"orange1": "kilobyte?skill=5"}},
+      "instructions": {"title": "Soccar: 1v1, easy"}
+    }
+  ]
+}
