@@ -1,0 +1,20 @@
+{
+  "__include": "play.json",
+  "instructions": {
+    "text": [
+      "Move the cursor to what you play, and select it.",
+      "To move a piece, select the piece, then the square it goes to.",
+      "",
+      "   arrows             move the cursor",
+      "   SPACE              select",
+      "   BACKSPACE          take the last selection back",
+      "   COMMA / PERIOD     jump to the previous / next piece or square",
+      "   1 2 3 4            choose, when the screen offers a choice",
+      "   hold M 3 s         pause menu (restart / give up / resume)",
+      "",
+      "(press SPACE to start)"
+    ]
+  },
+  "menu": {"control": "M", "hold": 3.0, "after": 0.0, "options": ["reset", "forfeit", "resume"], "move": ["UP", "DOWN"], "confirm": "SPACE"},
+  "mode": "duration", "duration": 600.0
+}

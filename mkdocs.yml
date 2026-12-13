@@ -125,6 +125,7 @@ nav:
       - Baba Is AI: backends/baba.md
       - Baba Is Auto: backends/baba_auto.md
       - Rush Hour: backends/rushhour.md
+      - Board games: backends/boardgames.md
       - AI GameStore: backends/aigamestore.md
       - ARC-AGI-3: backends/arc3.md
       - SuperTuxKart: backends/stk.md

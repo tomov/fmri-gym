@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A new backend, `boardgames`: chess and the games of k in a row, from [boardgames-gym](https://github.com/hyruuk/boardgames-gym). The participant plays whole games against a bot, or answers problems within a time limit, one a trial: a move played with the cursor, one of four moves, yes or no. Its curricula are in `configs/curricula/boardgames/`, on the keyboard and on a controller. `uv sync --extra boardgames` installs it (Python 3.11 or later); `all` includes it.
 - A new calibration is also copied to `~/.config/fmri-gym/pads/`, the folder of versions before 0.2.0, so that a program that reads a controller's calibration there (DBP_MEG's tasks) reads the newest one.
 - The commands of before 0.2.0 run again, so that a session script written before 0.2.0 still plays. Each runs the subcommand it became, with the same options, and names the new command on the console. A later version will remove them.
 
