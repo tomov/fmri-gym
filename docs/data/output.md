@@ -35,7 +35,7 @@ The **task label** is the curriculum's path after its `curricula/` folder, witho
 | `configs/curricula/vgdl/all.json` | `vgdlAll` |
 | `configs/curricula/aigamestore/game7-GMPD3-stick-nav.json` | `aigamestoreGame7` |
 
-A level therefore keeps its task label whichever session plays it. A file outside any `curricula/` folder is labelled by its file name alone, and a team's curriculum by its path after its own `curricula/` folder, so `configs/<team>/curricula/aigamestore/game7.json` and `configs/curricula/aigamestore/game7.json` get the same task label. A curriculum and its controller variant get the same task label too: `configs/curricula/aigamestore/game7.json` and `configs/curricula/aigamestore/game7-GMPD3-stick-nav.json` both give `aigamestoreGame7`. Moving or renaming a curriculum changes its task label, and with it the seeds of its runs and the earlier runs that `--resume` finds. Leave a recorded curriculum where it is.
+A level therefore keeps its task label whichever session plays it. A file outside any `curricula/` folder is labelled by its file name alone, and a team's curriculum by its path after its own `curricula/` folder, so `configs/<team>/curricula/aigamestore/game7.json` and `configs/curricula/aigamestore/game7.json` get the same task label. Moving or renaming a curriculum changes its task label, and with it the seeds of its runs and the earlier runs that `--resume` finds. Leave a recorded curriculum where it is.
 
 ## Attempts
 
