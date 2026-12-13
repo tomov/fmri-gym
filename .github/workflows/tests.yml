@@ -105,6 +105,9 @@ jobs:
           for game in ls20 tr87 tu93 g50t re86 wa30; do
             uv run python -m arc3_gym "$game"
           done
+      - name: Fetch Kilobyte's weights, the bot of the Soccar matches
+        if: matrix.backend == 'soccar'
+        run: uv run soccar-bots fetch kilobyte
       - name: Play the backend
         run: >
           uv run pytest --backend ${{ matrix.backend }} --strict-backends --thorough --no-audio

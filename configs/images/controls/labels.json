@@ -224,8 +224,8 @@
       "CONTROLLER_AXIS_TRIGGERRIGHT": ["throttle"],
       "CONTROLLER_AXIS_TRIGGERLEFT": ["reverse"],
       "CONTROLLER_BUTTON_A": ["jump"],
-      "CONTROLLER_BUTTON_B": ["boost"],
-      "CONTROLLER_BUTTON_X": ["powerslide", "(in the air: roll)"],
+      "CONTROLLER_BUTTON_B": ["powerslide", "(in the air: roll)"],
+      "CONTROLLER_BUTTON_X": ["boost"],
       "CONTROLLER_BUTTON_Y": ["ball cam"]
     }
   }

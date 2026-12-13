@@ -163,7 +163,7 @@ arc3-gym = { path = "gym/arc3", editable = true }
 replay-state-gym = { path = "gym/replay_state", editable = true }
 boardgames-gym = { git = "https://github.com/hyruuk/boardgames-gym", rev = "736a77af2e3186452005fa0573019bf70e54bf0b" }
 vizdoom-gym = { path = "gym/vizdoom", editable = true }
-soccar-gym = { git = "https://github.com/hyruuk/soccar-gym", rev = "6675fca12673402aed108a15d93d67928cadb71e" }
+soccar-gym = { git = "https://github.com/hyruuk/soccar-gym", rev = "331ed8d44c6fc1660a37b799a3e07ebbfbe66cf7" }
 
 # Who may import whom (docs/DEPENDENCIES.md), checked by `lint-imports` in CI. The gym/
 # packages are read from their folders, so run it as

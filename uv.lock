@@ -968,7 +968,7 @@ requires-dist = [
     { name = "rushhour-gym", marker = "extra == 'rushhour'", specifier = ">=0.8.0" },
     { name = "setuptools", specifier = "<81" },
     { name = "shimmy", marker = "extra == 'shimmy'" },
-    { name = "soccar-gym", marker = "python_full_version >= '3.11' and extra == 'soccar'", git = "https://github.com/hyruuk/soccar-gym?rev=6675fca12673402aed108a15d93d67928cadb71e" },
+    { name = "soccar-gym", marker = "python_full_version >= '3.11' and extra == 'soccar'", git = "https://github.com/hyruuk/soccar-gym?rev=331ed8d44c6fc1660a37b799a3e07ebbfbe66cf7" },
     { name = "sounddevice" },
     { name = "stable-retro", marker = "extra == 'retro'" },
     { name = "supertuxkart-gym", marker = "extra == 'stk'", specifier = ">=0.1.5" },
@@ -2725,8 +2725,8 @@ wheels = [
 
 [[package]]
 name = "soccar-gym"
-version = "0.7.0"
-source = { git = "https://github.com/hyruuk/soccar-gym?rev=6675fca12673402aed108a15d93d67928cadb71e#6675fca12673402aed108a15d93d67928cadb71e" }
+version = "0.12.0"
+source = { git = "https://github.com/hyruuk/soccar-gym?rev=331ed8d44c6fc1660a37b799a3e07ebbfbe66cf7#331ed8d44c6fc1660a37b799a3e07ebbfbe66cf7" }
 dependencies = [
     { name = "gymnasium" },
     { name = "moderngl" },
@@ -2734,6 +2734,7 @@ dependencies = [
     { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
     { name = "pygame-ce" },
     { name = "rocketsim", marker = "platform_machine == 'arm64' and sys_platform == 'darwin' or (platform_machine == 'aarch64' or platform_machine == 'x86_64') and sys_platform == 'linux' or platform_machine == 'AMD64' and sys_platform == 'win32'" },
+    { name = "threadpoolctl" },
 ]
 
 [[package]]
@@ -2786,6 +2787,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/14/c7/89824860f569526f4e342f53e89936e8d8a858fa652a5dc25cc47dc92c09/supertuxkart_gym-0.1.5.tar.gz", hash = "sha256:d483ba074b65570771a690504f484939e7eb472a0266911c2898c784d6630f55", size = 42605, upload-time = "2026-11-11T07:50:35.095Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/f0/bc/7c1e6f732a72880777cbb4382f81a63287435dcbef3af4c1438bbd63ea3d/supertuxkart_gym-0.1.5-py3-none-any.whl", hash = "sha256:8fcc320c063951a4e64b1d91116d8d1aa1add7bd1cbd7a356ccf4856d402028f", size = 36532, upload-time = "2026-11-11T07:50:33.596Z" },
+]
+
+[[package]]
+name = "threadpoolctl"
+version = "3.8.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/56/97/b4748951a683e369513691c8eea33d100298d556308dcb0ab66b132a67f0/threadpoolctl-3.8.0.tar.gz", hash = "sha256:01080674ad7ac6182429c918a79de92da789bb448acc02fc0b620b1abd6b6137", size = 39424, upload-time = "2026-11-05T11:08:51.112Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/54/1b/831f2de4840a25db1dd7b1afea433ccafe6bb10aca07e13264f2079462d0/threadpoolctl-3.8.0-py3-none-any.whl", hash = "sha256:f1b49c82704d50f13ffae019c727b0fa4f6791a58f48f06a09c45face1be66da", size = 32091, upload-time = "2026-11-05T11:08:49.773Z" },
 ]
 
 [[package]]

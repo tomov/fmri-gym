@@ -1,0 +1,24 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/soccar-GMPD3-stick-nav.json",
+      "env_kwargs": {"scenario": "tutorial-controls", "attempt_start": "pages", "examples": "first"},
+      "seed": 0,
+      "n_episodes": 20,
+      "advance_on": ["won", "terminated"],
+      "duration": 900.0,
+      "show_outcome_duration": 1.0,
+      "instructions": {"title": "Soccar practice: Controls"}
+    },
+    {
+      "__include": "../common/soccar-GMPD3-stick-nav.json",
+      "env_kwargs": {"scenario": "tutorial-rules", "attempt_start": "pages", "examples": "first"},
+      "seed": 0,
+      "n_episodes": 14,
+      "advance_on": ["won", "terminated"],
+      "duration": 630.0,
+      "show_outcome_duration": 1.0,
+      "instructions": {"title": "Soccar practice: Rules"}
+    }
+  ]
+}
