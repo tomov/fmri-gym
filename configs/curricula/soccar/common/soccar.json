@@ -21,6 +21,6 @@
   },
   "controls": {"W": 0, "S": 1, "A": 2, "LEFT": 2, "D": 3, "RIGHT": 3, "UP": 4, "DOWN": 5, "SPACE": 6, "X": 7, "Z": 8, "C": 9, "Q": 10, "E": 11},
   "hud": {"show_score": false, "show_time_remaining": false},
-  "env_kwargs": {"match_seconds": 300, "input_names": {"throttle": "W", "reverse": "S", "steer": "A and D", "pitch": "UP and DOWN", "forward": "UP", "jump": "SPACE", "boost": "X", "powerslide": "Z", "ball_cam": "C", "air_roll_left": "Q", "air_roll_right": "E"}},
+  "env_kwargs": {"match_seconds": 300, "show_outcome": false, "input_names": {"throttle": "W", "reverse": "S", "steer": "A and D", "pitch": "UP and DOWN", "forward": "UP", "jump": "SPACE", "boost": "X", "powerslide": "Z", "ball_cam": "C", "air_roll_left": "Q", "air_roll_right": "E"}},
   "mode": "episode", "n_episodes": 1, "duration": 600.0, "fps": 60
 }

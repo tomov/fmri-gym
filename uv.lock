@@ -1854,7 +1854,7 @@ requires-dist = [
     { name = "rushhour-gym", marker = "extra == 'rushhour'", specifier = ">=0.8.0" },
     { name = "setuptools", specifier = "<81" },
     { name = "shimmy", marker = "extra == 'shimmy'" },
-    { name = "soccar-gym", marker = "python_full_version >= '3.11' and extra == 'soccar'", git = "https://github.com/hyruuk/soccar-gym?rev=5efca8d85b5b9be8909e6bd23c67fa376d4622f7" },
+    { name = "soccar-gym", marker = "python_full_version >= '3.11' and extra == 'soccar'", git = "https://github.com/hyruuk/soccar-gym?rev=c44cc013097c61cb556427d0f37f99e9ad402d3b" },
     { name = "sounddevice" },
     { name = "stable-retro", marker = "extra == 'retro'" },
     { name = "supertuxkart-gym", marker = "extra == 'stk'", specifier = ">=0.1.6" },
@@ -2652,8 +2652,8 @@ wheels = [
 
 [[package]]
 name = "soccar-gym"
-version = "0.12.0"
-source = { git = "https://github.com/hyruuk/soccar-gym?rev=5efca8d85b5b9be8909e6bd23c67fa376d4622f7#5efca8d85b5b9be8909e6bd23c67fa376d4622f7" }
+version = "0.14.0"
+source = { git = "https://github.com/hyruuk/soccar-gym?rev=c44cc013097c61cb556427d0f37f99e9ad402d3b#c44cc013097c61cb556427d0f37f99e9ad402d3b" }
 dependencies = [
     { name = "gymnasium" },
     { name = "moderngl" },

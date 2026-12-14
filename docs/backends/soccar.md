@@ -20,6 +20,7 @@ Each level is on the keyboard and, as `<level>-GMPD3-stick-nav.json`, on a contr
 | `drills-aerials.json` | 8 drills: a goal off a touch in the air, on still balls and then on balls that move | after 3 attempts at each drill, or after 12:00 |
 | `1v1-beginner.json`, `1v1-easy.json`, `1v1-medium.json`, `1v1-hard.json` | a 5:00 match of 1v1 against `kilobyte` at skill 1, 5, 8 or 14 | at the match's end |
 | `3v3-beginner.json`, `3v3-easy.json`, `3v3-medium.json`, `3v3-hard.json` | a 5:00 match of 3v3. `kilobyte` at skill 1, 5, 8 or 14 drives the five other cars, teammates and opponents | at the match's end |
+| `staircase.json` | a 5:00 match of 1v1 a run, against `kilobyte` at a skill that follows the score, goal by goal ([The staircase](#the-staircase)) | never: each run plays one match of it, and the next run carries it on |
 
 Kilobyte's skills carry Rocket League's ranks, which are its author's estimates: 1 is Bronze I, 5 is Silver II, 8 is Gold II and 14 is Diamond II ([Bots](#bots)). They have not been measured against participants here.
 
@@ -27,15 +28,27 @@ Kilobyte's skills carry Rocket League's ranks, which are its author's estimates:
 
 `configs/examples/sessions/soccar-fmri-stick-nav.sh` is a session of eight runs on a controller, and `soccar-xbox-stick-nav.sh` is the same session on a desk with an Xbox controller ([Session scripts](../sessions/session-scripts.md)). The runs are, in order: `practice`, the 1v1 matches `1v1-beginner`, `1v1-easy` and `1v1-medium`, `drills`, then the three matches again. A match played twice has another seed the second time, so its kickoffs differ.
 
+## The staircase
+
+`staircase.json` is 5:00 matches of 1v1 against `kilobyte`, one match a run. Kilobyte's skill follows the score. It is 1 at first. Each goal that the participant scores takes it a skill up, and each goal that they concede takes it a skill down, from 1 to 22, Kilobyte's skills ([Bots](#bots)). The skill changes in the match: the kickoff after a goal is played at the new skill.
+
+The block does not end by itself. A run plays one match of it (`episodes_per_run`), and `--resume` starts the next run's match at the level where the run before stopped:
+
+```bash
+uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/<team>/rigs/<rig>.json --resume --curriculum configs/curricula/soccar/levels/staircase.json
+```
+
+A run that is stopped during a match carries that match on in the next run. Without `--resume`, a run starts the staircase again at skill 1. The level is the environment's (`staircase`, [Options](#options)). Each frame's `staircase_level` logs it, and the match's `episode_start` line holds the level that the match began at. The console says the level at the match's start and at each change, with the score, and the run's log keeps those lines (`console`).
+
 ## Lessons and drills
 
-With `env_kwargs.scenario`, an episode is one attempt at a scenario of a soccar-gym pack, in place of a match. `tutorial-controls` and `tutorial-rules` are the tutorial's lessons. `basics`, `mechanics` and `aerial-shots` are the drills. A scenario has a start, a goal and a time limit. An attempt that reaches the goal is passed, and the episode's outcome is `won`. An attempt that fails is `lost`. The environment draws the lesson's text, the instructions and the result on its own frames.
+With `env_kwargs.scenario`, an episode is one attempt at a scenario of a soccar-gym pack, in place of a match. `tutorial-controls` and `tutorial-rules` are the tutorial's lessons. `basics`, `mechanics` and `aerial-shots` are the drills. A scenario has a start, a goal and a time limit. An attempt that reaches the goal is passed, and the episode's outcome is `won`. An attempt that fails is `lost`. The environment draws the lesson's text and the instructions on its own frames. The outcome screen after the episode says whether the attempt passed.
 
 - **Pages.** `attempt_start` is `"pages"`. The attempt waits while the participant reads. A lesson's text is shown one paragraph at a time. A button press on jump (A, or SPACE) shows the next paragraph. After the last one, it begins the attempt. A button press on powerslide (B, or Z) shows the paragraph before. The car obeys nothing until the participant releases the jump button, so it does not jump. `"countdown"` starts each attempt after 3 s with the whole text on one frame, and `"now"` starts it at once.
-- **Examples.** `examples` is `"first"`. Before the first attempt at a scenario, the environment plays that scenario's example: a script drives the participant's car and passes the scenario, with the 12 buttons and nothing more. The frames name the buttons it holds. An example's outcome is `terminated`. `"never"` plays no example.
-- **Order.** `seed` is 0, so every participant meets the scenarios in the pack's order. Of a pack's n scenarios, the first 2n episodes are each scenario's example and then one attempt at it. The episodes after them are attempts only, through the pack again and again.
-- **A lesson is repeated until it is passed.** The practice blocks set `advance_on` to `["won", "terminated"]`: a failed attempt plays the same lesson again, without its example. Their `n_episodes` is 2n.
-- **A drill is attempted three times.** The drills blocks count every attempt, passed or failed. Their `n_episodes` is 4n: the pack once with its examples, then twice more. For another number of attempts, set `n_episodes` to n times that number, plus n for the examples. For drills that are repeated until passed, add the practice blocks' `advance_on`.
+- **Order.** `seed` is 0, so every participant meets the scenarios in the pack's order. Of a pack's n scenarios, episode number k is an attempt at scenario k modulo n: the pack again and again.
+- **No examples.** soccar-gym has an example of each scenario, played by a script with the 12 buttons. No level here shows it: `examples` stays `"never"`.
+- **A lesson is repeated until it is passed.** The practice blocks set `advance_on` to `["won"]`: a failed attempt plays the same lesson again, from the first page of its text. Their `n_episodes` is n.
+- **A drill is attempted three times.** The drills blocks count every attempt, passed or failed. Their `n_episodes` is 3n: the pack three times, so the three attempts at a drill are not in a row. For another number of attempts, set `n_episodes` to n times that number. For drills that are repeated until passed, set `advance_on` to `["won"]`.
 
 `env_kwargs.input_names`, in each shared phase, says what holds each input on that device. The lessons' text names the controls by it ("Hold X until you see the two trails"). Keep it in sync with `controls` by hand.
 
@@ -53,7 +66,9 @@ A level of your own includes `common/soccar.json` or `common/soccar-GMPD3-stick-
 | `render_width`, `render_height` | the frame's size, in pixels | 1024, 576 |
 | `scenario` | a pack, or one scenario of it as `PACK/SCENARIO`: the block plays attempts in place of matches ([Lessons and drills](#lessons-and-drills)) | none: matches |
 | `attempt_start` | how an attempt starts: `pages`, `countdown`, `now`, or `input` (on the first control held) | `input` |
-| `examples` | `first` or `never` | `never` |
+| `examples` | `never`, or `first`: the environment plays each scenario's example before the first attempt at it (soccar-gym's `docs/scenarios.md`) | `never` |
+| `staircase` | `true`: Kilobyte drives every car that `bots` does not name, at one skill, which goes a step up at each goal that blue scores and a step down at each goal that orange scores ([The staircase](#the-staircase)). Matches only, not scenarios | `false` |
+| `show_outcome` | `true` or `false`: whether the frames say how an attempt or a match ended ("PASSED", "FAILED", who wins). The shared phases set `false`: the outcome screen after the episode says it | `true` |
 | `input_names` | what holds each input, by the input's name: `throttle`, `reverse`, `steer`, `pitch`, `forward`, `jump`, `boost`, `powerslide`, `ball_cam`, `air_roll_left`, `air_roll_right` | soccar-gym's own words ("the jump button") |
 
 The cars are named `blue1` (the participant's), `blue2`, `blue3`, `orange1`, `orange2` and `orange3`. For example, a 2v2 of two minutes, with a `chaser` teammate that leaves the ball to the participant, `beast` opponents, and the participant in a Dominus:
@@ -89,11 +104,11 @@ A bot drives every car but the participant's. A curriculum names a car's bot wit
 - `chaser` is soccar-gym's scripted bot. It goes for the ball when it is its team's nearest car, and waits behind the ball otherwise. It does not jump at the ball.
 - `beast` is [Beast from the East](https://github.com/NicEastvillage/RLBot-Beast) by NicEastvillage, a bot of the RLBot community (MIT licence). It dodges into its shots, clears, saves, carries the ball and collects boost. In soccar-gym's ten test matches it beat `chaser` 46 goals to 10. It plays for itself, so it is an opponent more than a teammate.
 
-The levels here play `kilobyte`, at one skill for every car of a match. The lessons and the drills play the bots that their scenarios name.
+The levels here play `kilobyte`, at one skill for every car of a match; in the staircase, the skill changes at each goal. The lessons and the drills play the bots that their scenarios name.
 
 ## Replay
 
-A match, a lesson and a drill replay exactly from the seed and the actions, on the computer that played them. The example of a scenario, the page an attempt opens on and the pages turned all follow from the seed and the actions. Kilobyte's network is numpy's arithmetic, which another processor or another numpy may round otherwise: a match against it is not sure to replay on another computer. Its frames and its log, as played, are complete in every case. RocketSim steps an arena's cars in the order it holds them in memory, and a match with more than two cars depends on that order. soccar-gym makes each arena with one fixed order, and warns on the console when it finds none. Its tests find one on Linux, on macOS and on Windows.
+A match, a lesson and a drill replay exactly from the seed and the actions, on the computer that played them. A match of the staircase replays from the level it began at too, which the log holds as the match's `initial_state`. The page an attempt opens on and the pages turned follow from the seed and the actions. Kilobyte's network is numpy's arithmetic, which another processor or another numpy may round otherwise: a match against it is not sure to replay on another computer. Its frames and its log, as played, are complete in every case. RocketSim steps an arena's cars in the order it holds them in memory, and a match with more than two cars depends on that order. soccar-gym makes each arena with one fixed order, and warns on the console when it finds none. Its tests find one on Linux, on macOS and on Windows.
 
 ## Buttons
 

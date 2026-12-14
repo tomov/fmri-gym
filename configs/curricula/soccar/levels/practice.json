@@ -2,20 +2,20 @@
   "curriculum": [
     {
       "__include": "../common/soccar.json",
-      "env_kwargs": {"scenario": "tutorial-controls", "attempt_start": "pages", "examples": "first"},
+      "env_kwargs": {"scenario": "tutorial-controls", "attempt_start": "pages"},
       "seed": 0,
-      "n_episodes": 20,
-      "advance_on": ["won", "terminated"],
+      "n_episodes": 10,
+      "advance_on": ["won"],
       "duration": 900.0,
       "show_outcome_duration": 1.0,
       "instructions": {"title": "Soccar practice: Controls"}
     },
     {
       "__include": "../common/soccar.json",
-      "env_kwargs": {"scenario": "tutorial-rules", "attempt_start": "pages", "examples": "first"},
+      "env_kwargs": {"scenario": "tutorial-rules", "attempt_start": "pages"},
       "seed": 0,
-      "n_episodes": 14,
-      "advance_on": ["won", "terminated"],
+      "n_episodes": 7,
+      "advance_on": ["won"],
       "duration": 630.0,
       "show_outcome_duration": 1.0,
       "instructions": {"title": "Soccar practice: Rules"}

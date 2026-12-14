@@ -248,6 +248,17 @@ class EnvAdapter:
         """
         raise NotImplementedError(f"{self.name} env has no in-memory savestate")
 
+    def state_for_next_episode(self) -> bytes | None:
+        """What the next episode starts from besides its seed.
+
+        For a game that carries something from one episode to the next, which a reset with
+        the episode's seed does not bring back.
+
+        :return: bytes :meth:`restore` takes over the next episode's reset; ``None`` (the
+            default) when an episode starts from its seed alone.
+        """
+        return None
+
     def block_extra(self) -> dict | None:
         """What the block's log says once, in its ``block_end`` record's ``extra``.
 
@@ -256,6 +267,9 @@ class EnvAdapter:
         sampling rate that makes logged audio playable, the names behind the
         integers in a column, the state the block ended in (``"state"``: bytes
         :meth:`restore` takes, which the log stores as a frame's ``state`` is).
+        A game that carries something from one episode to the next adds
+        ``"state_for_next_episode"`` (:meth:`state_for_next_episode`), for a block that
+        stopped between two episodes.
         Called after the last step, so it may read the env. Default is
         ``None`` -- nothing to add.
 

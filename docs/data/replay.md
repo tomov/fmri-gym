@@ -32,7 +32,9 @@ A restore by replay costs one reset and one step per recorded action, and the st
 | at the end of the block only, by replay | `gym`, `minihack`, `nethack`, `vizdoom`, `coom`, `rushhour`, `aigamestore`, `baba`, `baba_auto`, `arc3` |
 | none | `stk` |
 
-Every backend except `stk` writes the state the block ended in, in its `block_end` line's `extra.state`, and that is what `--resume` restores. SuperTuxKart (`stk`) keeps no savestate. A race restarted in the same process drifts from a freshly launched one, so the SuperTuxKart backend relaunches the game for every episode after the first. Each episode then replays exactly from its launch, its seed and its actions, but one that a run stopped cannot be carried on.
+Every backend except `stk` writes the state the block ended in, in its `block_end` line's `extra.state`, and that is what `--resume` restores when the run stopped inside an episode. A run that stopped between two episodes starts the next episode from its reset.
+
+A game can carry something from one episode to the next, as a `soccar` staircase carries its level. Its backend then gives each episode what it starts from besides its seed: the run restores it over the episode's reset and logs it as the episode's `initial_state`, so each episode still replays alone. The `block_end` line holds the same for the episode after the last one, in `extra.state_for_next_episode`, and `--resume` restores it when the run stopped between two episodes. SuperTuxKart (`stk`) keeps no savestate. A race restarted in the same process drifts from a freshly launched one, so the SuperTuxKart backend relaunches the game for every episode after the first. Each episode then replays exactly from its launch, its seed and its actions, but one that a run stopped cannot be carried on.
 
 Crafter replays exactly only on the build its package installs, a fork that iterates over the world's objects in a fixed order. Stock crafter iterates over Python sets, so the same seed and the same actions play out differently in a process started with another `PYTHONHASHSEED`.
 
@@ -66,7 +68,7 @@ adapter.close()
 | `humans.save.logging.read_frame(block, frame)`, `read_frames(block)` | one rendered frame (`None` if it was not kept), or all of them with their indices |
 | `humans.save.replay.frame_arrays(block)` | the `frame` lines as parallel arrays, one per field, with the backend's `variables` as fields of their own |
 | `humans.adapters.get_adapter(backend, phase)` | a fresh adapter for the block's game, built from its `block_start` line; it needs the backend installed, as a run does |
-| `humans.save.replay.reconstruct_episode(block, episode_id, adapter=...)` | resets the episode with its seed (and restores its `initial_state` when it carried on from an earlier run), then steps every logged action, or only the first `n_actions`; returns the adapter, left at that frame, and the plan it followed; the caller closes the adapter |
+| `humans.save.replay.reconstruct_episode(block, episode_id, adapter=...)` | resets the episode with its seed (and restores its `initial_state`, when it has one), then steps every logged action, or only the first `n_actions`; returns the adapter, left at that frame, and the plan it followed; the caller closes the adapter |
 | `humans.save.logging.read_state(text)`, then `adapter.restore(state)` | brings the game to a savestate: a frame's `state`, or the block's `extra.state` |
 
 Judge a restore by the play after it, not by the picture at the moment of the restore. An emulator's screen shows the last frame it emulated until its next step.
