@@ -70,6 +70,7 @@ A block of one or more episodes of one environment.
 | `mode` | `"duration"` | `"duration"`: the block lasts `duration`; `"episode"`: it lasts `n_episodes` episodes, at most `duration` |
 | `duration` | `30` (duration mode), `300` (episode mode) | seconds |
 | `n_episodes` | `1` | the episodes of an episode-mode block |
+| `episodes_per_run` | none | the run ends once this many episodes of the block have counted in it, as a run does whose duration is over. The block is not over: the next run started with `--resume` carries it on, at its next episode |
 | `advance_on` | every outcome | episode mode only: the [outcomes](#outcomes) that count towards `n_episodes`. An episode that ends otherwise plays the same episode again, so a level is repeated until it is cleared |
 | `rewind_on` | none | outcomes among `won`, `lost`, `terminated`: an episode ending so sends the world back `rewind_frames` frames, and play goes on from there as a new episode, which does not count towards `n_episodes`. Only backends whose savestate is taken every frame can rewind (ale, retro, vgdl, crafter); another stops at the block's first frame |
 | `rewind_frames` | none | how many frames back, 1 or more; given with `rewind_on` |
@@ -210,7 +211,7 @@ A curriculum plays on the rigs whose input devices have every control it names, 
 
 ## Resuming a changed curriculum
 
-A run started with `--resume` carries on the game block where the participant's latest run of the curriculum stopped. Since then, the phase may have changed in its comments and in these fields only: `duration`, `n_episodes`, `advance_on`, `show_outcome_duration`, `instructions`, `controls`, `menu`, `hint`, `hud`, `seed`, `has_audio`, `rewind_on` and `rewind_frames`. A change to any other field makes it another game, and the run stops at start-up, naming the fields that changed.
+A run started with `--resume` carries on the game block where the participant's latest run of the curriculum stopped. Since then, the phase may have changed in its comments and in these fields only: `duration`, `n_episodes`, `episodes_per_run`, `advance_on`, `show_outcome_duration`, `instructions`, `controls`, `menu`, `hint`, `hud`, `seed`, `has_audio`, `rewind_on` and `rewind_frames`. A change to any other field makes it another game, and the run stops at start-up, naming the fields that changed.
 
 ## Adapter-owned keys
 
@@ -233,5 +234,6 @@ The backend's adapter reads the other keys of a game phase. For the backends tha
 | [`aigamestore`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/aigamestore/common/README.md) | `game_keys`, `frame_skip` (6), `headed`, `browser_channel` (`"chrome"`), `games_dir` |
 | [`arc3`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/arc3/common/README.md) | `environments_dir`, `cell_px` |
 | [`stk`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/stk/common/README.md) | `action_mode` (required), `track`, `laps`, `num_karts`, `difficulty`, `frame_skip` (2), `screensize` (`"640x360"`), `binary` |
+| [`soccar`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/soccar/common/README.md) | `env_kwargs` (`match_seconds`, `team_size`, `bots`, `car_bodies`, `ticks_per_step`, `render_width`, `render_height`, `camera`, `controller`, `show_outcome`, `staircase`, and for lessons and drills `scenario`, `attempt_start`); `input_names` (what holds each input on the file's device, for the environment's text); `game` is `Soccar-v0` |
 
 `repo` names a checkout of the game's repository other than the one under `external/` ([External checkouts](../setup/install.md#external-checkouts)).

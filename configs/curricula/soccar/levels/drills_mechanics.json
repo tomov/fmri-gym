@@ -1,0 +1,13 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/soccar.json",
+      "env_kwargs": {"scenario": "mechanics", "attempt_start": "pages"},
+      "seed": 0,
+      "n_episodes": 30,
+      "duration": 900.0,
+      "show_outcome_duration": 1.0,
+      "instructions": {"title": "Soccar drills: Mechanics"}
+    }
+  ]
+}

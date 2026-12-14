@@ -1,0 +1,12 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/soccar.json",
+      "env_kwargs": {"staircase": true},
+      "instructions": {"title": "Soccar: 1v1, staircase"},
+      "mode": "duration",
+      "duration": 360000.0,
+      "episodes_per_run": 1
+    }
+  ]
+}

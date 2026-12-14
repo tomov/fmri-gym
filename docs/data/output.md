@@ -91,7 +91,7 @@ Each block, one game phase as played, has a folder that is written as the block 
 | `type` | When | Fields |
 |---|---|---|
 | `block_start` | the first line | `run_time`, `format`, `version`, `subject`, `block_index`, `backend`, `game`, `phase` (the game phase as played), `base_seed` |
-| `episode_start` | each reset, stamped with the flip that shows it | `episode_id`, `seed`, `initial_state` (the savestate of an episode carried on from an earlier run, `null` otherwise), `flip_time` |
+| `episode_start` | each reset, stamped with the flip that shows it | `episode_id`, `seed`, `initial_state` (the savestate of an episode carried on from an earlier run, or what the game carries from the episode before; `null` when the episode starts from its seed alone), `flip_time` |
 | `frame` | each step | `frame` (its index in the block), `episode_id`, `ep_frame` (its index in the episode), `action`, `controls_pressed` (pressed since the previous step, in order), `controls_held` (held at the step), `reward`, `terminated`, `truncated`, `run_time` (after the step), `flip_time` (of the flip that showed the frame), `wall_time`, `variables` (the backend's: `ram` for ale and retro, `obs` for gym...); and when present, `env_action` (the backend's own reading of the controls), `trigger` (the code sent at the flip), `audio_chunk` (the frame's sound in `audio.h5`, -1 for none), `state` (a [savestate](replay.md), every `state_stride` frames) |
 | `pacing_reset` | a flip more than a frame late, from which the frame schedule restarted ([Timing](timing.md#pacing)) | `flip_time`, `late` (seconds) |
 | `episode_end` | each episode's end | `run_time`, `episode_id`, `outcome`, `terminated`, `truncated`, `score`, `n_pacing_resets` |

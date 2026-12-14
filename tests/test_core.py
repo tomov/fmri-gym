@@ -310,6 +310,7 @@ def test_keymap_refuses_an_action_outside_the_space():
     ({**PHASE, "instructions": {"title": "T", "controls_to_dismiss": ["SPACE"],
                                 "text": ["a", "![pad](images/no-such.png)"]}}, "no-such.png"),
     ({"type": "message", "text": "![pad](README.md)"}, "README.md"),
+    ({**PHASE, "episodes_per_run": 0}, "episodes_per_run"),
     ({**PHASE, "hud": {"show_score": "no"}}, "hud.show_score"),
     ({**PHASE, "hud": {"show_clock": False}}, "show_clock"),
     ({**PHASE, "hud": False}, "hud"),
@@ -546,7 +547,8 @@ def test_include_refuses(tmp_path, include, shared, problem):
     (["humans/run.py"], set(), True),
     (["agents/agent_play.py", "README.md"], set(), True),
     (["gym/replay_state/replay_state_gym/wrappers.py"],
-     {"minihack", "nethack", "vizdoom", "coom", "baba_auto", "rushhour", "aigamestore"},
+     {"minihack", "nethack", "vizdoom", "coom", "baba_auto", "rushhour", "aigamestore",
+      "soccar"},
      False),
     (["gym/crafter/pyproject.toml"], {"crafter"}, False),
     (["external/coom"], {"coom"}, False),
@@ -724,6 +726,36 @@ def test_the_controls_a_calibration_asked_for_are_not_asked_for_again():
     assert _controls_to_ask([(stopped, {"measured": False}), (no_stick, {"measured": False})]) == {
         button_a: "on the stopped", up: "on the stopped",
         ControlNames.CONTROLLER_BUTTON_B: "on the no_stick"}
+
+
+# -- where a resumed run starts ---------------------------------------------------------------
+
+
+@pytest.mark.parametrize("last_outcome, extra, initial_state", [
+    ("playing", {"state": b"stopped", "state_for_next_episode": b"next"}, b"stopped"),
+    ("won", {"state": b"stopped", "state_for_next_episode": b"next"}, b"next"),
+    ("won", {"state": b"stopped"}, None),
+])
+def test_a_stopped_block_is_carried_on_from_the_state_its_log_holds_for_where_it_stopped(
+        tmp_path, last_outcome, extra, initial_state):
+    from humans.save.bids import last_position
+    from humans.save.logging import _json_default
+
+    curriculum = tmp_path / "staircase.json"
+    run = (tmp_path / "data" / "sub-01" / "ses-001" / "beh"
+           / f"sub-01_ses-001_task-{task_label(str(curriculum))}_run-001")
+    (run / "block-00").mkdir(parents=True)
+    (run / "manifest.json").write_text(json.dumps({
+        "run": {"label": run.name}, "start_epoch": 1.7e9, "curriculum": [{"type": "game"}],
+        "phases": [{"index": 0, "type": "game", "backend": "gym", "data_dir": "block-00"}]}))
+    lines = [{"type": "episode_start", "episode_id": 0},
+             {"type": "episode_end", "episode_id": 0, "outcome": last_outcome},
+             {"type": "block_end", "block_did_not_finish": True, "block_time_elapsed": 9.0,
+              "num_completed_episodes": int(last_outcome == "won"), "extra": extra}]
+    (run / "block-00" / GAME_EVENTS_FILENAME).write_text(
+        "".join(json.dumps(line, default=_json_default) + "\n" for line in lines))
+    progress = last_position(str(tmp_path / "data"), "sub-01", str(curriculum)).block_progress
+    assert progress.episode_initial_state == initial_state
 
 
 # -- the logs read together: the timeline, the events table, the dataset --------------------

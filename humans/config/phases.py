@@ -300,6 +300,9 @@ class GamePhase(Phase):
     duration: float
     #: episodes an ``episode`` block lasts
     n_episodes: int
+    #: the run ends once this many of the block's episodes have counted in it, and a later
+    #: run carries the block on; ``None``: no count of episodes ends a run
+    episodes_per_run: int | None
     #: A blocking block: only an episode whose outcome is listed (usually
     #: ``["won"]``) counts toward ``n_episodes``; any other replays the same
     #: instance (the seed follows the count), so the subject stays on a level
@@ -358,6 +361,7 @@ class GamePhase(Phase):
             backend=d.get("backend", "gym"), game=d["game"], mode=mode,
             duration=d.get("duration", 30.0 if mode is BlockMode.DURATION else 300.0),
             n_episodes=d.get("n_episodes", 1),
+            episodes_per_run=d.get("episodes_per_run"),
             advance_on=None if advance_on is None else tuple(advance_on),
             rewind_on=tuple(d.get("rewind_on", ())),
             rewind_frames=d.get("rewind_frames"),
@@ -379,6 +383,9 @@ class GamePhase(Phase):
         out += (_fps_problems(d) + _controls_problems(d) + _advance_problems(d)
                 + _rewind_problems(d))
         out += _bool_problems(d, ("is_turn_based", "has_audio"))
+        episodes = d.get("episodes_per_run", 1)
+        if isinstance(episodes, bool) or not isinstance(episodes, int) or episodes < 1:
+            out.append(f"episodes_per_run: expected a whole number >= 1, got {episodes!r}")
         seconds = d.get("show_outcome_duration", 0)
         if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or seconds < 0:
             out.append(f"show_outcome_duration: expected seconds >= 0, got {seconds!r}")

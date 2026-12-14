@@ -661,9 +661,9 @@ class Run:
         :param block_end: ``perf_counter`` deadline for the game block.
         :param pop_ups: the block's :class:`~.popup.Menu` and :class:`~.popup.Hint`, those it has.
         :param initial_state: a savestate to restore over the reset, so the
-            episode starts where an earlier run's stopped; logged on
-            ``episode_start``, since it, not the seed, is what the episode
-            starts from.
+            episode starts where an earlier run's stopped, or with what its game
+            carries from the episode before; logged on ``episode_start``, since
+            it, not the seed alone, is what the episode starts from.
         :param recent_states: if given, emptied, then filled with the
             savestate after every frame (it keeps the last ``maxlen``), for a
             block that rewinds (``rewind_on``).
@@ -875,6 +875,7 @@ class Run:
                               else block_progress.block_time_elapsed)
         num_completed_episodes = (0 if block_progress is None
                                   else block_progress.num_completed_episodes)
+        num_completed_episodes_before_run = num_completed_episodes
         initial_state = (None if block_progress is None
                          else block_progress.episode_initial_state)
         # The savestates a rewinding block keeps (GamePhase.rewind_on): the
@@ -927,7 +928,7 @@ class Run:
             # The oldest state kept is `rewind_frames` before the ending; one
             # sooner than that goes back to where the episode started.
             rewound = outcome in game_phase.rewind_on
-            initial_state = None
+            initial_state = adapter.state_for_next_episode()
             if rewound:
                 initial_state = (recent_states[0] if len(recent_states) == recent_states.maxlen
                                  else started_from)
@@ -941,6 +942,10 @@ class Run:
             advances = game_phase.advance_on is None or outcome in game_phase.advance_on
             num_completed_episodes += (outcome not in ("reset", "playing", "quit")
                                        and not rewound and advances)
+            if (game_phase.episodes_per_run is not None and num_completed_episodes
+                    - num_completed_episodes_before_run >= game_phase.episodes_per_run):
+                self._run_end = time.perf_counter()  # the run has its episodes: its time is up
+                break
             if (game_phase.mode is BlockMode.EPISODE
                     and num_completed_episodes >= game_phase.n_episodes):
                 break

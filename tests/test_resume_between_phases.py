@@ -10,6 +10,9 @@ block again.
 The curriculum is built so the clock cannot land anywhere else: a 2 s game
 block (``mode: duration``) and then a message far longer than what is left of
 the run. The game is CartPole on the ``gym`` backend, which the core CI job plays.
+
+A block can also end a run by itself, after a number of its episodes
+(``episodes_per_run``), and the next run carries it on at its next episode.
 """
 
 from __future__ import annotations
@@ -75,3 +78,19 @@ def test_resume_between_phases(tmp_path):
     assert played[:2] == [0, MESSAGE], f"run 2 played {played}"
     assert GAME not in played, "run 2 played the finished game block again"
     assert second["phases"][1]["text"] == CURRICULUM[MESSAGE]["text"]
+
+
+def test_a_block_ends_each_run_after_its_episodes_per_run_and_the_next_run_carries_it_on(tmp_path):
+    block = {**CURRICULUM[GAME], "duration": 3600.0, "episodes_per_run": 2}
+    config = write_curriculum([CURRICULUM[0], block, CURRICULUM[3]], tmp_path / "per_run.json")
+    for number in (1, 2):
+        run, manifest, stderr = _run(config, tmp_path / "data", number, "--resume")
+        phases = [p for p in manifest["phases"] if p["index"] is not None]
+        assert [p["index"] for p in phases] == [0, GAME], "the run should end with its block"
+        events = read_events(str(run / phases[-1]["data_dir"].split("/")[-1]))
+        end = events[-1]
+        assert end["block_did_not_finish"] and end["num_completed_episodes"] == 2 * number, end
+        assert end["block_time_elapsed"] < RUN_S - 2, "the run's clock should not have ended it"
+        seeds = [e["seed"] for e in events if e["type"] == "episode_start"]
+        assert len(seeds) == 2 and seeds[1] == seeds[0] + 1, "the run should play two episodes"
+    assert "mid-block" in stderr, stderr[-2000:]

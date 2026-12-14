@@ -93,6 +93,7 @@ No extra is installed by default: a plain `uv sync` installs the engine-agnostic
 | `coom` | `coom-gym` (`gym/coom/`), over the scenarios in `external/coom` |
 | `rushhour` | `rushhour-gym`, which downloads its engine on first use |
 | `stk` | `supertuxkart-gym`, which downloads the game on first use |
+| `soccar` | `soccar-gym`, from its repository at the commit `pyproject.toml` pins, with RocketSim's wheel; Python 3.11 or later |
 | `box2d` | Box2D, for the `gym` backend's Box2D games |
 | `mujoco` | MuJoCo, for the `gym` backend (`MUJOCO_GL=egl` without a screen) |
 | `shimmy` | old-`gym` environments, through `"legacy_gym": true` |

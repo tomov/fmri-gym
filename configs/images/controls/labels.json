@@ -196,6 +196,15 @@
       "LEFT_STICK": ["move one square"],
       "CONTROLLER_BUTTON_X": ["hold 3 s: menu"],
       "CONTROLLER_BUTTON_Y": ["hold: show controls"]
+    },
+    "soccar/soccar-GMPD3-stick-nav.png": {
+      "LEFT_STICK": ["left / right:", "steer", "up / down:", "nose down / up"],
+      "CONTROLLER_AXIS_TRIGGERRIGHT": ["throttle"],
+      "CONTROLLER_AXIS_TRIGGERLEFT": ["reverse"],
+      "CONTROLLER_BUTTON_A": ["jump"],
+      "CONTROLLER_BUTTON_B": ["powerslide", "(in the air: roll)"],
+      "CONTROLLER_BUTTON_X": ["boost"],
+      "CONTROLLER_BUTTON_Y": ["ball cam"]
     }
   }
 }
