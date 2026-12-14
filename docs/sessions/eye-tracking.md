@@ -152,12 +152,12 @@ trap 'exit 130' INT TERM HUP
 
 calibrate
 
-eyes aigamestoreGame1GMPD3StickNav uv run nigym play --subject $SUBJECT --ses $SES --run 1 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/curricula/aigamestore/game1-GMPD3-stick-nav.json
+eyes aigamestoreGame1 uv run nigym play --subject $SUBJECT --ses $SES --run 1 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/curricula/aigamestore/game1-GMPD3-stick-nav.json
 
-eyes aigamestoreGame4GMPD3StickNav uv run nigym play --subject $SUBJECT --ses $SES --run 2 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/curricula/aigamestore/game4-GMPD3-stick-nav.json
+eyes aigamestoreGame4 uv run nigym play --subject $SUBJECT --ses $SES --run 2 --rig "$RIG" --duration $RUN_DURATION --loop --resume --curriculum configs/curricula/aigamestore/game4-GMPD3-stick-nav.json
 ```
 
-`<task>` is the run's [task label](../data/output.md#the-task-label), so that each EDF sits beside its run's folder, under the same name: `sub-01_ses-001_task-aigamestoreGame1GMPD3StickNav_run-001_eyetrack.edf` beside `sub-01_ses-001_task-aigamestoreGame1GMPD3StickNav_run-001/`. Its run number is the next free one for its task, because eyelink-track never overwrites a file. A run played again therefore gets a new EDF number where its folder gets `_02`, and the EDFs that follow no longer share their runs' numbers: match them by time instead (below). `EYE_SCREEN` is the participant's monitor as PsychoPy numbers it, usually the rig file's `screen.monitor`: the calibration's targets show whether it is right.
+`<task>` is the run's [task label](../data/output.md#the-task-label), so that each EDF sits beside its run's folder, under the same name: `sub-01_ses-001_task-aigamestoreGame1_run-001_eyetrack.edf` beside `sub-01_ses-001_task-aigamestoreGame1_run-001/`. Its run number is the next free one for its task, because eyelink-track never overwrites a file. A run played again therefore gets a new EDF number where its folder gets `_02`, and the EDFs that follow no longer share their runs' numbers: match them by time instead (below). `EYE_SCREEN` is the participant's monitor as PsychoPy numbers it, usually the rig file's `screen.monitor`: the calibration's targets show whether it is right.
 
 With [session-menu](launchers.md), which runs the head before each entry, `calibrate` is an entry of its own.
 

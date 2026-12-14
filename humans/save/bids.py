@@ -119,12 +119,17 @@ def task_label(curriculum_path: str) -> str:
     """A curriculum's path after ``curricula/`` (else its file name), in camelCase.
 
     ``curricula/ale/levels/pong.json`` gives ``aleLevelsPong``: BIDS labels are letters and digits.
+    A file's own name stops at its first ``-``: that marks which controls it maps, not which game,
+    so ``aigamestore/game1-GMPD3-ABXY-nav.json`` and ``aigamestore/game1.json`` both give
+    ``aigamestoreGame1``, and play as one task however their controls differ.
 
     :raises ValueError: if nothing is left (a file named ``__.json``).
     """
     path = os.path.splitext(os.path.abspath(curriculum_path))[0]
     _, found, tail = path.rpartition(os.sep + "curricula" + os.sep)
-    parts = re.findall(r"[A-Za-z0-9]+", tail if found else os.path.basename(path))
+    dirname, basename = os.path.split(tail if found else os.path.basename(path))
+    basename = basename.split("-", 1)[0]
+    parts = re.findall(r"[A-Za-z0-9]+", os.path.join(dirname, basename))
     label = "".join(parts[:1] + [p[0].upper() + p[1:] for p in parts[1:]])
     if not label:
         raise ValueError(f"{curriculum_path}: no letter or digit in its name to make a BIDS "
