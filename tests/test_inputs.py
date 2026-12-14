@@ -555,7 +555,7 @@ def test_ctrl_return_asks_to_end_the_run_and_return_alone_does_not(screen):
     assert read_input_events(keys, None)[0] == _down(QUIT_RUN)
 
 
-def test_a_quit_request_while_waiting_interrupts_the_run_and_says_which(screen):
+def test_a_quit_while_waiting_interrupts_the_run_with_its_event_name(screen):
     from humans.run import _wait_for_duration
     display = types.SimpleNamespace(idle=lambda deadline, poll: None)
     for key, request in ((pygame.K_RETURN, QUIT_RUN), (pygame.K_ESCAPE, QUIT_SESSION)):
@@ -702,8 +702,8 @@ def test_a_tap_inside_one_frame_counts_for_that_frame(screen):
     pygame.event.post(_key(pygame.KEYDOWN, pygame.K_LEFT))
     pygame.event.post(_key(pygame.KEYUP, pygame.K_LEFT))
     pygame.event.post(_key(pygame.KEYDOWN, pygame.K_SPACE))
-    pressed, quit_request = _poll_keys_until(keys, display, 0.0, logger)
-    assert (pressed, quit_request, keys.held()) == (["LEFT", "SPACE"], None, {"SPACE"})
+    pressed, quit_event_name = _poll_keys_until(keys, display, 0.0, logger)
+    assert (pressed, quit_event_name, keys.held()) == (["LEFT", "SPACE"], None, {"SPACE"})
     assert [(r["name"], r["down"]) for r in logged if r["type"] == "input_event"] == [
         ("LEFT", True), ("LEFT", False), ("SPACE", True)]
     pygame.event.post(_key(pygame.KEYDOWN, pygame.K_z))     # turn-based: the wait ends at Z

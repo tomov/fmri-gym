@@ -47,8 +47,8 @@ from .config.curriculum import Curriculum, game_changes
 from .config.phases import BlockMode, Fixation, GamePhase, Message, Phase, Survey
 from .config.run import RunConfig
 from .outputs.display import Display, check_monitor
-from .inputs import (QUIT_REQUESTS, QUIT_RUN, QUIT_RUN_KEYS, QUIT_SESSION, QUIT_SESSION_KEYS,
-                     START_KEY, Edge, InputDevice, InputEvent, open_input_devices)
+from .inputs import (QUIT_REQUESTS, QUIT_RUN, QUIT_RUN_KEYS, QUIT_SESSION_KEYS, START_KEY, Edge,
+                     InputDevice, InputEvent, open_input_devices)
 from .popup import Hint, Menu, PopUp
 from .save.logging import AudioBlockLog, Logger
 from .sync.clock import Clock
@@ -171,9 +171,9 @@ def _check_quit(inputs: InputDevice, logger: Logger | None,
     :return: the first of :data:`QUIT_REQUESTS` read, or ``None``.
     """
     for event in read_input_events(inputs, logger, triggers):
-        quit_request = _get_quit_event_name_if_any(event)
-        if quit_request is not None:
-            return quit_request
+        quit_event_name = _get_quit_event_name_if_any(event)
+        if quit_event_name is not None:
+            return quit_event_name
     return None
 
 
@@ -207,7 +207,7 @@ def _poll_keys_until(
     :param redraw: called every :data:`HUD_REDRAW_S` while waiting, for a
         wait long enough that the screen would otherwise go stale. It
         redraws; it must not step, log or trigger.
-    :return: ``(pressed, quit_request)``: the controls pressed, in order, and the one of
+    :return: ``(pressed, quit_event_name)``: the controls pressed, in order, and the one of
         :data:`QUIT_REQUESTS` that ended the wait, or ``None``.
     """
     pressed: list[str] = []
@@ -255,9 +255,9 @@ def _wait_for_control(
         return
     while time.perf_counter() < until:
         for event in read_input_events(inputs, logger, triggers):
-            quit_request = _get_quit_event_name_if_any(event)
-            if quit_request is not None:
-                raise KeyboardInterrupt(quit_request)
+            quit_event_name = _get_quit_event_name_if_any(event)
+            if quit_event_name is not None:
+                raise KeyboardInterrupt(quit_event_name)
             if event.edge is Edge.DOWN and control in ("any", event.name):
                 return
         display.idle(time.perf_counter() + 0.005, poll=0.005)
@@ -278,9 +278,9 @@ def _wait_for_duration(inputs: InputDevice, display: Display, duration: float,
     """
     end = min(time.perf_counter() + duration, until)
     while time.perf_counter() < end:
-        quit_request = _check_quit(inputs, logger, triggers)
-        if quit_request is not None:
-            raise KeyboardInterrupt(quit_request)
+        quit_event_name = _check_quit(inputs, logger, triggers)
+        if quit_event_name is not None:
+            raise KeyboardInterrupt(quit_event_name)
         display.idle(end, poll=0.005)
 
 
@@ -300,9 +300,9 @@ def _wait_for_controls(inputs: InputDevice, display: Display, names: list[str],
     """
     while time.perf_counter() < deadline:
         for event in read_input_events(inputs, logger, triggers):
-            quit_request = _get_quit_event_name_if_any(event)
-            if quit_request is not None:
-                raise KeyboardInterrupt(quit_request)
+            quit_event_name = _get_quit_event_name_if_any(event)
+            if quit_event_name is not None:
+                raise KeyboardInterrupt(quit_event_name)
             if event.edge is Edge.DOWN and event.name in names:
                 return event.name
         display.idle(min(deadline, time.perf_counter() + 0.005), poll=0.005)
@@ -437,8 +437,8 @@ class Run:
         #: ``perf_counter`` at which the phases stop for the closing fixation.
         self._run_end = math.inf
         #: the one of :data:`QUIT_REQUESTS` that quit the episode playing, raised once its
-        #: block is saved
-        self._quit_request = QUIT_SESSION
+        #: block is saved; ``None`` until then
+        self._quit_event_name: str | None = None
 
     @classmethod
     def from_config(cls, config: RunConfig) -> "Run":
@@ -730,19 +730,19 @@ class Run:
             # not acted on.
             waits_for_press = game_phase.is_turn_based and auto is None
             deadline = block_end if waits_for_press else next_t
-            pressed, quit_request = _poll_keys_until(
+            pressed, quit_event_name = _poll_keys_until(
                 self.inputs, self.display, deadline, self.logger, self.triggers, pop_ups,
                 stop_on=key_to_action if waits_for_press else (),
                 redraw=redraw if waits_for_press else None)
-            if quit_request is not None:
-                self._quit_request, outcome = quit_request, "quit"
+            if quit_event_name is not None:
+                self._quit_event_name, outcome = quit_event_name, "quit"
                 break
             pop_up = next((pop_up for pop_up in pop_ups if pop_up.pending), None)
             if pop_up is not None:
                 choice = pop_up.run(self.display, self.clock.run_time, lambda: read_input_events(
                     self.inputs, self.logger, self.triggers))
                 if choice in QUIT_REQUESTS:
-                    self._quit_request, choice = choice, "quit"
+                    self._quit_event_name, choice = choice, "quit"
                 if choice != "resume":
                     outcome = choice
                     break
@@ -1001,7 +1001,7 @@ class Run:
         self.display.ensure() # Some gym envs call pygame.display.quit() on close() which tears down our shared window
 
         if user_quit:
-            raise KeyboardInterrupt(self._quit_request)
+            raise KeyboardInterrupt(self._quit_event_name)
 
     def _audio_log_in_run_time(self) -> AudioBlockLog | None:
         """The block's sound timing, its onsets moved from ``perf_counter`` to run time.
