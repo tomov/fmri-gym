@@ -58,9 +58,9 @@ import pygame
 from gymnasium import spaces
 
 from ...config import rig as rig_file
-from ...inputs import (CONTROLLER_CLASSES_BY_NAME, QUIT, QUIT_KEYS, START_KEY, CalibrationError,
-                      Controller, Edge, InputDevice, InputDevices, is_quit_request,
-                      open_input_devices)
+from ...inputs import (CONTROLLER_CLASSES_BY_NAME, QUIT_SESSION, QUIT_SESSION_KEYS, START_KEY,
+                      CalibrationError, Controller, Edge, InputDevice, InputDevices,
+                      is_quit_session_request, open_input_devices)
 from ...inputs.keyboard import KEYCODES
 from ...outputs.audio import Audio
 from ...outputs.display import Display, PhotodiodePatch, check_monitor, is_locked, quit_like_esc
@@ -260,7 +260,7 @@ def _start_screen(rig_measurement: RigMeasurement) -> None:
     rig_measurement.display.draw_text(
         f"Rig measurement ({rig_measurement.settings.about}) of {rig.path}\n"
         "This is a rig measurement, not a scanner run: no participant plays.\n\n"
-        + "\n".join(ready) + f"\n\nPress {START_KEY} to start, {QUIT_KEYS} to stop.")
+        + "\n".join(ready) + f"\n\nPress {START_KEY} to start, {QUIT_SESSION_KEYS} to stop.")
     _wait_for_control(rig_measurement.inputs, rig_measurement.display, START_KEY,
                       None)
 
@@ -515,7 +515,7 @@ def _calibrate(rig_measurement: RigMeasurement, device: Controller) -> dict[str,
 
 def _key_problem(name: str, result: dict | None) -> str:
     if result is None:
-        return f"{name}: skipped ({QUIT_KEYS})"
+        return f"{name}: skipped ({QUIT_SESSION_KEYS})"
     got = f" (got {', '.join(result['strays'])})" if result["strays"] else ""
     return f"{name}: never pressed{got}"
 
@@ -530,7 +530,7 @@ def _prompt(rig_measurement: RigMeasurement, name: str, label: str, keys: dict, 
     marks = "   ".join(f"{k}{' ok' if done.get(k, {}).get('pressed') else ''}" for k in keys)
     _title(rig_measurement, f"controls\n\nPress  {name}"
                   f"{f'  ({label})' if label and label != name else ''}\n\n{marks}"
-                  f"\n\n({QUIT_KEYS}: skip the rest; they fail)")
+                  f"\n\n({QUIT_SESSION_KEYS}: skip the rest; they fail)")
     read_input_events(rig_measurement.inputs, None)           # what was pressed before the prompt
     start = time.perf_counter()
     strays: list[str] = []
@@ -558,7 +558,7 @@ def _key_events(inputs: InputDevice, ignore: str | None) -> list[tuple[bool, str
     """
     out = []
     for name, edge in read_input_events(inputs, None):
-        if name == QUIT and edge is Edge.DOWN:
+        if name == QUIT_SESSION and edge is Edge.DOWN:
             raise _Skipped
         if name == ignore:
             continue
@@ -959,7 +959,7 @@ def _pulses(key: str) -> list[float]:
     now = time.perf_counter()
     times = []
     for event in pygame.event.get():
-        if is_quit_request(event):
+        if is_quit_session_request(event):
             raise KeyboardInterrupt
         if event.type == pygame.KEYDOWN and event.key == KEYCODES[key]:
             times.append(now)

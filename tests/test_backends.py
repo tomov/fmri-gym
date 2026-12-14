@@ -45,7 +45,7 @@ import numpy as np
 import pytest
 
 from humans.adapters import get_adapter
-from humans.inputs import QUIT, ControlNames
+from humans.inputs import QUIT_SESSION, ControlNames
 from humans.save.logging import (
     AUDIO_FILENAME, FRAMES_FILENAME, GAME_EVENTS_FILENAME, RUN_EVENTS_FILENAME, _json_default,
     read_audio, read_events, read_frames, read_lines,
@@ -331,7 +331,7 @@ def test_each_step_names_the_presses_read_since_the_step_before(session):
     presses = [(line["perf_time"] - trigger_perf, line)
                for line in read_lines(str(session.run / RUN_EVENTS_FILENAME))
                if line["type"] == "input_event" and line["down"] and line["block"] == block.name
-               and line["name"] not in (QUIT, ControlNames.K_ESCAPE)]
+               and line["name"] not in (QUIT_SESSION, ControlNames.K_ESCAPE)]
     block_lines = [(line["run_time"] if line["type"] == "frame" else line["flip_time"], line)
                    for line in read_events(str(block))
                    if line["type"] in ("frame", "episode_start")]

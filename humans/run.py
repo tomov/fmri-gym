@@ -47,8 +47,8 @@ from .config.curriculum import Curriculum, game_changes
 from .config.phases import BlockMode, Fixation, GamePhase, Message, Phase, Survey
 from .config.run import RunConfig
 from .outputs.display import Display, check_monitor
-from .inputs import (END_RUN, END_RUN_KEYS, QUIT, QUIT_KEYS, START_KEY, STOP_REQUESTS, Edge,
-                     InputDevice, InputEvent, open_input_devices)
+from .inputs import (QUIT_REQUESTS, QUIT_RUN, QUIT_RUN_KEYS, QUIT_SESSION, QUIT_SESSION_KEYS,
+                     START_KEY, Edge, InputDevice, InputEvent, open_input_devices)
 from .popup import Hint, Menu, PopUp
 from .save.logging import AudioBlockLog, Logger
 from .sync.clock import Clock
@@ -66,15 +66,6 @@ _SAME_SPEED = 2e-3
 HUD_REDRAW_S = 0.2
 
 
-class RunStopped(KeyboardInterrupt):
-    """The run was asked to stop: ``request`` is the input event that asked, one of
-    :data:`STOP_REQUESTS`."""
-
-    def __init__(self, request: str) -> None:
-        super().__init__(request)
-        self.request = request
-
-
 @dataclass(frozen=True, slots=True)
 class EpisodeResult:
     """How one episode ended: what its ``episode_end`` record holds."""
@@ -84,7 +75,7 @@ class EpisodeResult:
     #: one of the adapter's names (:meth:`~.adapters.base.EnvAdapter.outcome`:
     #: ``"won"``, ``"lost"``, ``"terminated"``, ``"truncated"``, or
     #: ``"playing"`` when the block's clock cut it off), or the subject's own:
-    #: ``"quit"`` for any of :data:`STOP_REQUESTS`, ``"reset"`` / ``"forfeit"`` for the
+    #: ``"quit"`` for any of :data:`QUIT_REQUESTS`, ``"reset"`` / ``"forfeit"`` for the
     #: choice in the menu
     outcome: str
     #: the last step's flags
@@ -100,9 +91,9 @@ class EpisodeResult:
         return asdict(self)
 
 
-def _stop_request(event: InputEvent) -> str | None:
-    """The stop ``event`` asks for, one of :data:`STOP_REQUESTS`, or ``None``."""
-    if event.edge is Edge.DOWN and event.name in STOP_REQUESTS:
+def _quit_request(event: InputEvent) -> str | None:
+    """The quit ``event`` asks for, one of :data:`QUIT_REQUESTS`, or ``None``."""
+    if event.edge is Edge.DOWN and event.name in QUIT_REQUESTS:
         return event.name
     return None
 
@@ -112,7 +103,7 @@ def read_input_events(inputs: InputDevice, logger: Logger | None,
     """Take every event off pygame's queue and hand it to ``inputs``: the input events they make.
 
     A queue left to fill drops new events, key presses included, so nothing is
-    left there; the window's close button comes back as :data:`QUIT`.
+    left there; the window's close button comes back as :data:`QUIT_SESSION`.
 
     :param inputs: the input devices that make the input events.
     :param logger: the run's log, which gets each event as pygame gave it (a
@@ -170,19 +161,20 @@ def _loggable_value(value: Any) -> Any:
     return repr(value)
 
 
-def _raise_if_stop_requested(inputs: InputDevice, logger: Logger | None,
-                             triggers: Triggers | None = None) -> None:
-    """Read the presses waiting, and stop the run if one of them asks to.
+def _check_quit(inputs: InputDevice, logger: Logger | None,
+                triggers: Triggers | None = None) -> str | None:
+    """Read the presses waiting and report which quit the user requested, if any.
 
     :param inputs: the run's input devices.
     :param logger: the run's log (:func:`read_input_events`).
     :param triggers: the trigger lines (:func:`read_input_events`); ``None`` sends nothing.
-    :raises RunStopped: on any of :data:`STOP_REQUESTS`.
+    :return: the first of :data:`QUIT_REQUESTS` read, or ``None``.
     """
     for event in read_input_events(inputs, logger, triggers):
-        request = _stop_request(event)
-        if request is not None:
-            raise RunStopped(request)
+        quit_request = _quit_request(event)
+        if quit_request is not None:
+            return quit_request
+    return None
 
 
 def _poll_keys_until(
@@ -215,8 +207,8 @@ def _poll_keys_until(
     :param redraw: called every :data:`HUD_REDRAW_S` while waiting, for a
         wait long enough that the screen would otherwise go stale. It
         redraws; it must not step, log or trigger.
-    :return: ``(pressed, stop_request)``: the controls pressed, in order, and the one of
-        :data:`STOP_REQUESTS` that ended the wait, or ``None``.
+    :return: ``(pressed, quit_request)``: the controls pressed, in order, and the one of
+        :data:`QUIT_REQUESTS` that ended the wait, or ``None``.
     """
     pressed: list[str] = []
     next_redraw = time.perf_counter() + HUD_REDRAW_S
@@ -225,7 +217,7 @@ def _poll_keys_until(
             return pressed, None
         for name, edge in read_input_events(inputs, logger, triggers):
             down = edge is Edge.DOWN
-            if name in STOP_REQUESTS:
+            if name in QUIT_REQUESTS:
                 if down:
                     return pressed, name
                 continue
@@ -256,16 +248,16 @@ def _wait_for_control(
     :param triggers: the trigger lines (:func:`read_input_events`); ``None`` sends nothing.
     :param dummy_trigger: if ``True``, sleep briefly and return without waiting.
     :param until: ``perf_counter`` at which to stop waiting regardless.
-    :raises RunStopped: on any of :data:`STOP_REQUESTS`.
+    :raises KeyboardInterrupt: on any of :data:`QUIT_REQUESTS`, which is its argument.
     """
     if dummy_trigger:
         time.sleep(0.05)
         return
     while time.perf_counter() < until:
         for event in read_input_events(inputs, logger, triggers):
-            request = _stop_request(event)
-            if request is not None:
-                raise RunStopped(request)
+            quit_request = _quit_request(event)
+            if quit_request is not None:
+                raise KeyboardInterrupt(quit_request)
             if event.edge is Edge.DOWN and control in ("any", event.name):
                 return
         display.idle(time.perf_counter() + 0.005, poll=0.005)
@@ -282,11 +274,13 @@ def _wait_for_duration(inputs: InputDevice, display: Display, duration: float,
     :param logger: the run's log (:func:`read_input_events`).
     :param triggers: the trigger lines (:func:`read_input_events`); ``None`` sends nothing.
     :param until: ``perf_counter`` at which to stop waiting regardless.
-    :raises RunStopped: on any of :data:`STOP_REQUESTS`.
+    :raises KeyboardInterrupt: on any of :data:`QUIT_REQUESTS`, which is its argument.
     """
     end = min(time.perf_counter() + duration, until)
     while time.perf_counter() < end:
-        _raise_if_stop_requested(inputs, logger, triggers)
+        quit_request = _check_quit(inputs, logger, triggers)
+        if quit_request is not None:
+            raise KeyboardInterrupt(quit_request)
         display.idle(end, poll=0.005)
 
 
@@ -302,13 +296,13 @@ def _wait_for_controls(inputs: InputDevice, display: Display, names: list[str],
     :param logger: the run's log (:func:`read_input_events`).
     :param triggers: the trigger lines (:func:`read_input_events`); ``None`` sends nothing.
     :return: the control that ended the wait, or ``None`` at the deadline.
-    :raises RunStopped: on any of :data:`STOP_REQUESTS`.
+    :raises KeyboardInterrupt: on any of :data:`QUIT_REQUESTS`, which is its argument.
     """
     while time.perf_counter() < deadline:
         for event in read_input_events(inputs, logger, triggers):
-            request = _stop_request(event)
-            if request is not None:
-                raise RunStopped(request)
+            quit_request = _quit_request(event)
+            if quit_request is not None:
+                raise KeyboardInterrupt(quit_request)
             if event.edge is Edge.DOWN and event.name in names:
                 return event.name
         display.idle(min(deadline, time.perf_counter() + 0.005), poll=0.005)
@@ -442,9 +436,9 @@ class Run:
         self.resume_from = resume_from
         #: ``perf_counter`` at which the phases stop for the closing fixation.
         self._run_end = math.inf
-        #: the one of :data:`STOP_REQUESTS` that stopped the episode playing, raised once its
+        #: the one of :data:`QUIT_REQUESTS` that quit the episode playing, raised once its
         #: block is saved
-        self._stop_request = QUIT
+        self._quit_request = QUIT_SESSION
 
     @classmethod
     def from_config(cls, config: RunConfig) -> "Run":
@@ -553,8 +547,8 @@ class Run:
         ``task_start``.
         """
         self.display.draw_text("Please keep your head as still as possible.")
-        print(f"\n>>> READY: press {START_KEY} to start the run ({END_RUN_KEYS} ends it and the "
-              f"session goes on; {QUIT_KEYS} stops it and the session)\n"
+        print(f"\n>>> READY: press {START_KEY} to start the run ({QUIT_RUN_KEYS} ends it and the "
+              f"session goes on; {QUIT_SESSION_KEYS} stops it and the session)\n"
               f"    triggers: {self.triggers.status()}\n"
               f"    audio:    {self.audio.status()}", file=sys.stderr)
         self.display.take_focus()
@@ -603,7 +597,7 @@ class Run:
         """Draw a message and wait until a key press or its duration (see :class:`Message`).
 
         :return: the ``text`` shown, its ``onset`` and ``offset``.
-        :raises RunStopped: on any of :data:`STOP_REQUESTS`.
+        :raises KeyboardInterrupt: on any of :data:`QUIT_REQUESTS`, which is its argument.
         """
         duration = message.duration
         text = message.text
@@ -627,7 +621,7 @@ class Run:
         """Run a Likert-style survey and log each confirmed response.
 
         :param index: phase index in the curriculum (for the manifest).
-        :raises RunStopped: on any of :data:`STOP_REQUESTS`.
+        :raises KeyboardInterrupt: on any of :data:`QUIT_REQUESTS`, which is its argument.
         """
         onset = self.clock.run_time()
         responses: list[dict] = []
@@ -641,7 +635,7 @@ class Run:
     def _ask(self, phase: Survey, responses: list[dict]) -> None:
         """Append each Likert answer to ``responses``: one press of a point's control.
 
-        :raises RunStopped: on any of :data:`STOP_REQUESTS`.
+        :raises KeyboardInterrupt: on any of :data:`QUIT_REQUESTS`, which is its argument.
         """
         controls = list(phase.controls)
         width = max(len(str(len(controls))), *map(len, controls))
@@ -736,19 +730,19 @@ class Run:
             # not acted on.
             waits_for_press = game_phase.is_turn_based and auto is None
             deadline = block_end if waits_for_press else next_t
-            pressed, stop_request = _poll_keys_until(
+            pressed, quit_request = _poll_keys_until(
                 self.inputs, self.display, deadline, self.logger, self.triggers, pop_ups,
                 stop_on=key_to_action if waits_for_press else (),
                 redraw=redraw if waits_for_press else None)
-            if stop_request is not None:
-                self._stop_request, outcome = stop_request, "quit"
+            if quit_request is not None:
+                self._quit_request, outcome = quit_request, "quit"
                 break
             pop_up = next((pop_up for pop_up in pop_ups if pop_up.pending), None)
             if pop_up is not None:
                 choice = pop_up.run(self.display, self.clock.run_time, lambda: read_input_events(
                     self.inputs, self.logger, self.triggers))
-                if choice in STOP_REQUESTS:
-                    self._stop_request, choice = choice, "quit"
+                if choice in QUIT_REQUESTS:
+                    self._quit_request, choice = choice, "quit"
                 if choice != "resume":
                     outcome = choice
                     break
@@ -847,7 +841,7 @@ class Run:
         :param resumed: whether the block carries on from an earlier run.
         :return: for the game's manifest entry, the ``text`` shown with its
             ``onset`` and ``offset``; ``None`` without instructions.
-        :raises RunStopped: on any of :data:`STOP_REQUESTS`.
+        :raises KeyboardInterrupt: on any of :data:`QUIT_REQUESTS`, which is its argument.
         """
         if phase.instructions is None:
             return None
@@ -887,7 +881,8 @@ class Run:
         :param index: phase index in the curriculum (for the manifest).
         :param block_progress: what an earlier run that stopped this block
             left of it; ``None`` plays the block from its beginning.
-        :raises RunStopped: on any of :data:`STOP_REQUESTS` mid-block, once the block is saved.
+        :raises KeyboardInterrupt: on any of :data:`QUIT_REQUESTS` mid-block, which is its
+            argument, once the block is saved.
         """
         ## Settings
         spec = game_phase.spec
@@ -1006,7 +1001,7 @@ class Run:
         self.display.ensure() # Some gym envs call pygame.display.quit() on close() which tears down our shared window
 
         if user_quit:
-            raise RunStopped(self._stop_request)
+            raise KeyboardInterrupt(self._quit_request)
 
     def _audio_log_in_run_time(self) -> AudioBlockLog | None:
         """The block's sound timing, its onsets moved from ``perf_counter`` to run time.
@@ -1051,7 +1046,7 @@ class Run:
         interrupt (partial data).
 
         :return: ``True`` if the run played to its end -- the curriculum's or
-            its duration's -- or was ended with :data:`END_RUN_KEYS`, and ``False`` if it was
+            its duration's -- or was ended with :data:`QUIT_RUN_KEYS`, and ``False`` if it was
             quit, so a caller can stop the runs that would follow.
         """
         user_quit = False
@@ -1090,10 +1085,10 @@ class Run:
                 self.display.draw_text("Done. Thank you!")
                 time.sleep(2.0)
             how_the_run_ended = "finished" if reached_end else "time_up"
-        except KeyboardInterrupt as stop:
-            if isinstance(stop, RunStopped) and stop.request == END_RUN:
+        except KeyboardInterrupt as interrupt:
+            if interrupt.args == (QUIT_RUN,):
                 how_the_run_ended = "ended"
-                print(f"Ended with {END_RUN_KEYS} -- saving partial data.", file=sys.stderr)
+                print(f"Ended with {QUIT_RUN_KEYS} -- saving partial data.", file=sys.stderr)
             else:
                 user_quit = True
                 print("Interrupted -- saving partial data.", file=sys.stderr)

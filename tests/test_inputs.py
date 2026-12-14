@@ -21,8 +21,9 @@ import pytest
 
 import humans.inputs as inputs
 from humans.standalone import gamepad_calibration as cal
-from humans.inputs import (END_RUN, QUIT, CalibrationError, ControlNames, CurrentDesignsGamepad3, Edge,
-                             InputDevices, InputEvent, Keyboard, XBoxController)
+from humans.inputs import (QUIT_RUN, QUIT_SESSION, CalibrationError, ControlNames,
+                           CurrentDesignsGamepad3, Edge, InputDevices, InputEvent, Keyboard,
+                           XBoxController)
 from humans.inputs import calibration as files
 from humans.inputs.calibration import AxisCalibration
 from humans.inputs.controller import AXIS_CONTROLS, FACE_BUTTONS, Controller, short_name
@@ -528,7 +529,8 @@ def test_the_runs_inputs_take_the_queue_and_name_the_windows_close(screen):
     from humans.run import read_input_events
     pygame.event.post(_key(pygame.KEYDOWN, pygame.K_SPACE))
     pygame.event.post(pygame.event.Event(pygame.QUIT))
-    assert read_input_events(InputDevices([Keyboard()]), None) == [_down(QUIT), _down("SPACE")]
+    assert read_input_events(InputDevices([Keyboard()]), None) == [
+        _down(QUIT_SESSION), _down("SPACE")]
     assert pygame.event.peek() is False
 
 
@@ -536,10 +538,10 @@ def test_ctrl_escape_asks_to_stop_the_run_and_escape_alone_does_not(screen):
     from humans.run import read_input_events
     keys = InputDevices([Keyboard()])
     pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE, mod=0))
-    assert QUIT not in [name for name, _ in read_input_events(keys, None)]
+    assert QUIT_SESSION not in [name for name, _ in read_input_events(keys, None)]
     for ctrl in (pygame.KMOD_LCTRL, pygame.KMOD_RCTRL):
         pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_ESCAPE, mod=ctrl))
-        assert read_input_events(keys, None)[0] == _down(QUIT)
+        assert read_input_events(keys, None)[0] == _down(QUIT_SESSION)
 
 
 def test_ctrl_return_asks_to_end_the_run_and_return_alone_does_not(screen):
@@ -547,20 +549,20 @@ def test_ctrl_return_asks_to_end_the_run_and_return_alone_does_not(screen):
     keys = InputDevices([Keyboard()])
     pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN, mod=0))
     names = [name for name, _ in read_input_events(keys, None)]
-    assert END_RUN not in names and QUIT not in names
+    assert QUIT_RUN not in names and QUIT_SESSION not in names
     pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=pygame.K_RETURN,
                                          mod=pygame.KMOD_LCTRL))
-    assert read_input_events(keys, None)[0] == _down(END_RUN)
+    assert read_input_events(keys, None)[0] == _down(QUIT_RUN)
 
 
-def test_a_stop_request_while_waiting_stops_the_run_and_says_which(screen):
-    from humans.run import RunStopped, _wait_for_duration
+def test_a_quit_request_while_waiting_interrupts_the_run_and_says_which(screen):
+    from humans.run import _wait_for_duration
     display = types.SimpleNamespace(idle=lambda deadline, poll: None)
-    for key, request in ((pygame.K_RETURN, END_RUN), (pygame.K_ESCAPE, QUIT)):
+    for key, request in ((pygame.K_RETURN, QUIT_RUN), (pygame.K_ESCAPE, QUIT_SESSION)):
         pygame.event.post(pygame.event.Event(pygame.KEYDOWN, key=key, mod=pygame.KMOD_LCTRL))
-        with pytest.raises(RunStopped) as stopped:
+        with pytest.raises(KeyboardInterrupt) as stopped:
             _wait_for_duration(InputDevices([Keyboard()]), display, math.inf, None)
-        assert stopped.value.request == request
+        assert stopped.value.args == (request,)
 
 
 def test_the_run_logs_each_event_read_as_pygame_gave_it_then_each_input_event(screen):
@@ -576,7 +578,7 @@ def test_the_run_logs_each_event_read_as_pygame_gave_it_then_each_input_event(sc
     for event in events:
         pygame.event.post(event)
     input_events = read_input_events(InputDevices([Keyboard()]), logger)
-    assert input_events == [_down(QUIT), _down("LEFT"), _up("LEFT")]
+    assert input_events == [_down(QUIT_SESSION), _down("LEFT"), _up("LEFT")]
     assert logged == [("pygame_event", logged[0][1], {"event_name": pygame.event.event_name(e.type),
                                                       "event": {"type": e.type, **e.dict}})
                       for e in events] + [
@@ -700,8 +702,8 @@ def test_a_tap_inside_one_frame_counts_for_that_frame(screen):
     pygame.event.post(_key(pygame.KEYDOWN, pygame.K_LEFT))
     pygame.event.post(_key(pygame.KEYUP, pygame.K_LEFT))
     pygame.event.post(_key(pygame.KEYDOWN, pygame.K_SPACE))
-    pressed, stop_request = _poll_keys_until(keys, display, 0.0, logger)
-    assert (pressed, stop_request, keys.held()) == (["LEFT", "SPACE"], None, {"SPACE"})
+    pressed, quit_request = _poll_keys_until(keys, display, 0.0, logger)
+    assert (pressed, quit_request, keys.held()) == (["LEFT", "SPACE"], None, {"SPACE"})
     assert [(r["name"], r["down"]) for r in logged if r["type"] == "input_event"] == [
         ("LEFT", True), ("LEFT", False), ("SPACE", True)]
     pygame.event.post(_key(pygame.KEYDOWN, pygame.K_z))     # turn-based: the wait ends at Z
