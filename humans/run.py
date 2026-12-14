@@ -91,7 +91,7 @@ class EpisodeResult:
         return asdict(self)
 
 
-def _quit_request(event: InputEvent) -> str | None:
+def _get_quit_event_name_if_any(event: InputEvent) -> str | None:
     """The quit ``event`` asks for, one of :data:`QUIT_REQUESTS`, or ``None``."""
     if event.edge is Edge.DOWN and event.name in QUIT_REQUESTS:
         return event.name
@@ -171,7 +171,7 @@ def _check_quit(inputs: InputDevice, logger: Logger | None,
     :return: the first of :data:`QUIT_REQUESTS` read, or ``None``.
     """
     for event in read_input_events(inputs, logger, triggers):
-        quit_request = _quit_request(event)
+        quit_request = _get_quit_event_name_if_any(event)
         if quit_request is not None:
             return quit_request
     return None
@@ -255,7 +255,7 @@ def _wait_for_control(
         return
     while time.perf_counter() < until:
         for event in read_input_events(inputs, logger, triggers):
-            quit_request = _quit_request(event)
+            quit_request = _get_quit_event_name_if_any(event)
             if quit_request is not None:
                 raise KeyboardInterrupt(quit_request)
             if event.edge is Edge.DOWN and control in ("any", event.name):
@@ -300,7 +300,7 @@ def _wait_for_controls(inputs: InputDevice, display: Display, names: list[str],
     """
     while time.perf_counter() < deadline:
         for event in read_input_events(inputs, logger, triggers):
-            quit_request = _quit_request(event)
+            quit_request = _get_quit_event_name_if_any(event)
             if quit_request is not None:
                 raise KeyboardInterrupt(quit_request)
             if event.edge is Edge.DOWN and event.name in names:
