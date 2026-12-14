@@ -70,7 +70,8 @@ class BlockProgress:
     #: episodes counted toward its ``n_episodes`` so far
     num_completed_episodes: int
     #: the savestate of the episode it stopped in, restored over that
-    #: episode's reset; ``None`` starts the episode over
+    #: episode's reset; between two episodes, the state its backend filed for the next
+    #: one, if it filed one; ``None`` starts the episode over
     episode_initial_state: bytes | None
 
 
@@ -199,7 +200,9 @@ def last_position(root: str, subject: str, curriculum_path: str) -> RunProgress 
     its ``include_on_resume`` opening phases. A game block it stopped
     (``block_did_not_finish`` in its ``block_end`` line) is carried on: its
     index, the seconds it has played, the episodes counted toward it and, if
-    an episode was still going, the savestate it stopped in. Otherwise the
+    an episode was still going, the savestate it stopped in; if none was, the
+    state its ``block_end`` holds for the next episode
+    (``extra.state_for_next_episode``), when it holds one. Otherwise the
     next run picks up after the last game block played, or at the last other
     phase shown, played again from its beginning (unless it was the
     curriculum's last).
@@ -246,9 +249,11 @@ def last_position(root: str, subject: str, curriculum_path: str) -> RunProgress 
     if going and state is None:
         raise ValueError(f"{run} stopped phase {last['index']} mid-episode, and the "
                          f"{last['backend']} backend keeps no savestate to carry it on")
+    if not going:
+        state = (end["extra"] or {}).get("state_for_next_episode")
     block_progress = BlockProgress(
         end["block_time_elapsed"], end["num_completed_episodes"],
-        read_state(state) if going and state is not None else None)
+        read_state(state) if state is not None else None)
     return RunProgress(run, last["index"], last_game, block_progress)
 
 

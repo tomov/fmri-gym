@@ -44,7 +44,8 @@ COMMON_DIRNAME = "common"
 #: Game-phase fields a curriculum may change between runs and still carry a
 #: block on; any other change makes it a different game. ``seed`` is the
 #: run's own (folded in from the run label).
-RESUMABLE_CHANGES = frozenset({"duration", "n_episodes", "advance_on", "show_outcome_duration",
+RESUMABLE_CHANGES = frozenset({"duration", "n_episodes", "episodes_per_run", "advance_on",
+                               "show_outcome_duration",
                                "instructions", "controls", "menu", "hint", "hud", "seed", "has_audio",
                                "rewind_on", "rewind_frames", "continue_campaign", "view",
                                "stick_reversal_ms"})
