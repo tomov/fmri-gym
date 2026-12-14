@@ -455,6 +455,15 @@ def test_task_label_is_the_path_under_curricula(path, label):
     assert task_label(path) == label
 
 
+@pytest.mark.parametrize("path, label", [
+    ("configs/curricula/aigamestore/game1-GMPD3-ABXY-nav.json", "aigamestoreGame1"),
+    ("configs/curricula/aigamestore/game1-GMPD3-stick-nav.json", "aigamestoreGame1"),
+    ("configs/curricula/baba_auto/all-GMPD3-ABXY-nav.json", "babaAutoAll"),
+])
+def test_task_label_drops_the_controls_suffix(path, label):
+    assert task_label(path) == label
+
+
 def _write(path: Path, content: dict) -> Path:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(content))
