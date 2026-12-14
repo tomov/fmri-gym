@@ -11,8 +11,9 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
-from .base import (END_RUN_KEYS, QUIT, QUIT_KEYS, Edge, InputDevice, InputDevices, InputEvent,
-                   is_end_run_request, is_quit_request)
+from .base import (END_RUN, END_RUN_KEYS, QUIT, QUIT_KEYS, STOP_REQUESTS, Edge, InputDevice,
+                   InputDevices, InputEvent, handle_experimenter_events, is_end_run_request,
+                   is_quit_request)
 from .calibration import CalibrationError, ControllerCalibration, newest, read
 from .control_names import EXPERIMENTER_KEYS, START_KEY, ControlNames
 from .controller import (STICK_AXIS_NAMES, Controller, sdl_joystick_names,
@@ -21,12 +22,13 @@ from .current_designs_gamepad3 import CurrentDesignsGamepad3
 from .keyboard import Keyboard
 from .xbox_controller import XBoxController
 
-__all__ = ["END_RUN_KEYS", "EXPERIMENTER_KEYS", "INPUT_DEVICE_CLASSES_BY_NAME", "QUIT", "QUIT_KEYS",
-           "START_KEY", "STICK_AXIS_NAMES",
+__all__ = ["END_RUN", "END_RUN_KEYS", "EXPERIMENTER_KEYS", "INPUT_DEVICE_CLASSES_BY_NAME", "QUIT",
+           "QUIT_KEYS", "START_KEY", "STICK_AXIS_NAMES", "STOP_REQUESTS",
            "CalibrationError", "ControlNames", "Controller", "CurrentDesignsGamepad3", "Edge",
            "InputDevice", "InputDevices", "InputEvent", "Keyboard", "XBoxController",
            "controls_of_input_devices", "detect_controllers", "first_controller_class_plugged_in",
-           "is_control_of_any_input_device", "is_end_run_request", "is_quit_request",
+           "handle_experimenter_events", "is_control_of_any_input_device", "is_end_run_request",
+           "is_quit_request",
            "open_input_devices", "value_range"]
 
 #: Each kind of input device, by its name.
