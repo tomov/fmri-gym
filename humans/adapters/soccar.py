@@ -17,10 +17,10 @@ the stick left / right rolls), 9 ball cam (a press switches the camera), 10 air 
 ``env_kwargs`` go to the env: ``match_seconds``, ``team_size`` (cars a team: 1, 2 or 3),
 ``ticks_per_step``, ``render_width``, ``render_height``, ``camera`` (Rocket League's camera
 settings by name), ``controller`` (dead zone and sensitivities), ``bots`` (each car's bot),
-``car_bodies`` (each car's body), ``input_names`` (what holds each input, for the env's
-text), ``show_outcome``, ``staircase`` (the bots' skill follows the score), and for
-scenarios ``scenario``, ``scenario_order``, ``attempt_start``, ``attempt_countdown`` and
-``examples``.
+``car_bodies`` (each car's body), ``show_outcome``, ``staircase`` (the bots' skill follows the
+score), and for scenarios ``scenario``, ``scenario_order``, ``attempt_start``,
+``attempt_countdown`` and ``examples``. The phase's own ``input_names`` (what holds each input,
+for the env's text) goes to the env with them: it differs with the device, the game does not.
 
 Savestate: RocketSim's own state set drops Bullet's contact caches, so a restored arena drifts
 at its next contact. The env is deterministic from ``reset(seed=)`` and the actions, so the
@@ -52,8 +52,10 @@ class SoccarAdapter(EnvAdapter):
         """
         import soccar_gym  # noqa: F401  (registers Soccar-v0)
         from replay_state_gym import ReplayState
-        return ReplayState(gym.make(spec["game"], render_mode="rgb_array",
-                                    **spec.get("env_kwargs", {})))
+        env_kwargs = dict(spec.get("env_kwargs", {}))
+        if "input_names" in spec:
+            env_kwargs["input_names"] = spec["input_names"]
+        return ReplayState(gym.make(spec["game"], render_mode="rgb_array", **env_kwargs))
 
     def native_fps(self) -> float:
         """Physics ticks per second over the ticks a step advances."""
