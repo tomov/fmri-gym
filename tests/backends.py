@@ -148,7 +148,7 @@ BACKENDS: dict[str, Backend] = {b.name: b for b in (
             ci="the game renders through a real GL display, which a hosted runner lacks",
             needs_display=True),
     Backend("soccar", "soccar", "soccar_gym",
-            (_C + "soccar/levels/practice.json", _C + "soccar/levels/drills-basics.json",
+            (_C + "soccar/levels/practice.json", _C + "soccar/levels/drills_basics.json",
              _C + "soccar/levels/staircase.json"),
             gym_dirs=("replay_state",)),
 )}

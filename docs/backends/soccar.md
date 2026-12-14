@@ -15,18 +15,18 @@ Each level is on the keyboard and, as `<level>-GMPD3-stick-nav.json`, on a contr
 |---|---|---|
 | `practice.json` | the tutorial, in two blocks: Controls (10 lessons: drive, steer, reverse, boost, drift, jump, double jump, flip, air control, ball cam), then Rules (7 lessons: score, defend, the kickoff, the walls, boost pads, demolitions, the clock) | after its last lesson is passed, or after 15:00 (Controls) and 10:30 (Rules) |
 | `drills.json` | the three sets of drills below, in three blocks: basics, mechanics, aerial shots | as each of the three |
-| `drills-basics.json` | 10 drills: shots on an open goal, rings on the floor and in the air, a first touch in the air, a save | after 3 attempts at each drill, or after 15:00 |
-| `drills-mechanics.json` | 10 drills: the power shot, the wall, the half-flip, the fast aerial, the wavedash, the carry, the catch, the flick, the speed flip, the kickoff | after 3 attempts at each drill, or after 15:00 |
-| `drills-aerials.json` | 8 drills: a goal off a touch in the air, on still balls and then on balls that move | after 3 attempts at each drill, or after 12:00 |
-| `1v1-beginner.json`, `1v1-easy.json`, `1v1-medium.json`, `1v1-hard.json` | a 5:00 match of 1v1 against `kilobyte` at skill 1, 5, 8 or 14 | at the match's end |
-| `3v3-beginner.json`, `3v3-easy.json`, `3v3-medium.json`, `3v3-hard.json` | a 5:00 match of 3v3. `kilobyte` at skill 1, 5, 8 or 14 drives the five other cars, teammates and opponents | at the match's end |
+| `drills_basics.json` | 10 drills: shots on an open goal, rings on the floor and in the air, a first touch in the air, a save | after 3 attempts at each drill, or after 15:00 |
+| `drills_mechanics.json` | 10 drills: the power shot, the wall, the half-flip, the fast aerial, the wavedash, the carry, the catch, the flick, the speed flip, the kickoff | after 3 attempts at each drill, or after 15:00 |
+| `drills_aerials.json` | 8 drills: a goal off a touch in the air, on still balls and then on balls that move | after 3 attempts at each drill, or after 12:00 |
+| `1v1_beginner.json`, `1v1_easy.json`, `1v1_medium.json`, `1v1_hard.json` | a 5:00 match of 1v1 against `kilobyte` at skill 1, 5, 8 or 14 | at the match's end |
+| `3v3_beginner.json`, `3v3_easy.json`, `3v3_medium.json`, `3v3_hard.json` | a 5:00 match of 3v3. `kilobyte` at skill 1, 5, 8 or 14 drives the five other cars, teammates and opponents | at the match's end |
 | `staircase.json` | a 5:00 match of 1v1 a run, against `kilobyte` at a skill that follows the score, goal by goal ([The staircase](#the-staircase)) | never: each run plays one match of it, and the next run carries it on |
 
 Kilobyte's skills carry Rocket League's ranks, which are its author's estimates: 1 is Bronze I, 5 is Silver II, 8 is Gold II and 14 is Diamond II ([Bots](#bots)). They have not been measured against participants here.
 
 ## A session
 
-`configs/examples/sessions/soccar-fmri-stick-nav.sh` is a session of eight runs on a controller, and `soccar-xbox-stick-nav.sh` is the same session on a desk with an Xbox controller ([Session scripts](../sessions/session-scripts.md)). The runs are, in order: `practice`, the 1v1 matches `1v1-beginner`, `1v1-easy` and `1v1-medium`, `drills`, then the three matches again. A match played twice has another seed the second time, so its kickoffs differ.
+`configs/examples/sessions/soccar-fmri-stick-nav.sh` is a session of eight runs on a controller, and `soccar-xbox-stick-nav.sh` is the same session on a desk with an Xbox controller ([Session scripts](../sessions/session-scripts.md)). The runs are, in order: `practice`, the 1v1 matches `1v1_beginner`, `1v1_easy` and `1v1_medium`, `drills`, then the three matches again. A match played twice has another seed the second time, so its kickoffs differ.
 
 ## The staircase
 
@@ -50,7 +50,7 @@ With `env_kwargs.scenario`, an episode is one attempt at a scenario of a soccar-
 - **A lesson is repeated until it is passed.** The practice blocks set `advance_on` to `["won"]`: a failed attempt plays the same lesson again, from the first page of its text. Their `n_episodes` is n.
 - **A drill is attempted three times.** The drills blocks count every attempt, passed or failed. Their `n_episodes` is 3n: the pack three times, so the three attempts at a drill are not in a row. For another number of attempts, set `n_episodes` to n times that number. For drills that are repeated until passed, set `advance_on` to `["won"]`.
 
-`env_kwargs.input_names`, in each shared phase, says what holds each input on that device. The lessons' text names the controls by it ("Hold X until you see the two trails"). Keep it in sync with `controls` by hand.
+`input_names`, a key of each shared phase beside its `controls`, says what holds each input on that device. The adapter gives it to the environment, and the lessons' text names the controls by it ("Hold X until you see the two trails"). Its names are `throttle`, `reverse`, `steer`, `pitch`, `forward`, `jump`, `boost`, `powerslide`, `ball_cam`, `air_roll_left` and `air_roll_right`, and an input left out keeps soccar-gym's own words ("the jump button"). Keep it in sync with `controls` by hand. It is the phase's own key and not one of `env_kwargs`: it differs with the device, and the game does not.
 
 ## Options
 
@@ -69,7 +69,6 @@ A level of your own includes `common/soccar.json` or `common/soccar-GMPD3-stick-
 | `examples` | `never`, or `first`: the environment plays each scenario's example before the first attempt at it (soccar-gym's `docs/scenarios.md`) | `never` |
 | `staircase` | `true`: Kilobyte drives every car that `bots` does not name, at one skill, which goes a step up at each goal that blue scores and a step down at each goal that orange scores ([The staircase](#the-staircase)). Matches only, not scenarios | `false` |
 | `show_outcome` | `true` or `false`: whether the frames say how an attempt or a match ended ("PASSED", "FAILED", who wins). The shared phases set `false`: the outcome screen after the episode says it | `true` |
-| `input_names` | what holds each input, by the input's name: `throttle`, `reverse`, `steer`, `pitch`, `forward`, `jump`, `boost`, `powerslide`, `ball_cam`, `air_roll_left`, `air_roll_right` | soccar-gym's own words ("the jump button") |
 
 The cars are named `blue1` (the participant's), `blue2`, `blue3`, `orange1`, `orange2` and `orange3`. For example, a 2v2 of two minutes, with a `chaser` teammate that leaves the ball to the participant, `beast` opponents, and the participant in a Dominus:
 
