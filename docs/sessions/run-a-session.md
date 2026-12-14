@@ -84,7 +84,7 @@ CTRL+RETURN (hold CTRL, then press RETURN) ends the run early in the same way an
 ## After the session
 
 - [ ] The data are in the rig's data root, `<data root>/sub-<label>/ses-<NNN>/beh/`. There is one folder per run, and a second folder for a run played again. The session's recording is there too ([Output and data format](../data/output.md)). Leave them as they are. Never delete, rename or edit anything there by hand.
-- [ ] Each run's log, `pygame_events.jsonl`, ends with a `run_end` line. That line says how the run ended: `finished`, `time_up`, `ended`, `quit`, or the error. Check these against your notes.
+- [ ] Each run's log, `pygame_events.jsonl`, ends with a `run_end` line. That line says how the run ended: `finished`, `time_up`, `quit_run`, `quit_session`, or the error. Check these against your notes.
 - [ ] Copy the session's folder off the stimulus computer to your storage.
 - [ ] Check the copy before you delete anything from the stimulus computer. It must have the same number of files and the same total size.
 - [ ] Commit the session script as it was run, commented lines included.

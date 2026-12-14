@@ -80,7 +80,7 @@ The manifest is written first, as soon as the run's folder is made, and rewritte
 | `input_event` | each button press or release of a control, made from those events at the same read | `name`, `down`; the scanner's pulses are the button presses of the key that the rig's `triggers.sync` names |
 | `trigger_sent` | each code put on the trigger line, when the rig has one | `name` (`scanner_start`, `task_start`, `episode_start`, `task_stop`, `frame`, `inputs` for the response buttons held, or `clear`), `value` |
 | `scanner_trigger` | the trigger: the run clock's zero | `wall_time` |
-| `run_end` | the last line | `how`: `finished`, `time_up`, `ended`, `quit`, or `error: ...` |
+| `run_end` | the last line | `how`: `finished`, `time_up`, `quit_run`, `quit_session`, or `error: ...` |
 
 ## A block's folder
 

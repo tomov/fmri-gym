@@ -80,7 +80,7 @@ uv run python -m json.tool data/sub-test/ses-001/beh/sub-test_ses-001_task-minih
 | `versions` | NeuroimaGym's version and commit (`-dirty` when the code was edited), Python, numpy, pygame, SDL |
 | `phases` | each phase played: its onset and offset in seconds from the trigger, the block's outcomes, its folder |
 
-How a run ended is the last line of its log: `tail -n 1` on `pygame_events.jsonl` shows a `run_end` line whose `how` is `finished` for the first run and `quit` for the second. [Output and data format](../data/output.md) describes every field.
+How a run ended is the last line of its log: `tail -n 1` on `pygame_events.jsonl` shows a `run_end` line whose `how` is `finished` for the first run and `quit_session` for the second. [Output and data format](../data/output.md) describes every field.
 
 ## Next
 

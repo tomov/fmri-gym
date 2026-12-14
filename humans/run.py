@@ -1045,12 +1045,13 @@ class Run:
         Always writes the run's manifest in ``finally``, including after an
         interrupt (partial data).
 
-        :return: ``True`` if the run played to its end -- the curriculum's or
-            its duration's -- or was ended with :data:`QUIT_RUN_KEYS`, and ``False`` if it was
-            quit, so a caller can stop the runs that would follow.
+        :return: ``True`` if the session was quit (:data:`QUIT_SESSION_KEYS`, the window's close,
+            Ctrl+C), so a caller can stop the runs that would follow; ``False`` if the run
+            played to its end -- the curriculum's or its duration's -- or was quit alone
+            (:data:`QUIT_RUN_KEYS`).
         """
-        user_quit = False
-        how_the_run_ended = "quit"
+        quit_session = False
+        how_the_run_ended = "quit_session"
         start = 0 if self.resume_from is None else self.resume_from.phase_index
         block_progress = None if self.resume_from is None else self.resume_from.block_progress
         handlers: dict[type, Callable[[Any, int], None]] = {
@@ -1087,10 +1088,11 @@ class Run:
             how_the_run_ended = "finished" if reached_end else "time_up"
         except KeyboardInterrupt as interrupt:
             if interrupt.args == (QUIT_RUN,):
-                how_the_run_ended = "ended"
+                how_the_run_ended = "quit_run"
                 print(f"Ended with {QUIT_RUN_KEYS} -- saving partial data.", file=sys.stderr)
             else:
-                user_quit = True
+                quit_session = True
+                how_the_run_ended = "quit_session"
                 print("Interrupted -- saving partial data.", file=sys.stderr)
         except Exception as error:
             how_the_run_ended = f"error: {type(error).__name__}: {error}"
@@ -1103,7 +1105,7 @@ class Run:
             print(f"Saved run to: {self.outdir}")
             print(f"Manifest: {manifest_path}")
             self.logger.log_run_event("run_end", time.perf_counter(), how=how_the_run_ended)
-        return not user_quit
+        return quit_session
 
     def _schedule(self, start: int) -> Iterator[tuple[int, Phase]]:
         """The phases to play from ``start``, with their indices; with ``loop``, then the whole

@@ -120,12 +120,12 @@ def main(argv: Sequence[str] | None = None, prog: str | None = None) -> None:
     run = Run.from_config(run_config)
     previous = signal.signal(signal.SIGINT, quit_like_esc)
     try:
-        completed = run.play()
+        quit_session = run.play()
     finally:
         run.close()
         # Last: a terminal's Ctrl+C can come twice (to uv and to us), the second one late.
         signal.signal(signal.SIGINT, previous)
-    if not completed:
+    if quit_session:
         # A session script (set -e) must not start the next run after a quit.
         sys.exit(EXIT_QUIT)
 
