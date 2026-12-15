@@ -14,10 +14,12 @@
         "C": 6,
         "V": 7
       },
-      "env_kwargs": {"game_mode": "classic"},
+      "env_kwargs": {
+        "game_mode": "classic"
+      },
       "is_turn_based": true,
       "mode": "duration",
-      "duration": 1800.0,
+      "duration": 36000.0,
       "fps": 10,
       "hud": {
         "show_score": false,
