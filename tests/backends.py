@@ -96,7 +96,14 @@ def _stk() -> str | None:
             "STK_ENV_BIN names a binary of your own")
 
 
-_RUNTIME_NEEDS = {"aigamestore": _chrome, "arc3": _arc3_files, "stk": _stk}
+def _nethack_gym() -> str | None:
+    from nethack_gym.build import default_home
+    if (default_home() / "runtime/build.json").is_file():
+        return None
+    return "NetHack Gym engine is not built: uv run nethack-gym-build"
+
+
+_RUNTIME_NEEDS = {"nethack_gym": _nethack_gym, "aigamestore": _chrome, "arc3": _arc3_files, "stk": _stk}
 
 _C = "configs/curricula/"
 BACKENDS: dict[str, Backend] = {b.name: b for b in (
@@ -110,8 +117,10 @@ BACKENDS: dict[str, Backend] = {b.name: b for b in (
     Backend("minihack", "minihack", "minihack",
             (_C + "minihack/levels/room5x5.json", _C + "minihack/levels/river_reposition.json"),
             gym_dirs=("minihack", "replay_state")),
-    Backend("nethack", "nethack", "nle", (_C + "nethack/levels/score.json",),
-            gym_dirs=("minihack", "replay_state")),
+    Backend("nethack", "nethack", "nle",
+            (_C + "nethack/levels/score.json",), gym_dirs=("minihack", "replay_state")),
+    Backend("nethack_gym", "nethack_gym", "nethack_gym",
+            (_C + "nethack_gym/levels/classic.json", _C + "nethack_gym/levels/modern.json")),
     Backend("vizdoom", "vizdoom", "vizdoom_gym", (_C + "vizdoom/levels/basic.json",),
             gym_dirs=("vizdoom", "replay_state")),
     Backend("coom", "coom", "coom_gym", (_C + "coom/levels/pitfall.json",),

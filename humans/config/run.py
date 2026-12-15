@@ -29,11 +29,7 @@ from .rig import RigConfig
 
 @dataclass(frozen=True, slots=True)
 class RunConfig:
-    """One run: its curriculum, its rig, and who, which run, for how long.
-
-    Every field is required, so a flag a caller forgets is a ``TypeError`` at
-    the desk and never a default in the scanner.
-    """
+    """One run: its curriculum, its rig, and who, which run, for how long."""
 
     #: what is played
     curriculum: Curriculum
@@ -90,7 +86,8 @@ class RunConfig:
             a duration the fixations fill, and, with ``load_games``, per game that
             cannot start.
         """
-        return (self._scanner_key_problems() + self._curriculum_requires_controls_missing_from_rig()
+        return (self._scanner_key_problems()
+                + self._curriculum_requires_controls_missing_from_rig()
                 + self._duration_problems() + (self._game_problems() if load_games else []))
 
     def _game_problems(self) -> list[str]:

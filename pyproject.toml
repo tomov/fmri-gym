@@ -46,6 +46,7 @@ vgdl = ["vgdl-gym"]  # the games come from the external/vgdl checkout (language_
 # resolver may prefer gymnasium 1.3 and fall back to nle 0.9.1 (source build).
 minihack = ["minihack", "nle>=1.3", "minihack-levels", "replay-state-gym"]
 # minihack-levels for NLESeeding, the wrapper that seeds NetHack's own RNGs.
+nethack_gym = ["nethack-gym==0.2.1"]
 nethack = ["nle>=1.3", "minihack-levels", "replay-state-gym"]
 # The ten browser games as a gym env, from gym/aigamestore (see tool.uv.sources).
 aigamestore = ["aigamestore-gym", "replay-state-gym"]
@@ -81,7 +82,7 @@ dbp = [
     "neuroimagym[vizdoom,coom,aigamestore,crafter,rushhour,baba_auto,minihack,stk]",
 ]
 all = [
-    "neuroimagym[dbp,ale,retro,nethack,vgdl,arc3,box2d,mujoco,shimmy,tilematch,triggers,gui]",
+    "neuroimagym[dbp,ale,retro,nethack,nethack_gym,vgdl,arc3,box2d,mujoco,shimmy,tilematch,triggers,gui]",
 ]
 
 [project.scripts]
@@ -175,7 +176,7 @@ forbidden_modules = [
     "ale_py", "stable_retro", "vizdoom", "minihack", "nle", "crafter", "stk_gym",
     "rushhour_gym", "shimmy", "Box2D", "mujoco",
     "aigamestore_gym", "arc3_gym", "baba_gym", "baba_auto_gym", "coom_gym", "crafter_gym",
-    "minihack_levels", "replay_state_gym", "vgdl_gym", "vizdoom_gym",
+    "minihack_levels", "nethack_gym", "replay_state_gym", "vgdl_gym", "vizdoom_gym",
 ]
 allow_indirect_imports = true
 

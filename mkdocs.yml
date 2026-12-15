@@ -119,6 +119,7 @@ nav:
       - Crafter: backends/crafter.md
       - MiniHack: backends/minihack.md
       - NetHack: backends/nethack.md
+      - NetHack: backends/nethack_gym.md
       - ViZDoom: backends/vizdoom.md
       - COOM: backends/coom.md
       - VGDL: backends/vgdl.md

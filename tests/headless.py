@@ -171,7 +171,8 @@ def main() -> None:
     name = use_rig(args.data_root, has_audio=not args.no_audio, end_fixation=args.end_fixation)
     play_argv = ["--curriculum", args.curriculum, "--subject", "sub-test",
                  "--ses", "1", "--run", str(args.run), "--rig", name, "--dummy-trigger",
-                 "--duration", str(args.duration)] + ["--resume"] * args.resume + ["--loop"] * args.loop
+                 "--duration", str(args.duration)]
+    play_argv += ["--resume"] * args.resume + ["--loop"] * args.loop
     from humans import play
     try:
         play.main(play_argv, prog="neuroimagym play")
