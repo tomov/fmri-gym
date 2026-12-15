@@ -33,8 +33,8 @@ QUIT_RUN = "QUIT_RUN"
 #: The keys that quit the run alone, the session going on, held together, as the experimenter
 #: is told them: RETURN with CTRL held.
 QUIT_RUN_KEYS = "CTRL+RETURN"
-#: The input events that ask to quit the run.
-QUIT_REQUESTS = frozenset({QUIT_SESSION, QUIT_RUN})
+#: The names of the input events that ask to quit the run.
+QUIT_EVENT_NAMES = frozenset({QUIT_SESSION, QUIT_RUN})
 
 
 class Edge(Enum):

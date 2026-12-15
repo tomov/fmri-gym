@@ -11,8 +11,8 @@ from __future__ import annotations
 from collections.abc import Iterable, Sequence
 from pathlib import Path
 
-from .base import (QUIT_REQUESTS, QUIT_RUN, QUIT_RUN_KEYS, QUIT_SESSION, QUIT_SESSION_KEYS, Edge,
-                   InputDevice, InputDevices, InputEvent, handle_experimenter_events,
+from .base import (QUIT_EVENT_NAMES, QUIT_RUN, QUIT_RUN_KEYS, QUIT_SESSION, QUIT_SESSION_KEYS,
+                   Edge, InputDevice, InputDevices, InputEvent, handle_experimenter_events,
                    is_quit_run_request, is_quit_session_request)
 from .calibration import CalibrationError, ControllerCalibration, newest, read
 from .control_names import EXPERIMENTER_KEYS, START_KEY, ControlNames
@@ -22,7 +22,7 @@ from .current_designs_gamepad3 import CurrentDesignsGamepad3
 from .keyboard import Keyboard
 from .xbox_controller import XBoxController
 
-__all__ = ["EXPERIMENTER_KEYS", "INPUT_DEVICE_CLASSES_BY_NAME", "QUIT_REQUESTS", "QUIT_RUN",
+__all__ = ["EXPERIMENTER_KEYS", "INPUT_DEVICE_CLASSES_BY_NAME", "QUIT_EVENT_NAMES", "QUIT_RUN",
            "QUIT_RUN_KEYS", "QUIT_SESSION", "QUIT_SESSION_KEYS", "START_KEY", "STICK_AXIS_NAMES",
            "CalibrationError", "ControlNames", "Controller", "CurrentDesignsGamepad3", "Edge",
            "InputDevice", "InputDevices", "InputEvent", "Keyboard", "XBoxController",

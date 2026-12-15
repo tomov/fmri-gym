@@ -39,7 +39,7 @@ from dataclasses import asdict
 from typing import TYPE_CHECKING
 
 from .config.phases import HintSettings, MenuSettings
-from .inputs import QUIT_REQUESTS, Edge, InputEvent
+from .inputs import QUIT_EVENT_NAMES, Edge, InputEvent
 
 if TYPE_CHECKING:
     from .outputs.display import Display
@@ -94,7 +94,7 @@ class PopUp(ABC):
         :param run_time: the run clock, for the log.
         :param read_input_events: returns the input events since its last call.
         :return: ``"resume"``, another of the menu's options, or the input event of
-            :data:`~humans.inputs.QUIT_REQUESTS` that quit it.
+            :data:`~humans.inputs.QUIT_EVENT_NAMES` that quit it.
         """
 
 
@@ -118,7 +118,7 @@ class Menu(PopUp):
         :param run_time: the run clock, for the log.
         :param read_input_events: returns the input events since its last call.
         :return: the chosen option, or the input event of
-            :data:`~humans.inputs.QUIT_REQUESTS` that quit it.
+            :data:`~humans.inputs.QUIT_EVENT_NAMES` that quit it.
         """
         self.pending, self._held_since = False, None
         s = self.settings
@@ -128,7 +128,7 @@ class Menu(PopUp):
         while True:
             for name, edge in read_input_events():
                 down = edge is Edge.DOWN
-                if name in QUIT_REQUESTS:
+                if name in QUIT_EVENT_NAMES:
                     if down:
                         return name
                     continue
@@ -173,7 +173,7 @@ class Hint(PopUp):
         :param display: the display to draw on.
         :param run_time: the run clock, for the log.
         :param read_input_events: returns the input events since its last call.
-        :return: ``"resume"``, or the input event of :data:`~humans.inputs.QUIT_REQUESTS`
+        :return: ``"resume"``, or the input event of :data:`~humans.inputs.QUIT_EVENT_NAMES`
             that quit it.
         """
         self.pending, self._held_since = False, None
@@ -181,7 +181,7 @@ class Hint(PopUp):
         display.draw_text(self.settings.text, align="left")
         while self.settings.control in self._held():
             for name, edge in read_input_events():
-                if name in QUIT_REQUESTS:
+                if name in QUIT_EVENT_NAMES:
                     if edge is Edge.DOWN:
                         return name
                     continue
