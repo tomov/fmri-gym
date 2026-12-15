@@ -879,8 +879,15 @@ class Run:
         # oldest is rewind_frames before the ending.
         recent_states = (deque(maxlen=game_phase.rewind_frames + 1)
                          if game_phase.rewind_on else None)
+        # A phase's own reading of the stick (Controller.set_stick_reversal_ms); 0 without it.
+        stick_reversal_ms = float(spec.get("stick_reversal_ms", 0.0))
+        if not 0.0 <= stick_reversal_ms <= 1000.0:
+            raise ValueError(f"phase {index}: stick_reversal_ms is a number of milliseconds "
+                             f"in [0, 1000], got {stick_reversal_ms:g}")
+        self.inputs.set_stick_reversal_ms(stick_reversal_ms)
         print(f">>> block {index}: {game_phase.backend} {game_phase.game}"
-              f"{'' if block_progress is None else ', resumed from an earlier run'}",
+              f"{'' if block_progress is None else ', resumed from an earlier run'}"
+              f"{f', no stick reversal within {stick_reversal_ms:g} ms' if stick_reversal_ms else ''}",
               file=sys.stderr)
         instructions = self._instructions(game_phase, resumed=block_progress is not None)
 

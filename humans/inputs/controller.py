@@ -125,8 +125,9 @@ class Controller(InputDevice):
         self.device_name = ""
         #: each stick axis's raw value, as of the last event that moved it
         self._raw_values: dict[str, float] = {}
-        #: for an axis with ``reversal_ms``: when each side was last let go, and the sides
-        #: whose push was taken for the stick's own (not pressed until let go)
+        #: :meth:`set_stick_reversal_ms`; then when each side of an axis was last let go, and
+        #: the sides whose push was taken for the stick's own (not pressed until let go)
+        self._reversal_ms = 0.0
         self._let_go: dict[str, float] = {}
         self._not_pressed: set[str] = set()
         self.attach(handle)
@@ -271,7 +272,6 @@ class Controller(InputDevice):
         if self.calibration is None:
             return f"{self.name}: {self.device_name!r}; axes UNCALIBRATED"
         axes = ", ".join(f"{name} {axis.on:.2f}/{axis.off:.2f}"
-                         + (f", no reversal within {axis.reversal_ms:g} ms" if axis.reversal_ms else "")
                          for name, axis in self.calibration.axes.items())
         return f"{self.name}: {self.device_name!r}; {axes} ({self.calibration_path})"
 
@@ -283,6 +283,18 @@ class Controller(InputDevice):
         return {"input": self.name, "device_name": self.device_name,
                 "calibration_file": str(self.calibration_path),
                 "calibration": self.calibration.record()}
+
+    def set_stick_reversal_ms(self, ms: float) -> None:
+        """A side of a stick axis that would be pressed within ``ms`` of the other side's
+        release is not pressed, until it is let go; 0 presses it as any other.
+
+        For a stick that reports a push the other way when it is let go of (the Current
+        Designs 932 at BC: a full left for 12 to 50 ms after a push to the right, at times
+        the right again after it), which a turn-based game takes for a move. A hand does not
+        reverse a stick that fast: the soonest of the runs it was measured in was 140 ms.
+        """
+        self._reversal_ms = float(ms)
+        self._not_pressed.clear()
 
     # -- for a subclass's handle() -----------------------------------------------------
     def _pull(self, name: str, value: float, on: float, off: float) -> list[InputEvent]:
@@ -308,7 +320,7 @@ class Controller(InputDevice):
         self._set(axis_name, value)
         self._set(negative, max(0.0, -value))
         self._set(positive, max(0.0, value))
-        if not axis.reversal_ms:
+        if not self._reversal_ms:
             return (self._pull(negative, -value, axis.on, axis.off)
                     + self._pull(positive, value, axis.on, axis.off))
         # The releases first: a value that jumps from one side to the other lets go of the
@@ -323,7 +335,7 @@ class Controller(InputDevice):
                 events += self._release(side)
         for side, pushed, other in sides:
             if pushed >= axis.on and side not in self._held and side not in self._not_pressed:
-                if now - self._let_go.get(other, -1e9) < axis.reversal_ms / 1000.0:
+                if now - self._let_go.get(other, -1e9) < self._reversal_ms / 1000.0:
                     self._not_pressed.add(side)   # the stick's own push, on its way back
                 else:
                     events += self._press(side)

@@ -111,6 +111,10 @@ class InputDevice(ABC):
     def close(self) -> None:
         """Let go of the device."""
 
+    def set_stick_reversal_ms(self, ms: float) -> None:
+        """For a device with a stick (:meth:`Controller.set_stick_reversal_ms`); nothing for
+        the others."""
+
     def _press(self, name: str) -> list[InputEvent]:
         """Press ``name``: its down input event, or nothing when it is already down."""
         if name in self._held:
@@ -163,6 +167,10 @@ class InputDevices(InputDevice):
 
     def controls(self) -> frozenset[str]:
         return frozenset().union(*(d.controls() for d in self.devices))
+
+    def set_stick_reversal_ms(self, ms: float) -> None:
+        for device in self.devices:
+            device.set_stick_reversal_ms(ms)
 
     def held(self) -> frozenset[str]:
         return frozenset().union(*(d.held() for d in self.devices))

@@ -26,6 +26,7 @@
       },
       "view": {"size": [1024, 768], "tile_scale": 3},
       "is_turn_based": true,
+      "stick_reversal_ms": 80,
       "mode": "duration",
       "duration": 36000.0,
       "fps": 10,
