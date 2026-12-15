@@ -1597,7 +1597,7 @@ wheels = [
 
 [[package]]
 name = "nethack-gym"
-version = "0.2.0"
+version = "0.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "gymnasium" },
@@ -1607,9 +1607,9 @@ dependencies = [
     { name = "pillow" },
     { name = "pygame-ce" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a9/92/5af1484f493162809f148beb4f801520df734a619bd7f619696910ff8b4c/nethack_gym-0.2.0.tar.gz", hash = "sha256:085aa7be86c3a693fe2112e5df5d85ff1ed54cae60012243e24578d7de1e415d", size = 4668200, upload-time = "2026-12-03T20:29:10.529Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9d/b4/38025ab64bfa218a420dced27d40b6ab9c6cbb13ddd66cbdc73bdd502949/nethack_gym-0.2.1.tar.gz", hash = "sha256:cc0268fe4b84644bbb34fba89fae8a70812f925c1ce51e365f293d8cacd16b55", size = 4670182, upload-time = "2026-12-14T23:54:16.911Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/53/14/daef698330a42c671cd6e5d58713c84002ff7b530c0a50cee58c05add908/nethack_gym-0.2.0-py3-none-any.whl", hash = "sha256:f44444bfe6890dcd5091c3835e16006af9cd28d99763e31dfa301a372392a00a", size = 5093025, upload-time = "2026-12-03T20:29:08.508Z" },
+    { url = "https://files.pythonhosted.org/packages/75/2c/e64761653ce99ae0d3dc341996d57e50473d8ea3e32878f607384e1540b6/nethack_gym-0.2.1-py3-none-any.whl", hash = "sha256:071925012d30d09f2b19c1983b85c2fe329a7ec53542b4226dafa34503a8a7a0", size = 5093154, upload-time = "2026-12-14T23:54:15.472Z" },
 ]
 
 [[package]]
@@ -1778,7 +1778,7 @@ requires-dist = [
     { name = "minihack", marker = "extra == 'minihack'" },
     { name = "minihack-levels", marker = "extra == 'minihack'", editable = "gym/minihack" },
     { name = "minihack-levels", marker = "extra == 'nethack'", editable = "gym/minihack" },
-    { name = "nethack-gym", marker = "extra == 'nethack-gym'", specifier = "==0.2.0" },
+    { name = "nethack-gym", marker = "extra == 'nethack-gym'", specifier = "==0.2.1" },
     { name = "neuroimagym", extras = ["dbp", "ale", "retro", "nethack", "nethack-gym", "vgdl", "arc3", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui"], marker = "extra == 'all'" },
     { name = "neuroimagym", extras = ["vizdoom", "coom", "aigamestore", "crafter", "rushhour", "baba-auto", "minihack", "stk"], marker = "extra == 'dbp'" },
     { name = "nle", marker = "extra == 'minihack'", specifier = ">=1.3" },
