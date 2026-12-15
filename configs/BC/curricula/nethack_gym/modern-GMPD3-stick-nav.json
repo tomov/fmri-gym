@@ -16,6 +16,7 @@
       },
       "env_kwargs": {
         "game_mode": "modern",
+        "view": {"size": [1024, 768], "tile_scale": 3},
         "button_labels": {
           "confirm": "A",
           "back": "B",
