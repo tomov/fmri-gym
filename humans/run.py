@@ -536,7 +536,8 @@ class Run:
         self.display.draw_text("Please keep your head as still as possible.")
         print(f"\n>>> READY: press {START_KEY} to start the run ({QUIT_KEYS} stops it)\n"
               f"    triggers: {self.triggers.status()}\n"
-              f"    audio:    {self.audio.status()}", file=sys.stderr)
+              f"    audio:    {self.audio.status()}",
+              file=sys.stderr)
         self.display.take_focus()
         _wait_for_control(self.inputs, self.display, START_KEY, self.logger, self.triggers,
                           dummy_trigger=self.config.dummy_trigger)
