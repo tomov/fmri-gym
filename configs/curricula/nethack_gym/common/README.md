@@ -1,6 +1,6 @@
 # NetHack Gym curricula
 
-The `nethack_gym` backend's curricula play NetHack 3.6.0 through the standalone `nethack-gym` Gymnasium environment, using the NetHackDS fork's native menus, character creation and tiles. `levels/classic.json` retains permadeath; `levels/modern.json` revives the character at a floor-entry checkpoint after death. Each file contains one turn-based game phase, with a 1,800 s block. These are full adventures rather than individual navigation tasks.
+The `nethack_gym` backend's curricula play NetHack 3.6.0 through the standalone `nethack-gym` Gymnasium environment, using the NetHackDS fork's native menus, character creation and tiles. `levels/modern.json` revives the character at a floor-entry checkpoint after death (recommended for DBP); `levels/classic.json` retains permadeath (not recommended for use with DBP). Each file contains one turn-based game phase, with a 1,800 s block. These are full adventures rather than individual navigation tasks.
 
 The backend uses the same run loop, rig configuration, triggers and logger as the other games.
 
@@ -54,7 +54,7 @@ uv run nigym play --subject sub-01 --ses 1 --run 2 \
   --dummy-trigger --duration 600 --resume
 ```
 
-Without `--resume`, a run starts a new game. With `--resume`, it restores the unfinished episode and retains the game phase's elapsed time and completed episode count. The command's `--duration` sets each run's time budget separately; it includes the rig's fixations. Once the curriculum finishes, there is nothing left to resume. `--loop` restarts a finished curriculum with a new game.
+Without `--resume`, a run starts a completely new game. With `--resume`, it restores the unfinished episode and retains the game phase's elapsed time and completed episode count. The command's `--duration` sets each run's time budget separately; it includes the rig's fixations. If the curriculum finishes (unlikely, as we estimate this would take 10+ hours), there is nothing left to resume; `--loop` restarts a finished curriculum with a new game.
 
 The examples limit each run to 10 minutes within the longer game phase. Multiple resumed runs consume that phase's remaining time; they do not reset its timer. For acquisition, select the scanner's rig and omit `--dummy-trigger`.
 
@@ -62,7 +62,7 @@ The examples limit each run to 10 minutes within the longer game phase. Multiple
 
 A checkpoint contains the episode's original random seed, reset options and complete controller-action history, together with the game mode and engine/frontend fingerprints. Restoration resets the environment with that seed and replays the actions internally, displaying the reconstructed final state. Longer histories take longer to restore, and compatible engine and frontend code must be retained for old checkpoints.
 
-End the run through its time limit or the runner's quit control (`Ctrl` + `Esc`). The final `block_end` event records the exact saved state in `extra.state`. An unfinished episode is restored through the adapter's `restore` method when using `--resume`. NetHack's own Save and exit ends its episode; use the runner's controls to stop for later resumption.
+End the run through its time limit or the runner's quit control (`Ctrl` + `Esc`). The final `block_end` event records the exact saved state in `extra.state`. An unfinished episode is restored through the adapter's `restore` method when using `--resume`. NetHack has it's own internal save functionality, but this should be used with caution (or not used at all!): it will save and exit the game mid-run.
 
 The checkpoint values are serialized data compressed with zlib and encoded as Base64. Their deserialization uses Python pickle, so load only trusted recordings.
 
@@ -70,15 +70,15 @@ The checkpoint values are serialized data compressed with zlib and encoded as Ba
 NetHack is one continuous adventure through a dungeon with multiple floors, rather than a series of separate levels. Your character, inventory, and progress carry between floors.
 
 The files in levels/ select the game mode, not a particular dungeon floor:
-- `classic.json` uses permanent death: dying ends the adventure.
 - `modern.json` revives your character at a floor-entry checkpoint after death.
 A run can end partway through the adventure. Using `--resume` in a later run restores an unfinished block where you left off.
+- `classic.json` uses permanent death: dying ends the adventure and you must start over from the very beginning. (Not recommended)
 
 ## Curricula
 
 | file | plays |
 |---|---|
-| `levels/classic.json` | full NetHack with permadeath |
 | `levels/modern.json` | full NetHack with floor-entry revival |
+| `levels/classic.json` | full NetHack with permadeath |
 
 Resume lookup is separate for each participant and curriculum task label. Saved states require the same game mode and compatible engine/frontend code.
