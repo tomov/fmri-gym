@@ -57,7 +57,7 @@ vizdoom = ["vizdoom", "vizdoom-gym", "replay-state-gym"]
 # external/coom checkout too; the COOM package itself is not installed.
 coom = ["coom-gym", "vizdoom-gym", "replay-state-gym"]
 rushhour = ["rushhour-gym>=0.8.0", "replay-state-gym"]
-# Board games (chess, k in a row), against bots or as problems: boardgames-gym, from
+# Board games (chess), against bots or as problems: boardgames-gym, from
 # hyruuk/boardgames-gym (see tool.uv.sources). Its chess rules, python-chess 2, need Python 3.11.
 boardgames = ["boardgames-gym; python_version >= '3.11'"]
 # SuperTuxKart; the package brings the game itself. It needs a real GL display,
@@ -144,7 +144,7 @@ crafter-gym = { path = "gym/crafter", editable = true }
 vgdl-gym = { path = "gym/vgdl", editable = true }
 arc3-gym = { path = "gym/arc3", editable = true }
 replay-state-gym = { path = "gym/replay_state", editable = true }
-boardgames-gym = { git = "https://github.com/hyruuk/boardgames-gym", rev = "9a2ae3b994f636a6e8386551dea215247c47fa63" }
+boardgames-gym = { git = "https://github.com/hyruuk/boardgames-gym", rev = "736a77af2e3186452005fa0573019bf70e54bf0b" }
 vizdoom-gym = { path = "gym/vizdoom", editable = true }
 
 # Who may import whom (docs/contributing/architecture.md), checked by `lint-imports` in CI. The gym/

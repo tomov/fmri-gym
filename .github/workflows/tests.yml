@@ -90,6 +90,12 @@ jobs:
       - name: Browser for the AI GameStore pages
         if: matrix.backend == 'aigamestore'
         run: uv run playwright install --with-deps chrome
+      - name: Stockfish for the adaptive chess opponent
+        if: matrix.backend == 'boardgames'
+        # apt puts it in /usr/games, which is not on every PATH.
+        run: |
+          sudo apt-get install -y --no-install-recommends stockfish
+          echo "BOARDGAMES_STOCKFISH=/usr/games/stockfish" >> "$GITHUB_ENV"
       - name: Fetch the ARC-AGI-3 game files
         if: matrix.backend == 'arc3'
         run: |

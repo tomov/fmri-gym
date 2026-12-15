@@ -42,7 +42,7 @@ What each plays, and what it needs beyond its extra:
 | `coom` | COOM's continual-learning Doom scenarios | the `external/coom` checkout; for sound, as `vizdoom` |
 | `baba` | Baba Is AI: small generated puzzles in the style of Baba Is You | |
 | `baba_auto` | Baba Is You's own levels, on the Baba Is Auto engine | the `external/baba_auto` checkout and a C++17 compiler, at install |
-| `boardgames` | chess and the games of k in a row, from boardgames-gym: whole games against bots, or problems answered within a time limit | Python 3.11 or later |
+| `boardgames` | chess, from boardgames-gym: whole games against bots, game after game against an opponent that adapts to the participant, or problems answered within a time limit | Python 3.11 or later; Stockfish on the computer, for the adaptive opponent |
 | `rushhour` | Rush Hour sliding-block puzzles, as the Rush-Hour experiment presents them | its engine, downloaded on first use for Linux x86-64, macOS arm64 and Windows x86-64; elsewhere, `RUSHHOUR_ENV_BIN` |
 | `aigamestore` | the ten AI GameStore browser games, stepped frame by frame | Google Chrome, or Playwright's Chromium |
 | `arc3` | ARC-AGI-3 grid puzzles | Python 3.12 or later; each game's files fetched once, with the network on (`uv run python -m arc3_gym <game>`); a game that needs a click is refused |
