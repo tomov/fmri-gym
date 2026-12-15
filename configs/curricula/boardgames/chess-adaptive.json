@@ -1,0 +1,26 @@
+{
+  "## what": "Chess against an opponent that adapts: it rates each of the participant's moves with Stockfish and plays as well as the participant does. One block of game after game with no end: play it with --duration and --resume, and each run goes on with the game where the last one stopped, and with what the opponent has learnt of the participant.",
+  "curriculum": [
+    {
+      "__include": "common/play.json",
+      "game": "Chess-v0",
+      "instructions": {"title": "Chess", "text": [
+        "You play white, game after game.",
+        "Your opponent plays as well as you do.",
+        "",
+        "Move the cursor to what you play, and select it.",
+        "To move a piece, select the piece, then the square it goes to.",
+        "",
+        "   arrows             move the cursor",
+        "   SPACE              select",
+        "   BACKSPACE          take the last selection back",
+        "   COMMA / PERIOD     jump to the previous / next piece or square",
+        "   1 2 3 4            choose, when the screen offers a choice",
+        "",
+        "(press SPACE to start)"
+      ]},
+      "env_kwargs": {"opponent": "adaptive", "games": null, "side": "white", "fixation_seconds": [2.0, 6.0], "feedback_seconds": 3.0},
+      "mode": "duration", "duration": 86400.0
+    }
+  ]
+}

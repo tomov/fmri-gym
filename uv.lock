@@ -193,7 +193,7 @@ wheels = [
 [[package]]
 name = "boardgames-gym"
 version = "0.1.0"
-source = { git = "https://github.com/hyruuk/boardgames-gym?rev=9a2ae3b994f636a6e8386551dea215247c47fa63#9a2ae3b994f636a6e8386551dea215247c47fa63" }
+source = { git = "https://github.com/hyruuk/boardgames-gym?rev=736a77af2e3186452005fa0573019bf70e54bf0b#736a77af2e3186452005fa0573019bf70e54bf0b" }
 dependencies = [
     { name = "chess" },
     { name = "gymnasium" },
@@ -918,7 +918,7 @@ requires-dist = [
     { name = "arc3-gym", marker = "python_full_version >= '3.12' and extra == 'arc3'", editable = "gym/arc3" },
     { name = "baba-auto-gym", marker = "extra == 'baba-auto'", editable = "gym/baba_auto" },
     { name = "baba-gym", marker = "extra == 'baba'", editable = "gym/baba" },
-    { name = "boardgames-gym", marker = "python_full_version >= '3.11' and extra == 'boardgames'", git = "https://github.com/hyruuk/boardgames-gym?rev=9a2ae3b994f636a6e8386551dea215247c47fa63" },
+    { name = "boardgames-gym", marker = "python_full_version >= '3.11' and extra == 'boardgames'", git = "https://github.com/hyruuk/boardgames-gym?rev=736a77af2e3186452005fa0573019bf70e54bf0b" },
     { name = "box2d", marker = "extra == 'box2d'", specifier = ">=2.3.10" },
     { name = "coom-gym", marker = "extra == 'coom'", editable = "gym/coom" },
     { name = "crafter-gym", marker = "extra == 'crafter'", editable = "gym/crafter" },
