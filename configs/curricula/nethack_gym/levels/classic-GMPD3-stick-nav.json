@@ -34,7 +34,7 @@
       },
       "is_turn_based": true,
       "mode": "duration",
-      "duration": 1800.0,
+      "duration": 36000.0,
       "fps": 10,
       "hud": {
         "show_score": false,
