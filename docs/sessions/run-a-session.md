@@ -75,6 +75,8 @@ From the participant's side, a run is a series of screens: a request to keep sti
 
 A run stops early when the experimenter presses CTRL+ESCAPE (hold CTRL, then press ESCAPE), when its window closes, on Ctrl+C in its terminal, or when it crashes; ESCAPE alone does nothing. The run keeps everything it recorded up to that point. A run that was quit exits with status 3, while a crash exits with another status and prints its error on the console. Either way, `set -e` stops the script there, and the session recording stops with it.
 
+CTRL+RETURN (hold CTRL, then press RETURN) ends the run early in the same way and keeps the same data, but the run exits with status 0. The script then goes on to its next line. Use it for a run to cut short when the session must continue.
+
 - [ ] Decide whether to play the run again, carry it on where it stopped, or skip it. The decision is yours.
 - [ ] Note which run stopped, when, why, and what you decided.
 - [ ] Go on with the session as [Resume a stopped session](session-scripts.md#resume-a-stopped-session) describes. Comment out the lines already played, then start the script again in the same session. A run played again writes its data next to the first attempt (`_02`) and overwrites nothing.
@@ -82,7 +84,7 @@ A run stops early when the experimenter presses CTRL+ESCAPE (hold CTRL, then pre
 ## After the session
 
 - [ ] The data are in the rig's data root, `<data root>/sub-<label>/ses-<NNN>/beh/`. There is one folder per run, and a second folder for a run played again. The session's recording is there too ([Output and data format](../data/output.md)). Leave them as they are. Never delete, rename or edit anything there by hand.
-- [ ] Each run's log, `pygame_events.jsonl`, ends with a `run_end` line. That line says how the run ended: `finished`, `time_up`, `quit`, or the error. Check these against your notes.
+- [ ] Each run's log, `pygame_events.jsonl`, ends with a `run_end` line. That line says how the run ended: `finished`, `time_up`, `quit_run`, `quit_session`, or the error. Check these against your notes.
 - [ ] Copy the session's folder off the stimulus computer to your storage.
 - [ ] Check the copy before you delete anything from the stimulus computer. It must have the same number of files and the same total size.
 - [ ] Commit the session script as it was run, commented lines included.

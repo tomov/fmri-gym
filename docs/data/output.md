@@ -80,7 +80,7 @@ The manifest is written first, as soon as the run's folder is made, and rewritte
 | `input_event` | each button press or release of a control, made from those events at the same read | `name`, `down`; the scanner's pulses are the button presses of the key that the rig's `triggers.sync` names |
 | `trigger_sent` | each code put on the trigger line, when the rig has one | `name` (`scanner_start`, `task_start`, `episode_start`, `task_stop`, `frame`, `inputs` for the response buttons held, or `clear`), `value` |
 | `scanner_trigger` | the trigger: the run clock's zero | `wall_time` |
-| `run_end` | the last line | `how`: `finished`, `time_up`, `quit`, or `error: ...` |
+| `run_end` | the last line | `how`: `finished`, `time_up`, `quit_run`, `quit_session`, or `error: ...` |
 
 ## A block's folder
 
@@ -118,7 +118,7 @@ On a rig with `has_audio` set to false, the sound is still logged, without its o
 - The manifest is replaced whole on each write (a temporary file, then a rename), so a crash never leaves a half-written manifest.
 - Lines, frames and sound go through a queue to a writer process that owns the files. Every second, the writer hands them to the operating system and forces the run's log onto the disk.
 - A run that crashes or is killed loses at most its last second: if the run's process dies, the writer still writes what is queued and closes the files. After a power loss, the run's log has everything up to its last second, and the blocks' files have whatever the operating system had written.
-- A partial last line is skipped when the logs are read. A block inside which the run crashed or was killed has no `block_end` line, whereas a block quit with CTRL+ESCAPE has one, with `block_did_not_finish` set.
+- A partial last line is skipped when the logs are read. A block inside which the run crashed or was killed has no `block_end` line, whereas a block quit with CTRL+ESCAPE or ended with CTRL+RETURN has one, with `block_did_not_finish` set.
 - A run refused by its start-up checks writes nothing. A run that stops later during start-up, for example on a trigger line that does not open or a controller that is not plugged in, leaves its manifest and its log. The log's `run_end` line holds the error.
 
 ## The session recording

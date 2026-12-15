@@ -8,6 +8,7 @@
 - A block lasts a duration or a number of episodes. A level can repeat until the participant wins it, play can rewind a few seconds after a loss, and each episode can end on its outcome ([Curriculum format](../reference/curriculum.md)).
 - A pause menu (reset, forfeit, resume) and a hint, each opened by holding a control down so that neither happens by accident. A status strip with the time left and the score.
 - Instructions with images of the controller and what each control does.
+- The experimenter can end a run early with CTRL+RETURN, and the session script goes on to its next run. CTRL+ESCAPE stops the run and the session.
 - A run can stop at a given duration, resume where the participant's previous run stopped (mid-episode included), or loop the curriculum until its duration ends.
 - Seeds derived from each run's name, or pinned in the curriculum so that every participant and every agent plays the same episodes.
 - The speed of each block reported against the game's own rate.

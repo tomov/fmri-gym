@@ -56,7 +56,7 @@ When an episode ends, the participant sees the score and how it ended (won, lost
 
 ## The end
 
-After the last phase comes the rig's end fixation, then *Done. Thank you!* if the curriculum was played to its end. The run sends its stop code and writes the manifest a last time, with the codes sent and what the rig file left to defaults. It ends its log with how the run ended: `finished`, `time_up` (its duration stopped it), `quit`, or `error` with the message. It closes the log first, so the data is saved whatever fails after it, then the input devices, the trigger line, the sound output and the window.
+After the last phase comes the rig's end fixation, then *Done. Thank you!* if the curriculum was played to its end. The run sends its stop code and writes the manifest a last time, with the codes sent and what the rig file left to defaults. It ends its log with how the run ended: `finished`, `time_up` (its duration stopped it), `quit_run` (CTRL+RETURN), `quit_session` (CTRL+ESCAPE, the window's close button, Ctrl+C), or `error` with the message. It closes the log first, so the data is saved whatever fails after it, then the input devices, the trigger line, the sound output and the window.
 
 Lines, frames and sound go to disk through a writer process that flushes every second, so a crash, a killed process or a machine that stops loses at most the last second. See [Output and data format](../data/output.md).
 
@@ -64,7 +64,7 @@ Lines, frames and sound go to disk through a writer process that flushes every s
 
 | status | the run |
 |---|---|
-| 0 | played to its end: the curriculum's, or its duration's |
+| 0 | played to its end: the curriculum's, or its duration's; or was ended early with CTRL+RETURN |
 | 3 | was quit: CTRL+ESCAPE, the window closed, or Ctrl+C in the terminal |
 | other | stopped on an error, at start-up or during the run, with the error's message |
 

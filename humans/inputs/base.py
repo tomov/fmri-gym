@@ -21,12 +21,20 @@ from typing import Any, ClassVar, NamedTuple
 
 import pygame
 
-#: The name the run's inputs give a request to stop the run: the window's close button, or
-#: :data:`QUIT_KEYS`.
-QUIT = "QUIT"
-#: The keys that stop a run, held together, as the experimenter is told them: ESCAPE with
-#: CTRL held, so that no single stray press stops it.
-QUIT_KEYS = "CTRL+ESCAPE"
+#: The name the run's inputs give a request to quit the run and the session: the window's close
+#: button, or :data:`QUIT_SESSION_KEYS`.
+QUIT_SESSION = "QUIT_SESSION"
+#: The keys that quit the run and the session, held together, as the experimenter is told them:
+#: ESCAPE with CTRL held, so that no single stray press quits.
+QUIT_SESSION_KEYS = "CTRL+ESCAPE"
+#: The name the run's inputs give a request to quit the run alone, the session going on:
+#: :data:`QUIT_RUN_KEYS`.
+QUIT_RUN = "QUIT_RUN"
+#: The keys that quit the run alone, the session going on, held together, as the experimenter
+#: is told them: RETURN with CTRL held.
+QUIT_RUN_KEYS = "CTRL+RETURN"
+#: The names of the input events that ask to quit the run.
+QUIT_EVENT_NAMES = frozenset({QUIT_SESSION, QUIT_RUN})
 
 
 class Edge(Enum):
@@ -133,8 +141,8 @@ class InputDevice(ABC):
 class InputDevices(InputDevice):
     """Several input devices read as one: a run's keyboard and controllers together.
 
-    Its input events are each device's, in the devices' order, after the window's
-    close button and each press of :data:`QUIT_KEYS` as :data:`QUIT`.
+    Its input events are each device's, in the devices' order, after the experimenter's
+    (:func:`handle_experimenter_events`).
     """
 
     name = "inputs"
@@ -156,7 +164,7 @@ class InputDevices(InputDevice):
         return cls([])
 
     def handle(self, events: list[pygame.event.Event], now: float) -> list[InputEvent]:
-        out = [InputEvent(QUIT, Edge.DOWN) for e in events if is_quit_request(e)]
+        out = handle_experimenter_events(events)
         for device in self.devices:
             out += device.handle(events, now)
         return out
@@ -191,7 +199,26 @@ class InputDevices(InputDevice):
             device.close()
 
 
-def is_quit_request(event: pygame.event.Event) -> bool:
+def handle_experimenter_events(events: list[pygame.event.Event]) -> list[InputEvent]:
+    """The experimenter's input events ``events`` make, in order: each press of
+    :data:`QUIT_RUN_KEYS` as :data:`QUIT_RUN`, and the window's close button and each press of
+    :data:`QUIT_SESSION_KEYS` as :data:`QUIT_SESSION`."""
+    out = []
+    for event in events:
+        if is_quit_run_request(event):
+            out.append(InputEvent(QUIT_RUN, Edge.DOWN))
+        if is_quit_session_request(event):
+            out.append(InputEvent(QUIT_SESSION, Edge.DOWN))
+    return out
+
+
+def is_quit_run_request(event: pygame.event.Event) -> bool:
+    """Whether ``event`` is RETURN pressed with CTRL held."""
+    return (event.type == pygame.KEYDOWN and event.key == pygame.K_RETURN
+            and bool(getattr(event, "mod", 0) & pygame.KMOD_CTRL))
+
+
+def is_quit_session_request(event: pygame.event.Event) -> bool:
     """Whether ``event`` is the window's close button, or ESCAPE pressed with CTRL held."""
     return event.type == pygame.QUIT or (
         event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE

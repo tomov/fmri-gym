@@ -45,7 +45,7 @@ Play the same run again, without `--dummy-trigger`:
 uv run nigym play --rig configs/<team>/rigs/<name>-mock.json --curriculum configs/curricula/minihack/levels/room5x5.json --subject sub-test --ses 1 --run 1
 ```
 
-1. The participant's screen asks them to keep their head still. The console prints `>>> READY: press RETURN to start the run (CTRL+ESCAPE stops it)`. Press **RETURN**, the experimenter's start key. This rig has no scanner, so the run starts at once. An acquisition rig waits here for the scanner's trigger, or sends the recording its start code ([Triggers and sync](../rig/triggers.md)).
+1. The participant's screen asks them to keep their head still. The console prints a line that starts with `>>> READY: press RETURN to start the run`, and names the keys that end it. Press **RETURN**, the experimenter's start key. This rig has no scanner, so the run starts at once. An acquisition rig waits here for the scanner's trigger, or sends the recording its start code ([Triggers and sync](../rig/triggers.md)).
 2. The instructions stay until you press SPACE, the control they name.
 3. In the middle of the level, hold **CTRL** and press **ESCAPE**. The run stops and keeps what it recorded. It exits with status 3, which stops a session script at that line. ESCAPE alone does nothing.
 
@@ -80,7 +80,7 @@ uv run python -m json.tool data/sub-test/ses-001/beh/sub-test_ses-001_task-minih
 | `versions` | NeuroimaGym's version and commit (`-dirty` when the code was edited), Python, numpy, pygame, SDL |
 | `phases` | each phase played: its onset and offset in seconds from the trigger, the block's outcomes, its folder |
 
-How a run ended is the last line of its log: `tail -n 1` on `pygame_events.jsonl` shows a `run_end` line whose `how` is `finished` for the first run and `quit` for the second. [Output and data format](../data/output.md) describes every field.
+How a run ended is the last line of its log: `tail -n 1` on `pygame_events.jsonl` shows a `run_end` line whose `how` is `finished` for the first run and `quit_session` for the second. [Output and data format](../data/output.md) describes every field.
 
 ## Next
 

@@ -126,7 +126,7 @@ NeuroimaGym enforces most of these rules itself: when one is broken, a run refus
 
 ## The experimenter's keys and the participant's screen
 
-**RETURN starts a run and CTRL+ESCAPE stops it**. The function keys and the modifiers are reserved too, and no curriculum can bind them. ESCAPE alone does nothing.
+**RETURN starts a run and CTRL+ESCAPE stops it**. CTRL+RETURN ends a run early and lets the session script go on to its next run. The function keys and the modifiers are reserved too, and no curriculum can bind them. ESCAPE alone does nothing.
 
 **The participant's screen shows the task**, never a diagnostic: those go to the console.
 
