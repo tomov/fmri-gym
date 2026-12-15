@@ -16,7 +16,6 @@
       },
       "env_kwargs": {
         "game_mode": "modern",
-        "view": {"size": [1024, 768], "tile_scale": 3},
         "button_labels": {
           "confirm": "A",
           "back": "B",
@@ -25,6 +24,7 @@
           "directions": "Stick"
         }
       },
+      "view": {"size": [1024, 768], "tile_scale": 3},
       "is_turn_based": true,
       "mode": "duration",
       "duration": 36000.0,

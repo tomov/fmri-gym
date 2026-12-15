@@ -9,7 +9,10 @@ standalone player. The engine is silent and reward is zero.
 Constructor arguments live in env_kwargs. The environment owns all rendering,
 menus and input translation, and ReplayState replays the controller actions.
 
-One env_kwargs entry is the adapter's and does not reach the environment: ``view``.
+One field of the phase is the adapter's, beside env_kwargs: ``view``. It is a field of the
+phase and not of env_kwargs because it changes the picture and not the game: a run with
+--resume carries on from a run played with another view, or with none (``view`` is one of
+the curriculum's RESUMABLE_CHANGES).
 The environment draws the whole 79 x 21 map at 16 px a tile on a 1280 x 720 picture,
 which a 1024 x 768 projector shows at 0.8: tiles of 13 px and blurred text. With
 ``"view": {"size": [1024, 768], "tile_scale": 3}`` the adapter draws the picture itself
@@ -186,10 +189,10 @@ class NetHackGymAdapter(EnvAdapter):
     name = "nethack_gym"
 
     def _make(self, spec: dict) -> gym.Env:
-        kwargs = dict(spec.get("env_kwargs", {}))
+        kwargs = spec.get("env_kwargs", {})
         if kwargs.get("player_directory") is not None:
             raise ValueError("fMRI recordings require isolated seeded episodes; omit player_directory")
-        view = kwargs.pop("view", None)
+        view = spec.get("view")
         self._view = None if view is None else _View(
             view["size"], view.get("tile_scale", 2), kwargs.get("button_labels"))
         return gym.make(spec["game"], **kwargs)
