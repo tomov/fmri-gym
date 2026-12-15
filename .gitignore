@@ -1,5 +1,7 @@
-# Session data written by fmri_play.py
+# Session data written by neuroimagym play
 data/
+# The documentation's pages about the data, which share the name
+!/docs/data/
 
 # Local write-ups and scratch notes, not part of the repo
 artifacts/
@@ -37,3 +39,7 @@ gym/rush-hour-src/
 *.so
 build/
 external/arc3/
+
+# The documentation, built by ./build_docs.sh or mkdocs build
+/dist/
+/site/

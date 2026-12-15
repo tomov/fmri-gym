@@ -1,6 +1,6 @@
 ---
 name: add-backend
-description: Add a new game engine (backend) to fmri-gym, or wrap a game that has no Gymnasium env: the adapter, the gym/ package, the config, the pyproject extra, the tests row, and the traps that make a backend look fine and replay wrong. Use when asked to add, port or wire up a game.
+description: Add a new game engine (backend) to NeuroimaGym, or wrap a game that has no Gymnasium env: the adapter, the gym/ package, the config, the pyproject extra, the tests row, and the traps that make a backend look fine and replay wrong. Use when asked to add, port or wire up a game.
 ---
 
 # Adding a backend
@@ -22,9 +22,9 @@ Then play it, through the suite and by hand:
 
 ```bash
 uv run pytest --backend <BACKEND>
-uv run fmri-play --subject sub-test --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json \
+uv run nigym play --subject sub-test --dummy-trigger --ses 1 --run 1 --rig configs/examples/rigs/laptop.json \
     --curriculum configs/curricula/<BACKEND>/levels/<GAME>.json
-uv run ruff check humans fmri_play.py agents tests
+uv run ruff check humans agents tests
 PYTHONPATH="$(printf '%s:' gym/*/)" uv run lint-imports   # who imports whom: pyproject.toml's contracts
 ```
 
@@ -33,7 +33,7 @@ The suite's four checks (playable, recorded, replays, runs) are the acceptance t
 ## Things that are easy to get wrong
 
 - **A control is a keyboard key's pygame name, upper-cased, without `K_`** (`"LEFT"`, `"SPACE"`, `"Z"`), or a controller's control name, its pygame constant (`"CONTROLLER_BUTTON_A"`, `"CONTROLLER_AXIS_LEFTY_UP"`); all are listed in `ControlNames` (`humans/inputs/control_names.py`). Add an unlisted key to `ControlNames` and to `NAMES` in `humans/inputs/keyboard.py` rather than mapping keycodes yourself; a config that names a control no device has is refused.
-- **Every game phase writes its whole `controls` map; there is no default.** A `MultiBinary` env takes button indices (held controls combine), anything else takes the action itself and a real-time phase also needs the `""` entry, the action for nothing held. One class per action space in `adapters/keymap.py`. Don't add a per-backend default or a merge step: the map depends on the site's input device, not on the engine.
+- **Every game phase writes its whole `controls` map; there is no default.** A `MultiBinary` env takes button indices (held controls combine), anything else takes the action itself and a real-time phase also needs the `""` entry, the action for nothing held. One class per action space in `humans/keymaps/`. Don't add a per-backend default or a merge step: the map depends on the site's input device, not on the engine.
 - **`env_kwargs` is where constructor options live.** Do not teach a new backend to read puzzle ids, scenario flags, or other `gym.make` kwargs off the top level of `spec`; put them in `env_kwargs` and document them in the adapter docstring. Older backends (`vgdl`, `arc3`) still expose a few top-level fields; new work should not copy that pattern.
 - **Copy observations you keep.** Several envs reuse their observation buffers, so `capture` must `.copy()` anything it stores (see `minihack.py`). The replay check is what found nethack logging each frame's variables one frame late: a view of a reused buffer, pickled after the loop had moved on.
 - **`render()` is not always free of side effects.** An engine that draws from the same RNG its dynamics use spends a draw on every render, so one extra call shifts everything after it and the run silently stops matching its own log. Return the frame `step` already produced rather than rendering again; crafter's night noise is the live example, and it is why `gym/crafter` caches the observation and hands that back.

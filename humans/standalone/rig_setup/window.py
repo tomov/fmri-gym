@@ -1,4 +1,4 @@
-"""The rig form of ``rig-setup``: make, check and change a rig file, one step at a time, and
+"""The rig form of ``neuroimagym rig``: make, check and change a rig file, one step at a time, and
 measure the rig.
 
 A rig file (:mod:`humans.config.rig`) says how one rig plays every run: what
@@ -29,7 +29,8 @@ from PySide6.QtCore import Qt
 
 from ...config import rig as rig_file
 from ...outputs.display import list_monitors, monitor_label
-from ...inputs import CONTROLLER_CLASSES_BY_NAME, INPUT_DEVICE_CLASSES_BY_NAME
+from ...inputs import (CONTROLLER_CLASSES_BY_NAME, EXPERIMENTER_KEYS, INPUT_DEVICE_CLASSES_BY_NAME,
+                       START_KEY, Keyboard, controls_of_input_devices)
 from ...sync.triggers import (HID_DEVICES, SYNC_MODES, TRIGGER_BACKENDS, Codes, SyncSettings,
                         TriggerError, Triggers, TriggerSettings)
 from ..forms import Field
@@ -41,9 +42,9 @@ if TYPE_CHECKING:
 
 SYNC_FIELDS = [
     Field("mode", "how a run starts", "choice", SYNC_MODES,
-          tip="What happens after the experimenter presses SPACE. wait: the run waits for the "
-              "key your scanner's trigger box types at each volume (fMRI). send: the run sends "
-              "a start code on the trigger line, which starts your recording (MEG, EEG). none: "
+          tip=f"What happens after the experimenter presses {START_KEY}. wait: the run waits "
+              "for the key your scanner's trigger box types at each volume (fMRI). send: the run "
+              "sends a start code on the trigger line, which starts your recording (MEG, EEG). none: "
               "the run starts at once (no scanner)."),
     Field("key", "trigger key", tip="The name of the key your trigger box types at each "
                                     "volume, usually EQUALS or 5. The run starts at the first "
@@ -64,7 +65,8 @@ TRIGGER_FIELDS = [
           tip="How codes reach your recording. null: no codes are sent (fMRI, or no recording). "
               "serial: a serial or USB-serial port. parallel: a parallel port. hid: a USB box's "
               "digital port (on a computer with no parallel port, such as a Mac). lsl: a Lab "
-              "Streaming Layer stream on the network."),
+              "Streaming Layer stream on the network. dlpio8: a DLP-IO8 box on a USB-serial "
+              "port. megttlbox: NeuroSpin's MEG TTL box (an Arduino) on a USB-serial port."),
     Field("hid_device", "USB box", "choice", tuple(HID_DEVICES),
           tip="The USB box the trigger cable is plugged into. mcc-1208fs: a Measurement "
               "Computing USB-1208FS."),
@@ -97,7 +99,8 @@ CODE_FIELDS = [
 
 #: Which trigger-line fields each line uses.
 BACKEND_ROWS = {"null": (), "serial": ("port",), "parallel": ("port", "pulse_ms"),
-                "hid": ("hid_device", "port", "pulse_ms"), "lsl": ("lsl_stream_name",)}
+                "hid": ("hid_device", "port", "pulse_ms"), "lsl": ("lsl_stream_name",),
+                "dlpio8": ("port", "pulse_ms"), "megttlbox": ("port", "pulse_ms")}
 
 #: The rig file's ``"rig_measurement"``, as a form
 #: (:class:`~humans.config.rig.RigMeasurementConfig`).
@@ -113,17 +116,56 @@ RIG_MEASUREMENT_FIELDS = [
     Field("has_mic", "microphone at the ear", "bool", default=False,
           tip="A microphone at the participant's ear, on the sound card's second input: the "
               "rig measurement then measures when the sound is heard, not only when it is sent."),
-    Field("corner", "photodiode corner", "choice", rig_file.CORNERS,
-          tip="The corner of the screen the photodiode is taped to: br bottom right, bl bottom "
-              "left, tr top right, tl top left. The rig measurement flashes a square there."),
-    Field("patch_px", "flashing square (px)", "int",
-          tip="The side of the flashing square, in pixels: big enough to cover the photodiode."),
     Field("recording_hz", "recording rate (Hz)", "float",
           tip="Your MEG/EEG system's sampling rate. The rig measurement checks each frame "
               "code lasts long enough to be seen in the recording. Blank if this rig records nothing."),
     Field("frame_rates", "more frame rates (fps)", "list",
           tip="Frame rates your games play at that the rig measurement also tests, separated by "
               "commas (e.g. 35). Every rig measurement already tests 60 and 30 fps."),
+]
+
+#: The rig file's ``"photodiode_patch"``, as a form
+#: (:class:`~humans.outputs.display.PhotodiodePatch`).
+PHOTODIODE_PATCH_FIELDS = [
+    Field("corner", "photodiode corner", "choice", rig_file.PHOTODIODE_CORNERS,
+          tip="The corner of the screen the photodiode is taped to: br bottom right, bl bottom "
+              "left, tr top right, tl top left. Every run paints a square there, white and "
+              "black in turn from one game frame to the next, and the rig measurement flashes "
+              "it."),
+    Field("size_px", "square's side (px)", "int",
+          tip="The side of the square, in pixels: big enough to cover the photodiode."),
+]
+
+#: The rig file's ``"eyelink"``, as a form (:class:`~humans.config.rig.EyelinkConfig`); blank:
+#: the rig has no EyeLink.
+EYELINK_FIELDS = [
+    Field("host_ip", "EyeLink Host PC address",
+          tip="The IP address of the EyeLink's Host PC (an EyeLink comes set to 100.1.1.1). "
+              "Blank: this rig has no EyeLink."),
+]
+
+#: The rig file's ``"dbp_meg"``, as a form (:class:`~humans.config.rig.DbpMegConfig`): each
+#: row a DBP_MEG flag of the same name; blank, the program's own default.
+DBP_MEG_FIELDS = [
+    Field("exclusive_fullscreen", "exclusive fullscreen", "choice",
+          rig_file.DBP_MEG_EXCLUSIVE_FULLSCREEN,
+          tip="on: the programs switch the monitor to their resolution; off: they cover the "
+              "desktop at its own; auto: they decide. Blank: the programs' default."),
+    Field("is_realtime", "real-time priority", "bool", default=True,
+          tip="The programs raise their scheduling priority, for steadier frame timing (their "
+              "no-realtime, unticked)."),
+    Field("realtime_priority", "real-time priority level", "int",
+          tip="1 to 99, no higher than the RLIMIT_RTPRIO granted to the user. Blank: the "
+              "programs' default."),
+    Field("center_shift_x", "center shift right (px)", "int",
+          tip="Everything drawn moves right by this many screen pixels (negative: left), for a "
+              "projector whose image is not centred where the participant looks. The "
+              "photodiode square does not move. DBP_MEG's MEG-display-calibration finds it."),
+    Field("center_shift_y", "center shift up (px)", "int",
+          tip="Everything drawn moves up by this many screen pixels (negative: down)."),
+    Field("magnification", "magnification", "float",
+          tip="Everything drawn is magnified about the centre of the screen by this factor, "
+              "before the shift (1: none)."),
 ]
 
 #: Window sizes offered when not fullscreen (those that fit the monitor).
@@ -188,18 +230,20 @@ def window_sizes(width: int, height: int) -> list[str]:
     return [*fits, f"{width}x{height}"] if f"{width}x{height}" not in fits else fits
 
 
-def triggers_section(sync: dict, trigger: dict, codes: dict) -> dict:
-    """Assemble the ``triggers`` section from the three forms.
+def triggers_section(sync: dict, trigger: dict, codes: dict,
+                     input_codes: dict[str, int] | None = None) -> dict:
+    """Assemble the ``triggers`` section from the three forms and the input codes.
 
     Bools are written even at their default; the sync form's start code goes to
-    ``codes``; ``sync`` keeps only its mode's rows (an unknown mode keeps all,
-    for :class:`TriggerSettings` to refuse by name).
+    ``codes``, and so do ``input_codes`` when there are any; ``sync`` keeps only its
+    mode's rows (an unknown mode keeps all, for :class:`TriggerSettings` to refuse by name).
     """
     sync = dict(sync)
     start = sync.pop("scanner_start", None)
     if sync["mode"] in SYNC_ROWS:
         sync = {k: v for k, v in sync.items() if k == "mode" or k in SYNC_ROWS[sync["mode"]]}
     codes = codes if start is None else {**codes, "scanner_start": start}
+    codes = {**codes, "inputs": input_codes} if input_codes else codes
     stated = {f.key: f.default for f in TRIGGER_FIELDS if f.kind == "bool"} | trigger
     ordered = {f.key: stated[f.key] for f in TRIGGER_FIELDS if f.key in stated}
     return {"sync": sync, **ordered, "codes": codes}
@@ -216,16 +260,19 @@ def describe_triggers(section: dict) -> str:
     where = {"lsl": m.lsl_stream_name,
              "hid": f"{m.hid_device} port {m.port}"}.get(m.backend, m.port)
     if sync.mode == "wait":
-        start = f"After SPACE, the run waits for {sync.key!r} from the trigger box, then starts."
+        start = (f"After {START_KEY}, the run waits for {sync.key!r} from the trigger box, "
+                 "then starts.")
     elif sync.mode == "send":
-        start = (f"After SPACE, the run sends the start code {m.codes.scanner_start} on "
+        start = (f"After {START_KEY}, the run sends the start code {m.codes.scanner_start} on "
                  f"{m.backend} {where}, waits {sync.delay:g} s, then starts.")
     else:
-        start = "After SPACE, the run starts at once."
+        start = f"After {START_KEY}, the run starts at once."
     if m.backend == "null":
         return start + "\nNo codes are sent: the timing is in the run's log files only."
+    inputs = ", ".join(f"{control} {code}" for control, code in m.codes.inputs.items())
     frames = (f"a frame code (1 to {m.codes.frame_mask}) every {m.frame_every} frame(s)"
-              if m.on_frame else "no frame codes")
+              if m.on_frame else f"each response button's bit while it is held ({inputs})"
+              if inputs else "no frame codes")
     return "\n".join([
         start,
         f"Codes on {m.backend} {where}: run start {m.codes.task_start}, episode start "
@@ -266,11 +313,14 @@ def _describe(rig: rig_file.RigConfig, triggers: dict | None) -> str:
         f".   WARNING: {rig.fixation_warning}" if rig.fixation_warning else "")
     return "\n".join([
         f"Screen: {window} on monitor {screen.monitor}, vsync {'on' if screen.has_vsync else 'off'}",
-        f"Inputs: {', '.join(('keyboard', *rig.inputs))}{responses}",
+        f"Inputs: {', '.join(rig.inputs)}{responses}",
         f"Game sound: {'on' if rig.has_audio else 'off'}.   Data saved in: {rig.data_root}",
         fixation,
         describe_triggers(triggers) if triggers else
-        f"Triggers: NOT SET -- a run waits for {SyncSettings().key!r} and sends no codes."])
+        f"Triggers: NOT SET -- a run waits for {SyncSettings().key!r} and sends no codes.",
+        *([f"EyeLink: its Host PC at {rig.eyelink.host_ip}"] if rig.eyelink else []),
+        *(["DBP_MEG only: " + ", ".join(f"{k} {v}" for k, v in rig.dbp_meg.record().items())]
+          if rig.dbp_meg.record() else [])])
 
 
 def measurement_plan(rig: rig_file.RigConfig) -> str:
@@ -311,9 +361,10 @@ def measurement_plan_by_measurement(rig: rig_file.RigConfig) -> dict[str, str]:
                          f"{', '.join(keys)}." if keys else "• Responses: not tested -- no "
                                                             "controller listed and no response "
                                                             "keys.")
+    corner = f" (corner {rig.photodiode_patch.corner})" if rig.photodiode_patch else ""
     photodiode = {"none": "• Photodiode: not tested -- this rig has none.",
                   "soundcard": f"• Photodiode: the delay before each image appears, measured "
-                               f"on the {c.input_device or 'default'} input (corner {c.corner}).",
+                               f"on the {c.input_device or 'default'} input{corner}.",
                   "recording": "• Photodiode: flashes for you to compare with the frame codes "
                                "in your recording."}[c.photodiode]
     sound = (("• Sound: the delay before each click leaves the sound card"
@@ -361,7 +412,8 @@ def pick_measurements(rig: rig_file.RigConfig, is_long: bool) -> tuple[str, ...]
 
 
 def run_rig_measurement(path: str, is_long: bool, measurement_names: tuple[str, ...]) -> str:
-    """Measure the rig whose file is at ``path``, as ``rig-setup --measure`` does; say how it went.
+    """Measure the rig whose file is at ``path``, as ``neuroimagym rig --measure`` does; say how
+    it went.
 
     :param is_long: the long rig measurement; otherwise the quick one.
     :param measurement_names: the measurements to take (:data:`~.measure.MEASUREMENTS`).
@@ -375,7 +427,7 @@ def run_rig_measurement(path: str, is_long: bool, measurement_names: tuple[str, 
     command = [sys.executable, "-m", "humans.standalone.rig_setup", "--rig", path, "--measure",
                *(["--long"] if is_long else []),
                "--measurements", ",".join(measurement_names)]
-    print("rig-setup: " + " ".join(command), file=sys.stderr)
+    print("neuroimagym rig: " + " ".join(command), file=sys.stderr)
     status = subprocess.run(command, check=False).returncode
     reports = glob.glob(os.path.join(rig.data_root, SUBJECT, f"ses-{ses:03d}", "*", "*",
                                      "report.html"))
@@ -450,7 +502,7 @@ def _controller_line(status: dict[str, Any]) -> str:
 def _device_line(d: dict[str, Any]) -> str:
     """One controller plugged in: what it is read as, and when it was last calibrated."""
     kind = (f'read as "{d["input"]}"' if d["input"] else
-            "not a kind of device fmri-gym reads")
+            "not a kind of device neuroimagym reads")
     if d["calibrated"] is None:
         return (f"Plugged in now: {d['device_name']}, {kind}. It has never been calibrated on "
                 "this computer: calibrate it before a session.")
@@ -554,7 +606,7 @@ class _RigWindow(QtWidgets.QDialog):
         self.has_triggers = "triggers" in values
         #: the controller plugged in (:func:`controller_status`); ``None`` until looked for
         self.controller: dict[str, Any] | None = None
-        self.setWindowTitle(f"rig-setup: {path}")
+        self.setWindowTitle(f"neuroimagym rig: {path}")
         self.setMinimumSize(800, 700)
         self.title = QtWidgets.QLabel()
         self.title.setStyleSheet("font-size: 16px; font-weight: 600")
@@ -565,7 +617,10 @@ class _RigWindow(QtWidgets.QDialog):
             lambda: self._about_page(values), lambda: self._screen_page(values),
             lambda: self._responses_page(values),
             lambda: self._triggers_page(values.get("triggers", {})),
-            lambda: self._measurement_page(values.get("rig_measurement", {})), self._save_page]
+            lambda: self._measurement_page(values.get("rig_measurement", {}),
+                                           values.get("photodiode_patch"),
+                                           values.get("eyelink")),
+            self._save_page]
         for build in builders:
             scroll = QtWidgets.QScrollArea()
             scroll.setWidgetResizable(True)
@@ -651,6 +706,7 @@ class _RigWindow(QtWidgets.QDialog):
                                     + ["on_frame", "on_episode_start"] * codes
                                     + ["frame_every"] * on_frame)
         self.code_box.setVisible(codes)
+        self.input_code_box.setVisible(codes and not on_frame)
         self.code_form.show_rows(["task_start", "task_stop"] + ["frame_bits"] * on_frame
                                  + ["episode_start"] * bool(
                                      self._value(self.trigger_form, "on_episode_start")))
@@ -659,8 +715,8 @@ class _RigWindow(QtWidgets.QDialog):
         if diode != "soundcard" and self._value(self.measurement_form, "has_mic"):
             self.measurement_form.write("has_mic", False)  # a microphone is read beside the diode
         sound = self.switches["has_audio"].isChecked()
+        self.patch_box.setVisible(diode != "none")
         self.measurement_form.show_rows(["photodiode", "frame_rates"]
-                                  + ["corner", "patch_px"] * (diode != "none")
                                   + ["input_device"] * (diode == "soundcard")
                                   + ["has_mic"] * (diode == "soundcard" and sound)
                                   + ["recording_hz"] * on_frame)
@@ -794,6 +850,12 @@ class _RigWindow(QtWidgets.QDialog):
         self.fixation_note.setStyleSheet("color: #d35400")
         form.addRow("", self.fixation_note)
         layout.addLayout(form)
+        self.dbp_meg_form = ui.Form(DBP_MEG_FIELDS)
+        self.dbp_meg_form.set(values.get("dbp_meg", {}) if isinstance(values.get("dbp_meg"),
+                                                                     dict) else {})
+        self.dbp_meg_form.changed.connect(self._check)
+        layout.addWidget(ui.group("Read by the DBP_MEG programs only: neuroimagym play does not "
+                                  "use these", self.dbp_meg_form))
         layout.addStretch(1)
         return page
 
@@ -1020,7 +1082,8 @@ class _RigWindow(QtWidgets.QDialog):
         self.size_pick.blockSignals(False)
 
     def _screen(self) -> dict[str, Any]:
-        """:raises ValueError: a fixation or a measurement half typed, named in the message."""
+        """:raises ValueError: a fixation, a measurement or a DBP_MEG number half typed, named
+        in the message."""
         geometry = self._geometry()
         return {"screen": {"size": self.size_pick.currentText().strip(),
                            "is_fullscreen": self.switches["is_fullscreen"].isChecked(),
@@ -1029,7 +1092,8 @@ class _RigWindow(QtWidgets.QDialog):
                            **({"geometry": geometry} if len(geometry) == len(_GEOMETRY_FIELDS)
                               else {})},
                 "has_audio": self.switches["has_audio"].isChecked(),
-                "data_root": self.data_root.text().strip(), **self._fixation_seconds()}
+                "data_root": self.data_root.text().strip(), **self._fixation_seconds(),
+                **({"dbp_meg": dbp_meg} if (dbp_meg := self.dbp_meg_form.get()) else {})}
 
     def _screen_problems(self) -> list[str]:
         missing = [label for key, (label, _tip) in _GEOMETRY_FIELDS.items()
@@ -1048,7 +1112,7 @@ class _RigWindow(QtWidgets.QDialog):
         self.controller_text = QtWidgets.QLabel()
         self.controller_text.setWordWrap(True)
         self.calibrate = ui.button("Calibrate controller...", self._calibrate)
-        self.calibrate.setToolTip("Open gamepad-calibration on the controller plugged in: measure "
+        self.calibrate.setToolTip("Open neuroimagym gamepad on the controller plugged in: measure "
                                   "each stick axis and check every control, and "
                                   "see what it sends.")
         look = ui.button("Look again", self._look_for_controller)
@@ -1061,14 +1125,16 @@ class _RigWindow(QtWidgets.QDialog):
         return page
 
     def _inputs_box(self, given: Any) -> QtWidgets.QGroupBox:
-        """One checkbox per kind of input device a rig can list; the keyboard on by default."""
+        """One checkbox per kind of input device a rig can list; the keyboard always ticked,
+        since every rig has it."""
         box = QtWidgets.QGroupBox("Input devices")
         column = QtWidgets.QVBoxLayout(box)
         given = given if isinstance(given, list) else []
         self.input_boxes: dict[str, QtWidgets.QCheckBox] = {}
         for name, cls in INPUT_DEVICE_CLASSES_BY_NAME.items():
             check = QtWidgets.QCheckBox(f"{name}: {(cls.__doc__ or '').splitlines()[0]}")
-            check.setChecked(name in given)
+            check.setChecked(name in given or name == Keyboard.name)
+            check.setEnabled(name != Keyboard.name)
             check.toggled.connect(lambda _on: self._check())
             self.input_boxes[name] = check
             column.addWidget(check)
@@ -1094,7 +1160,7 @@ class _RigWindow(QtWidgets.QDialog):
         self._check()
 
     def _calibrate(self) -> None:
-        """Run gamepad-calibration in its own window, on this rig's input devices; then look
+        """Run neuroimagym gamepad in its own window, on this rig's input devices; then look
         again, so the new calibration shows here."""
         command = [sys.executable, "-m", "humans.standalone.gamepad_calibration"]
         if os.path.isfile(self.path) and self.saved is not None:
@@ -1198,6 +1264,10 @@ class _RigWindow(QtWidgets.QDialog):
         layout.addWidget(ui.group("Codes sent to the recording", self.trigger_form))
         self.code_box = ui.group("Code values", self.code_form)
         layout.addWidget(self.code_box)
+        section = dict(section) if isinstance(section, dict) else {}
+        codes = {**asdict(Codes()), **section.pop("codes", {})}
+        self.input_code_box = self._input_codes_box(codes.pop("inputs"))
+        layout.addWidget(self.input_code_box)
         self.test_button = ui.button("Test: send the run start code", self._test_triggers)
         self.test_button.setToolTip("Open the trigger line as a run would and send the run start "
                                     "code once: check that your recording shows it.")
@@ -1208,12 +1278,70 @@ class _RigWindow(QtWidgets.QDialog):
         self.trigger_text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
         layout.addWidget(self.trigger_text)
         layout.addStretch(1)
-        section = dict(section) if isinstance(section, dict) else {}
-        codes = {**asdict(Codes()), **section.pop("codes", {})}
         self._set_sync(section.pop("sync", {}), codes["scanner_start"])
         self.code_form.set(codes)
         self.trigger_form.set({**trigger_defaults(), **section})
         return page
+
+    def _input_codes_box(self, given: Any) -> QtWidgets.QGroupBox:
+        box = QtWidgets.QGroupBox("Response buttons marked in the recording, one bit each")
+        layout = QtWidgets.QVBoxLayout(box)
+        hint = QtWidgets.QLabel("With frame codes off, each button below holds its own bit of "
+                                "the line for as long as it is pressed. A bit is 0 to 7, and "
+                                "none may be a code value's above.")
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        layout.addWidget(hint)
+        self.input_codes = QtWidgets.QTableWidget(0, 2)
+        self.input_codes.setHorizontalHeaderLabels(["button", "bit"])
+        self.input_codes.horizontalHeader().setSectionResizeMode(
+            QtWidgets.QHeaderView.ResizeMode.Stretch)
+        self.input_codes.verticalHeader().hide()
+        self.input_codes.setMaximumHeight(160)
+        for control, code in (given.items() if isinstance(given, dict) else ()):
+            self._add_input_code(str(control), int(code).bit_length() - 1)
+        add = ui.button("Add a button", self._add_input_code_row)
+        add.setToolTip("Add a row: choose the button, then its bit.")
+        remove = ui.button("Remove", self._remove_input_code)
+        remove.setToolTip("Remove the selected button.")
+        layout.addWidget(self.input_codes)
+        layout.addLayout(ui.row(add, remove))
+        return box
+
+    def _add_input_code(self, control: str | None = None, bit: int | None = None) -> None:
+        """A row: the button, among the participant's controls of the rig's devices, and its bit."""
+        checked = [n for n, b in self.input_boxes.items() if b.isChecked()]
+        controls = QtWidgets.QComboBox()
+        participant_controls = controls_of_input_devices(checked) - EXPERIMENTER_KEYS
+        controls.addItems(sorted(participant_controls | {control or ""} - {""}))
+        if control is not None:
+            controls.setCurrentText(control)
+        used = {self.input_codes.cellWidget(r, 1).value()
+                for r in range(self.input_codes.rowCount())}
+        spin = QtWidgets.QSpinBox()
+        spin.setRange(0, 7)
+        spin.setValue(bit if bit is not None else min(set(range(8)) - used, default=0))
+        row = self.input_codes.rowCount()
+        self.input_codes.insertRow(row)
+        self.input_codes.setCellWidget(row, 0, controls)
+        self.input_codes.setCellWidget(row, 1, spin)
+        controls.currentTextChanged.connect(lambda _text: self._triggers_edited())
+        spin.valueChanged.connect(lambda _value: self._triggers_edited())
+
+    def _add_input_code_row(self) -> None:
+        self._add_input_code()
+        self._triggers_edited()
+
+    def _remove_input_code(self) -> None:
+        if self.input_codes.currentRow() >= 0:
+            self.input_codes.removeRow(self.input_codes.currentRow())
+            self._triggers_edited()
+
+    def _input_code_values(self) -> dict[str, int]:
+        """Each button of the table and its code, the bit as a value."""
+        return {self.input_codes.cellWidget(r, 0).currentText():
+                1 << self.input_codes.cellWidget(r, 1).value()
+                for r in range(self.input_codes.rowCount())}
 
     def _apply_preset(self) -> None:
         if self.preset.currentIndex() < 0:
@@ -1234,7 +1362,7 @@ class _RigWindow(QtWidgets.QDialog):
     def _triggers(self) -> dict:
         """:raises ValueError: a number half typed, named in the message."""
         return triggers_section(self.sync_form.get(), self.trigger_form.get(),
-                                self.code_form.get())
+                                self.code_form.get(), self._input_code_values())
 
     def _triggers_problems(self) -> list[str]:
         if not self.has_triggers:
@@ -1268,7 +1396,7 @@ class _RigWindow(QtWidgets.QDialog):
 
     # -- step 5: rig measurement equipment ------------------------------------------------
 
-    def _measurement_page(self, section: Any) -> QtWidgets.QWidget:
+    def _measurement_page(self, section: Any, patch: Any, eyelink: Any) -> QtWidgets.QWidget:
         page, layout = self._page()
         self.measurement_form = ui.Form(RIG_MEASUREMENT_FIELDS)
         self.measurement_form.set_choices("input_device", _sound_inputs())
@@ -1276,6 +1404,18 @@ class _RigWindow(QtWidgets.QDialog):
         self.measurement_form.set({**rig_file.RIG_MEASUREMENT_DEFAULTS, **given})
         self.measurement_form.changed.connect(self._check)
         layout.addWidget(ui.group("This rig's equipment", self.measurement_form))
+        self.patch_form = ui.Form(PHOTODIODE_PATCH_FIELDS)
+        self.patch_form.set({**rig_file.PHOTODIODE_PATCH_DEFAULTS,
+                             **(patch if isinstance(patch, dict) else {})})
+        self.patch_form.changed.connect(self._check)
+        self.patch_box = ui.group("The square under the photodiode, in every run",
+                                  self.patch_form)
+        layout.addWidget(self.patch_box)
+        self.eyelink_form = ui.Form(EYELINK_FIELDS)
+        self.eyelink_form.set(eyelink if isinstance(eyelink, dict) else {})
+        self.eyelink_form.changed.connect(self._check)
+        layout.addWidget(ui.group("EyeLink eye tracker: read by the eye-tracking programs, not "
+                                  "by neuroimagym play", self.eyelink_form))
         self.plan = QtWidgets.QLabel()
         self.plan.setObjectName("report")
         self.plan.setWordWrap(True)
@@ -1291,9 +1431,25 @@ class _RigWindow(QtWidgets.QDialog):
         values = self.measurement_form.get()
         return {k: v for k, v in values.items() if v != rig_file.RIG_MEASUREMENT_DEFAULTS.get(k)}
 
+    def _photodiode_patch(self) -> dict | None:
+        """The square form as the file's ``"photodiode_patch"``; ``None`` for a rig whose
+        photodiode is not read.
+
+        :raises ValueError: a number half typed, named in the message.
+        """
+        if self._value(self.measurement_form, "photodiode") == "none":
+            return None
+        return self.patch_form.get()
+
+    def _eyelink(self) -> dict | None:
+        """The EyeLink form as the file's ``"eyelink"``; ``None`` when blank."""
+        return self.eyelink_form.get() or None
+
     def _measurement_problems(self) -> list[str]:
         try:
-            return rig_file.problems({"rig_measurement": self._rig_measurement()})
+            return rig_file.problems({"rig_measurement": self._rig_measurement(),
+                                      "photodiode_patch": self._photodiode_patch(),
+                                      "eyelink": self._eyelink()})
         except ValueError as exc:
             return [str(exc)]
 
@@ -1377,7 +1533,7 @@ class _RigWindow(QtWidgets.QDialog):
         try:
             rig_file.save(rig, self.path)
         except OSError as exc:
-            QtWidgets.QMessageBox.critical(self, "rig-setup", f"Could not save: {exc}")
+            QtWidgets.QMessageBox.critical(self, "neuroimagym rig", f"Could not save: {exc}")
             return
         self.saved = rig
         self._refresh_saved()
@@ -1421,6 +1577,12 @@ class _RigWindow(QtWidgets.QDialog):
         equipment = self._rig_measurement()
         if equipment:
             out["rig_measurement"] = equipment
+        patch = self._photodiode_patch()
+        if patch is not None:
+            out["photodiode_patch"] = patch
+        eyelink = self._eyelink()
+        if eyelink is not None:
+            out["eyelink"] = eyelink
         return {**out, **self._kept}
 
     def accept(self) -> None:
@@ -1430,7 +1592,7 @@ class _RigWindow(QtWidgets.QDialog):
         """Close, after asking when there are changes not saved."""
         if self._current() != (self.saved if self.saved is not None else self._opened):
             answer = QtWidgets.QMessageBox.question(
-                self, "rig-setup", "Close without saving your changes to the rig file?")
+                self, "neuroimagym rig", "Close without saving your changes to the rig file?")
             if answer != QtWidgets.QMessageBox.StandardButton.Yes:
                 return
         super().reject()
@@ -1463,7 +1625,7 @@ class _RigChooser(QtWidgets.QDialog):
         super().__init__()
         #: the rig file to open: the one picked, or a new one (not on disk until its Save)
         self.chosen = ""
-        self.setWindowTitle("rig-setup: pick a rig")
+        self.setWindowTitle("neuroimagym rig: pick a rig")
         self.setMinimumWidth(680)
         layout = QtWidgets.QVBoxLayout(self)
         intro = QtWidgets.QLabel(_CHOOSER_INTRO)
@@ -1580,6 +1742,6 @@ def edit_rigs(rig_path: str | None) -> None:
 def _edit(path: str) -> None:
     """The rig window on ``path``; says on the console what became of the file."""
     if fill_rig(rig_file.draft(path), path) is None:
-        print(f"rig-setup: {path} not saved", file=sys.stderr)
+        print(f"neuroimagym rig: {path} not saved", file=sys.stderr)
         return
     print(f"saved: {path} ({time.strftime('%H:%M')})")

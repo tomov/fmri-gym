@@ -18,8 +18,10 @@ import sys
 import time
 from dataclasses import dataclass
 from importlib import metadata
+from pathlib import Path
 
 from ..inputs import controls_of_input_devices
+from ..save.provenance import DISTRIBUTION_NAME
 from .curriculum import Curriculum
 from .phases import GamePhase, HintSettings, MenuSettings, Message, Phase, Survey
 from .rig import RigConfig
@@ -27,10 +29,7 @@ from .rig import RigConfig
 
 @dataclass(frozen=True, slots=True)
 class RunConfig:
-    """One run: its curriculum, its rig, and who, which run, for how long.
-
-    Campaign startup is opt-in; existing run callers keep their previous defaults.
-    """
+    """One run: its curriculum, its rig, and who, which run, for how long."""
 
     #: what is played
     curriculum: Curriculum
@@ -53,9 +52,9 @@ class RunConfig:
     dummy_trigger: bool
     #: do not build, reset and close each game once before the window.
     skip_load_games: bool
-
-    #: explicitly start new episodes in campaign-enabled phases.
-    new_campaign: bool = False
+    #: a calibration file per controller to read it through; a controller with none is read
+    #: through its newest.
+    calibration_files: tuple[Path, ...]
 
     @classmethod
     def from_args(cls, args: argparse.Namespace, curriculum: Curriculum,
@@ -68,8 +67,8 @@ class RunConfig:
         """
         return cls(curriculum=curriculum, rig=rig, subject=args.subject, ses=args.ses,
                    run=args.run, duration=args.duration, resume=args.resume, loop=args.loop,
-                   dummy_trigger=args.dummy_trigger,
-                   skip_load_games=args.skip_load_games, new_campaign=args.new_campaign)
+                   dummy_trigger=args.dummy_trigger, skip_load_games=args.skip_load_games,
+                   calibration_files=tuple(args.calibration))
 
     def problems(self, *, load_games: bool = False) -> list[str]:
         """What keeps this curriculum from being played on this rig, which neither shows alone.
@@ -87,20 +86,9 @@ class RunConfig:
             a duration the fixations fill, and, with ``load_games``, per game that
             cannot start.
         """
-        return (self._campaign_problems() + self._scanner_key_problems()
+        return (self._scanner_key_problems()
                 + self._curriculum_requires_controls_missing_from_rig()
                 + self._duration_problems() + (self._game_problems() if load_games else []))
-
-    def _campaign_problems(self) -> list[str]:
-        campaigns = [phase for phase in self.curriculum.phases
-                     if isinstance(phase, GamePhase) and phase.continue_campaign]
-        if self.new_campaign and self.resume:
-            return ["--new-campaign and --resume cannot be combined"]
-        if self.new_campaign and not campaigns:
-            return ["--new-campaign requires a game phase with continue_campaign: true"]
-        if campaigns and self.loop:
-            return ["campaign-enabled curricula cannot use --loop"]
-        return []
 
     def _game_problems(self) -> list[str]:
         """Build, reset and close each distinct game once; the ones that cannot start.
@@ -171,7 +159,7 @@ def _install_hint(error: Exception, backend: str) -> str:
     """How to install what ``error`` found missing: an extra, by name when ``backend`` is one."""
     if not isinstance(error, ModuleNotFoundError):
         return ""
-    extras = metadata.metadata("fmri-gym").get_all("Provides-Extra")
+    extras = metadata.metadata(DISTRIBUTION_NAME).get_all("Provides-Extra")
     extra = backend if backend in extras else f"<one of: {', '.join(extras)}>"
     return (f". Sync its extra together with every other game's, since a sync uninstalls the "
             f"extras it does not name: uv sync --extra {extra} --extra ...")

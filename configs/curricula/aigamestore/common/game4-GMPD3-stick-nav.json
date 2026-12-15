@@ -8,10 +8,6 @@
       "",
       "![controls](images/controls/aigamestore/game4-GMPD3-stick-nav.png)",
       "",
-      "Controls:",
-      "   A or stick up   thrust / fly",
-      "   hold Y          show the controls",
-      "",
       "Press A to start."
     ]
   },
@@ -25,6 +21,6 @@
     ]
   },
   "hud": {"show_score": false, "show_time_remaining": false},
-  "mode": "episode", "n_episodes": 10, "duration": 300.0,
+  "mode": "duration", "duration": 3600.0,
   "fps": 30, "frame_skip": 2
 }

@@ -1,0 +1,23 @@
+# Changelog
+
+## 0.2.0 (2026-11-28)
+
+**The project is NeuroimaGym.** The package, the command and the repository are `neuroimagym`. The command also answers to `nigym`.
+
+One command replaces the seven commands of the versions before 0.2.0:
+
+| before 0.2.0 | 0.2.0 |
+|---|---|
+| `fmri-play` | `nigym play` |
+| `rig-setup` | `nigym rig` |
+| `gamepad-calibration` | `nigym gamepad` |
+| `fmri-ses` | `nigym next-session` |
+| `session-logger` | `nigym record` |
+| `bids-from-logs` | `nigym parse-logs` |
+| `# fmri-gym session:` at the top of a session script | `# neuroimagym session:` |
+| calibrations in `~/.config/fmri-gym/pads/` | `~/.config/neuroimagym/pads/` (a run still reads the old folder, and says so) |
+
+- The session editor is gone. Write a session script by hand, from the examples in `configs/examples/sessions/`. [Session launchers](docs/sessions/launchers.md) lists the compatible launchers.
+- The documentation is a website, built from `docs/` with mkdocs. `./build_docs.sh` builds the HTML and PDF versions.
+- A record names its version `neuroimagym`. A record of a version before 0.2.0 still reads.
+- After `git pull`, run `uv sync` with your extras.

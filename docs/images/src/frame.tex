@@ -1,0 +1,57 @@
+% What is stamped when, around a few frames of a fixed-rate block (one step per refresh here).
+% Shown on docs/data/timing.md.
+\documentclass[tikz,border=0pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \def\T{3}      % one refresh
+  \def\light{0.7} % flip to light
+  \def\sound{1.5} % flip to sound
+  % the rows
+  \foreach \y/\name in {4.8/environment, 3.8/screen, 2.75/light, 1.6/codes, 0.7/sound, -0.3/input} {
+    \node[anchor=east, font=\small\bfseries] at (-0.3, \y) {\name};
+  }
+  % vertical blanks
+  \foreach \i in {1,...,4} {
+    \draw[black!30, dashed] ({\i*\T}, -0.9) -- ({\i*\T}, 5.35);
+  }
+  \node[font=\scriptsize, text=black!60, anchor=north] at (\T, -0.9) {a vertical blank: the flip};
+  \draw[brace] (\T, 5.45) -- (2*\T, 5.45) node[midway, above=2pt, font=\scriptsize, text=black!70] {one refresh};
+
+  % environment: each step is computed during the refresh before it is shown
+  \foreach \i/\k in {0/k, 1/k+1, 2/k+2, 3/k+3} {
+    \draw[step=written!12] ({\i*\T+0.25}, 4.6) rectangle ({\i*\T+1.45}, 5.0) node[midway, font=\scriptsize] {step $\k$};
+  }
+  % screen: each frame from its flip to the next
+  \draw[step=played!6] (0, 3.6) rectangle (\T, 4.0) node[midway, font=\scriptsize] {frame $k-1$};
+  \foreach \i/\k in {1/k, 2/k+1, 3/k+2} {
+    \draw[step=played!14] ({\i*\T}, 3.6) rectangle ({\i*\T+\T}, 4.0) node[midway, font=\scriptsize] {frame $\k$};
+  }
+  \draw[->, black!55] (1.45, 4.6) to[out=-60, in=150] (\T-0.05, 4.02);
+  \node[font=\scriptsize, text=black!70, anchor=west, align=left] at (\T+0.08, 4.28) {flip\_time};
+
+  % light: the photodiode square, lit on every other frame
+  \draw[draw=recorded, line width=0.9pt] (0, 2.55) -- (\T+\light, 2.55) -- (\T+\light, 2.95) -- (2*\T+\light, 2.95)
+    -- (2*\T+\light, 2.55) -- (3*\T+\light, 2.55) -- (3*\T+\light, 2.95) -- (12, 2.95);
+  \draw[brace, decoration={mirror}] (\T, 2.45) -- (\T+\light, 2.45)
+    node[midway, below=2pt, font=\scriptsize, text=black!70] {flip\_to\_photon};
+
+  % codes: a frame's code on its flip
+  \foreach \i in {1,2,3} {\draw[acquisition, line width=1.4pt] ({\i*\T}, 1.3) -- ({\i*\T}, 1.7);}
+  \node[font=\scriptsize, text=acquisition, anchor=west] at (\T+0.1, 1.6) {the code of frame $k$};
+
+  % sound: each frame's chunk, a set delay after its flip
+  \draw[recorded, fill=recorded!8] (\T+\sound, 0.5) rectangle (2*\T+\sound, 0.9) node[midway, font=\scriptsize] {sound of frame $k$};
+  \draw[recorded, fill=recorded!4] (2*\T+\sound, 0.5) rectangle (12, 0.9);
+  \draw[brace, decoration={mirror}] (\T, 0.4) -- (\T+\sound, 0.4)
+    node[midway, below=2pt, font=\scriptsize, text=black!70] {the audio delay};
+
+  % input: a press, read at the next read, given to the next step that is computed
+  \fill[fill=played] (4.1, -0.3) circle (2.4pt);
+  \node[font=\scriptsize, text=played, anchor=north, align=center] at (4.1, -0.42) {press\\[-2pt] (the recording's time)};
+  \draw[->, draw=played, line width=0.7pt] (4.2, -0.3) -- (2*\T-0.05, -0.3);
+  \node[font=\scriptsize, text=played, anchor=north, align=center] at (2*\T+0.35, -0.42) {read by the run\\[-2pt] (its time)};
+  \draw[->, draw=played, line width=0.7pt] (2*\T+0.05, -0.2) to[out=60, in=-110] (2*\T+0.55, 4.55);
+  \node[font=\scriptsize, text=played, anchor=west] at (2*\T+0.75, 1.1) {given to step $k+2$};
+\end{tikzpicture}
+\end{document}

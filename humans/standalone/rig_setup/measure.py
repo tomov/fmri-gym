@@ -58,12 +58,13 @@ import pygame
 from gymnasium import spaces
 
 from ...config import rig as rig_file
-from ...inputs import (CONTROLLER_CLASSES_BY_NAME, QUIT, ControlNames, Controller, Edge,
-                      InputDevice, InputDevices, open_input_devices)
+from ...inputs import (CONTROLLER_CLASSES_BY_NAME, QUIT, QUIT_KEYS, START_KEY, CalibrationError,
+                      Controller, Edge, InputDevice, InputDevices, is_quit_request,
+                      open_input_devices)
 from ...inputs.keyboard import KEYCODES
 from ...outputs.audio import Audio
-from ...outputs.display import Display, check_monitor, is_locked, quit_like_esc
-from ...run import EXPERIMENTER_KEY, _wait_for_control, _wait_for_duration, read_input_events
+from ...outputs.display import Display, PhotodiodePatch, check_monitor, is_locked, quit_like_esc
+from ...run import _wait_for_control, _wait_for_duration, read_input_events
 from ...save.bids import next_session, run_output
 from ...sync.triggers import HID_DEVICES, LIFECYCLE_EVENTS, Codes, TriggerError, Triggers
 from ..gamepad_calibration import calibrate, cue_order
@@ -216,8 +217,8 @@ class RigMeasurement:
 
 def take_measurements(rig_measurement: RigMeasurement) -> None:
     """The start screen, each measurement it takes and its verdict, every verdict; then close
-    the devices. A measurement it does not take is recorded as not run. ESC or Ctrl+C stops the
-    measurements, and what they measured stays recorded."""
+    the devices. A measurement it does not take is recorded as not run. The quit keys or Ctrl+C
+    stop the measurements, and what they measured stays recorded."""
     previous_handler = signal.signal(signal.SIGINT, quit_like_esc)
     try:
         _start_screen(rig_measurement)
@@ -243,7 +244,7 @@ def _start_screen(rig_measurement: RigMeasurement) -> None:
     """Say what this is and what to have ready for the measurements it takes; wait for the
     experimenter's key.
 
-    :raises KeyboardInterrupt: on ESC or window close.
+    :raises KeyboardInterrupt: on the quit keys or window close.
     """
     rig, measurement_names = rig_measurement.rig, rig_measurement.measurement_names
     ready = []
@@ -259,14 +260,15 @@ def _start_screen(rig_measurement: RigMeasurement) -> None:
     rig_measurement.display.draw_text(
         f"Rig measurement ({rig_measurement.settings.about}) of {rig.path}\n"
         "This is a rig measurement, not a scanner run: no participant plays.\n\n"
-        + "\n".join(ready) + f"\n\nPress {EXPERIMENTER_KEY} to start, ESC to stop.")
-    _wait_for_control(rig_measurement.inputs, rig_measurement.display, EXPERIMENTER_KEY)
+        + "\n".join(ready) + f"\n\nPress {START_KEY} to start, {QUIT_KEYS} to stop.")
+    _wait_for_control(rig_measurement.inputs, rig_measurement.display, START_KEY,
+                      None)
 
 
 def _measure(rig_measurement: RigMeasurement, name: str, measure: Callable[..., None]) -> None:
     """Take one measurement: record its tests' verdicts, save its arrays, show the verdicts.
 
-    :raises KeyboardInterrupt: on ESC or window close; the measurement is recorded first,
+    :raises KeyboardInterrupt: on the quit keys or window close; the measurement is recorded first,
         with what it measured.
     """
     onset = rig_measurement.now()
@@ -290,7 +292,7 @@ def _measure(rig_measurement: RigMeasurement, name: str, measure: Callable[..., 
     lines = [f"{t}: {v.status.upper()}" + (f"\n  {v.why[:160]}" if v.why else "")
              for t, v in tests.items()]
     rig_measurement.display.draw_text("Rig measurement\n\n" + "\n".join(lines))
-    _wait_for_duration(rig_measurement.inputs, rig_measurement.display, _VERDICT_S)
+    _wait_for_duration(rig_measurement.inputs, rig_measurement.display, _VERDICT_S, None)
 
 
 def _leave_out(rig_measurement: RigMeasurement, name: str) -> None:
@@ -312,7 +314,7 @@ def _summary_screen(rig_measurement: RigMeasurement) -> None:
     head = (f"Rig measurement done: {len(failed)} test(s) failed, listed in the report"
             if failed else "Rig measurement done: every test passed")
     rig_measurement.display.draw_text(head + "\n\n" + "\n".join(lines))
-    _wait_for_duration(rig_measurement.inputs, rig_measurement.display, _SUMMARY_S)
+    _wait_for_duration(rig_measurement.inputs, rig_measurement.display, _SUMMARY_S, None)
 
 
 def _title(rig_measurement: RigMeasurement, text: str) -> None:
@@ -329,7 +331,7 @@ def _measure_display(rig_measurement: RigMeasurement, summary: dict, arrays: dic
            f"display\n\n{info['refresh_rate']} Hz, vsync {info['vsync']}: timing {n} "
                   f"flips (about {n / (info['refresh_rate'] or 60):.0f} s)\nthe screen "
                   "flickers grey meanwhile")
-    _wait_for_duration(rig_measurement.inputs, rig_measurement.display, _VERDICT_S)
+    _wait_for_duration(rig_measurement.inputs, rig_measurement.display, _VERDICT_S, None)
     stats = rig_measurement.display.measure_flips(n)
     arrays["intervals_ms"] = np.asarray(stats.pop("intervals_ms"))
     locked = is_locked(info, stats)
@@ -353,7 +355,7 @@ def _measure_triggers(rig_measurement: RigMeasurement, summary: dict, arrays: di
     pulses = t.sync.mode == "wait"
     if not (t.enabled or pulses):
         tests["triggers"] = Verdict("not run", "this rig sends no codes and waits for no "
-                                               "scanner (rig-setup, Triggers step)")
+                                               "scanner (neuroimagym rig, Triggers step)")
         return
     if t.enabled:
         def on_send(label: str, value: int, number: int, total: int) -> None:
@@ -367,7 +369,7 @@ def _measure_triggers(rig_measurement: RigMeasurement, summary: dict, arrays: di
         _title(rig_measurement, f"triggers\n\nsent {summary['sent']['n']} codes on {t.active}\n"
                       + ("all read back from the network" if readback
                          else "check each in the recording: every line alone, then every code"))
-        _wait_for_duration(rig_measurement.inputs, rig_measurement.display, _VERDICT_S)
+        _wait_for_duration(rig_measurement.inputs, rig_measurement.display, _VERDICT_S, None)
     if pulses:
         _count_pulses(rig_measurement, summary, arrays)
     tests["triggers"] = _PASS
@@ -395,7 +397,7 @@ def _count_pulses(rig_measurement: RigMeasurement, summary: dict, arrays: dict) 
 
 
 class _Skipped(Exception):
-    """ESC during the controls prompts: the keys left are skipped."""
+    """The quit keys during the controls prompts: the keys left are skipped."""
 
 
 #: Devices the kernel files as keyboards that no one presses: power keys, lid, video, sound.
@@ -430,11 +432,11 @@ def input_devices() -> list[str]:
 
 def _round_trip(inputs: InputDevice, name: str) -> bool:
     """A synthetic press of the keyboard key ``name`` comes back from ``inputs`` as ``name``."""
-    read_input_events(inputs)
+    read_input_events(inputs, None)
     for kind in (pygame.KEYDOWN, pygame.KEYUP):
         pygame.event.post(pygame.event.Event(kind, key=KEYCODES[name], mod=0, unicode="",
                                              scancode=0))
-    return (name, Edge.DOWN) in read_input_events(inputs)
+    return (name, Edge.DOWN) in read_input_events(inputs, None)
 
 
 def _controllers(inputs: InputDevices) -> list[Controller]:
@@ -455,7 +457,8 @@ def _measure_controls(rig_measurement: RigMeasurement, summary: dict, arrays: di
     controllers = _controllers(rig_measurement.inputs)
     if not controllers and not rig.response_keys:
         tests["controls"] = Verdict("not run", "this rig lists no controller and types no "
-                                               "response keys (rig-setup, Response devices step)")
+                                               "response keys (neuroimagym rig, Response devices "
+                                               "step)")
         return
     summary["devices"] = input_devices()
     summary["inputs"] = rig_measurement.inputs.status()
@@ -498,7 +501,11 @@ def _calibrate(rig_measurement: RigMeasurement, device: Controller) -> dict[str,
     if not device.AXIS_NAMES:
         return {"present": True, "device": device.device_name, "measured": False, "why": "",
                 "note": "it has no stick"}
-    result = calibrate(device, rig_measurement.display.screen, pygame.display.flip)
+    try:
+        result = calibrate(device, rig_measurement.display.screen, pygame.display.flip)
+    except CalibrationError as exc:
+        return {"present": True, "device": device.device_name, "measured": False,
+                "why": f"refused, nothing written: {exc}"}
     if result is None:
         return {"present": True, "device": device.device_name, "measured": False,
                 "why": "stopped before it finished; nothing written"}
@@ -508,7 +515,7 @@ def _calibrate(rig_measurement: RigMeasurement, device: Controller) -> dict[str,
 
 def _key_problem(name: str, result: dict | None) -> str:
     if result is None:
-        return f"{name}: skipped (ESC)"
+        return f"{name}: skipped ({QUIT_KEYS})"
     got = f" (got {', '.join(result['strays'])})" if result["strays"] else ""
     return f"{name}: never pressed{got}"
 
@@ -518,13 +525,13 @@ def _prompt(rig_measurement: RigMeasurement, name: str, label: str, keys: dict, 
             ignore: str | None) -> dict[str, Any]:
     """Ask for ``name`` on screen; wait for it, noting any other key that comes instead.
 
-    :raises _Skipped: on ESC.
+    :raises _Skipped: on the quit keys.
     """
     marks = "   ".join(f"{k}{' ok' if done.get(k, {}).get('pressed') else ''}" for k in keys)
     _title(rig_measurement, f"controls\n\nPress  {name}"
                   f"{f'  ({label})' if label and label != name else ''}\n\n{marks}"
-                  "\n\n(ESC: skip the rest; they fail)")
-    read_input_events(rig_measurement.inputs)           # what was pressed before the prompt
+                  f"\n\n({QUIT_KEYS}: skip the rest; they fail)")
+    read_input_events(rig_measurement.inputs, None)           # what was pressed before the prompt
     start = time.perf_counter()
     strays: list[str] = []
     while time.perf_counter() - start < timeout:
@@ -547,11 +554,11 @@ def _key_events(inputs: InputDevice, ignore: str | None) -> list[tuple[bool, str
     """Presses and releases since the last call, in order: ``(down, name)``; the
     scanner's key left out.
 
-    :raises _Skipped: on ESC or window close.
+    :raises _Skipped: on the quit keys or window close.
     """
     out = []
-    for name, edge in read_input_events(inputs):
-        if name in (QUIT, ControlNames.K_ESCAPE) and edge is Edge.DOWN:
+    for name, edge in read_input_events(inputs, None):
+        if name == QUIT and edge is Edge.DOWN:
             raise _Skipped
         if name == ignore:
             continue
@@ -576,9 +583,14 @@ def _held(inputs: InputDevice, name: str, pressed: float, pending: list[tuple[bo
 # -- photodiode and audio --------------------------------------------------------
 
 
+#: Where a rig with no photodiode flashes: the flashes time its sound, and no diode reads them.
+_FLASHES_WITHOUT_PHOTODIODE = PhotodiodePatch(**rig_file.PHOTODIODE_PATCH_DEFAULTS)
+
+
 def _measure_photodiode(rig_measurement: RigMeasurement, summary: dict, arrays: dict,
                         tests: dict) -> None:
     rig = rig_measurement.rig.rig_measurement
+    patch = rig_measurement.rig.photodiode_patch or _FLASHES_WITHOUT_PHOTODIODE
     settings = rig_measurement.settings
     readout = rig.photodiode
     clicks = rig_measurement.audio.enabled
@@ -587,9 +599,9 @@ def _measure_photodiode(rig_measurement: RigMeasurement, summary: dict, arrays: 
                                  "the rig plays no game audio (its \"has_audio\": false)")
     summary.update(display=rig_measurement.display.describe(), readout=readout, mic=rig.has_mic,
                    n=settings.flashes, on_ms=settings.flash_on_ms,
-                   gap_ms=list(settings.flash_gap_ms), corner=rig.corner, patch_px=rig.patch_px)
+                   gap_ms=list(settings.flash_gap_ms), corner=patch.corner, patch_px=patch.size_px)
     if readout == "none":
-        tests["photodiode"] = Verdict("not run", "the rig has no photodiode (rig-setup, "
+        tests["photodiode"] = Verdict("not run", "the rig has no photodiode (neuroimagym rig, "
                                                  "Rig measurement equipment step)")
         if not clicks:
             return
@@ -684,7 +696,7 @@ def _play_pattern(rig_measurement: RigMeasurement, fps: float,
 
     :return: each step's flip time, its frame code (0: none; ``None`` when the rig sends
         no codes), and how many times the pacing dropped a debt of over a frame.
-    :raises KeyboardInterrupt: on ESC or window close.
+    :raises KeyboardInterrupt: on the quit keys or window close.
     """
     display, triggers = rig_measurement.display, rig_measurement.triggers
     env = TestPattern(caption=f"Rig measurement: frames at {fps:g} fps"
@@ -699,7 +711,7 @@ def _play_pattern(rig_measurement: RigMeasurement, fps: float,
     pacing_resets = 0
     try:
         while time.perf_counter() < end:
-            _wait_for_duration(rig_measurement.inputs, display, math.inf, until=next_t)
+            _wait_for_duration(rig_measurement.inputs, display, math.inf, None, until=next_t)
             next_t += dt
             env.step(0)
             display.call_on_flip(triggers.frame)
@@ -904,8 +916,8 @@ def lsl_probe(timeout: float = 3.0) -> str:
         import pylsl
     except ImportError:
         return "pylsl not installed (pip install pylsl)"
-    source = f"fmri_gym_check_{os.getpid()}"
-    outlet = pylsl.StreamOutlet(pylsl.StreamInfo("fmri_gym_check", "Markers", 1, 0,
+    source = f"neuroimagym_check_{os.getpid()}"
+    outlet = pylsl.StreamOutlet(pylsl.StreamInfo("neuroimagym_check", "Markers", 1, 0,
                                                  "int32", source))
     inlet = _lsl_inlet(source, timeout)
     if inlet is None:
@@ -942,13 +954,12 @@ def discover() -> dict[str, Any]:
 def _pulses(key: str) -> list[float]:
     """Drain events; the arrival times of ``key`` presses.
 
-    :raises KeyboardInterrupt: on ESC or window close.
+    :raises KeyboardInterrupt: on the quit keys or window close.
     """
     now = time.perf_counter()
     times = []
     for event in pygame.event.get():
-        if event.type == pygame.QUIT or (
-                event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE):
+        if is_quit_request(event):
             raise KeyboardInterrupt
         if event.type == pygame.KEYDOWN and event.key == KEYCODES[key]:
             times.append(now)

@@ -7,7 +7,6 @@ file read alike. The widgets the windows share are :mod:`.widgets`.
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass
 from typing import Any, Sequence
@@ -97,24 +96,3 @@ def field_values(fields: Sequence[Field], raw: dict[str, Any]) -> dict[str, Any]
             continue
         out[f.key] = value
     return out
-
-
-def parse_action(text: str) -> Any:
-    """``"2"`` -> 2, ``"[1,0,0]"`` -> list, anything else -> the string itself."""
-    text = text.strip()
-    try:
-        return json.loads(text)
-    except ValueError:
-        return text
-
-
-def format_action(action: Any) -> str:
-    """The inverse of :func:`parse_action`.
-
-    A string is shown bare only if it reads back as itself: the action ``"1"``
-    is shown quoted, or it would come back as the int 1 and rebind the key.
-    """
-    if isinstance(action, str) and parse_action(action) == action:
-        return action
-    return json.dumps(action)
-

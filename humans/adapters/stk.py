@@ -2,19 +2,22 @@
 
 The backend is ``stk``; the package it drives is ``stk_gym``, the client half of
 ``supertuxkart-gym`` (don't confuse the two). That is SuperTuxKart with a
-``--gym`` server built in, stepped over a pipe. It is chosen over ``pystk2`` (the
-``supertuxkart`` backend) for the current engine, tracks and physics, and because
-the same env object is what models train against.
+``--gym`` server built in, stepped over a pipe: the current engine, tracks and
+physics, and the same env object models train against.
 
 Why this shape: with ``render_mode="rgb_array"`` the game renders into a window
 that is created hidden (never mapped, so it neither steals focus nor gets resized
 by the window manager) and every ``step`` brings the frame back, HUD included, at
-the requested ``screensize``; ``display.py`` scales it to the screen. With
-``action_mode="keys"`` the env's action *is* the set of keys held -- a
-``MultiBinary(8)`` over left, right, up, down, nitro, skid, fire, rescue, the
-indices a phase's ``keys`` name -- and the game's own player controller turns
-it into controls, so steering ramps and skids latch exactly as they do for a
-keyboard. The participant and a model are therefore in front of the same env.
+the requested ``screensize``; ``display.py`` scales it to the screen. The phase's
+``action_mode`` is the env's, which every phase states. With ``"keys"`` the env's action *is*
+the set of keys held -- a ``MultiBinary(8)`` over left, right, up, down, nitro,
+skid, fire, rescue, the indices a phase's ``controls`` name -- and the game's own
+player controller turns it into controls, so steering ramps and skids latch
+exactly as they do for a keyboard. With ``"continuous_full"`` it is a ``Box(7)``
+of the controls themselves: 0 steer (-1 left .. 1 right), 1 accelerate (0..1),
+then brake, nitro, skid, fire and rescue, each on above 0.5; the env, not the
+game's player controller, sets them. The participant and a model
+are therefore in front of the same env.
 
 Replay: a run reproduces bit for bit from a fresh launch, but a restart of the
 race in the same process leaves the physics world a little off a fresh one
@@ -30,18 +33,15 @@ fresh launch and the whole episode played again, about 6 s plus a third of
 the time already played -- minutes of a frozen screen, charged to the block,
 after a long race. :func:`humans.save.bids.last_position` refuses to carry one on.
 
-Timing: the game is lock-stepped, one ``step`` per fmri-gym frame, so
+Timing: the game is lock-stepped, one ``step`` per neuroimagym frame, so
 ``fps`` here must equal the game's physics rate divided by ``frame_skip``
 (120 / 2 = 60 by default); ``_make`` refuses a config where they disagree.
 Measured on an Intel Arc laptop at 640x360 with four karts: 2.5 ms per step
 mean, 2.9 ms p95 -- well inside 16.7 ms.
 
-Needs a real OpenGL display (the frame is the game's own rendering) and the
-game itself, which ``pip install supertuxkart-gym`` brings: the wheel fetches a
-prebuilt binary and a trimmed asset pack once, for its own version.
-``STK_ENV_BIN`` overrides that binary.
-Not supported: the pystk2 backend's ``num_kart`` spelling (it is ``num_karts``
-here, the game's), and a different track per episode (one process, one track):
+Needs a real OpenGL display (the frame is the game's own rendering) and
+``pip install supertuxkart-gym``, which brings the game itself.
+Not supported: a different track per episode (one process, one track):
 a curriculum that wants several tracks uses one game phase per track. Arenas
 and soccer fields need game modes this adapter never sets.
 """
@@ -62,13 +62,17 @@ class STKAdapter(EnvAdapter):
     def _make(self, spec: dict) -> gym.Env:
         import stk_gym
 
+        if spec.get("action_mode") not in stk_gym.ACTION_MODES:
+            raise ValueError(f"action_mode: expected one of {list(stk_gym.ACTION_MODES)}, got "
+                             f"{spec.get('action_mode')!r}")
+
         env = stk_gym.StkEnv(
             track=spec.get("track", "hacienda"),
             laps=spec.get("laps"),
             num_karts=spec.get("num_karts"),
             difficulty=spec.get("difficulty"),
             obs_mode="vector",
-            action_mode="keys",
+            action_mode=spec["action_mode"],
             render_mode="rgb_array",
             frame_skip=int(spec.get("frame_skip", 2)),
             screensize=spec.get("screensize", "640x360"),

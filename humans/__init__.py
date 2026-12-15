@@ -1,4 +1,5 @@
-"""fmri-gym: one fMRI experiment framework for any Gymnasium-compatible game.
+"""neuroimagym: one experiment framework for any Gymnasium-compatible game, in fMRI, MEG, EEG
+and behavioural sessions.
 
 The experiment loop is engine-agnostic; each game engine is a small EnvAdapter
 that wraps the underlying environment for one game block.

@@ -12,7 +12,7 @@ The checks per backend, each on the configs that stand for it (``tests/backends.
    the engine makes any, the savestates where the stride says.
 3. **replays** -- that log, rebuilt in a second process under another hash
    seed, matches bit for bit (``tests/verify_replay.py``).
-4. **runs** -- the real ``fmri-play`` loop plays the config headless, with a
+4. **runs** -- the real ``neuroimagym play`` loop plays the config headless, with a
    key script at the keyboard, and leaves a run folder a subject's would look
    like (``tests/headless.py``). The run is tapped (``tests/tap.py``) and held
    against its own log: every logged frame is the frame on screen when it was
@@ -45,9 +45,10 @@ import numpy as np
 import pytest
 
 from humans.adapters import get_adapter
+from humans.inputs import QUIT, ControlNames
 from humans.save.logging import (
-    AUDIO_FILENAME, EVENTS_FILENAME, FRAMES_FILENAME, _json_default, read_audio, read_events,
-    read_frames,
+    AUDIO_FILENAME, FRAMES_FILENAME, GAME_EVENTS_FILENAME, RUN_EVENTS_FILENAME, _json_default,
+    read_audio, read_events, read_frames, read_lines,
 )
 from tests import tap, verify_replay
 from tests.backends import BACKENDS, REPO, game_phases
@@ -79,7 +80,7 @@ def test_playable(game_phase):
     try:
         adapter.reset(seed)
         _check_frame(adapter.render())
-        pool = [adapter.keymap.resolve(combo) for combo in adapter.keymap.combos]
+        pool = [adapter.keymap.resolve(combo, {}) for combo in adapter.keymap.combos]
         assert pool, f"{path}: the phase's keys resolve to no action"
         terminated = truncated = False
         for _ in range(STEPS):
@@ -123,7 +124,7 @@ class Recording:
 
 @pytest.fixture
 def recorded(smoke_config, plan, tmp_path_factory, request) -> Recording:
-    cache = request.config.fmri_recordings
+    cache = request.config.suite_recordings
     if smoke_config.path not in cache:
         outdir = tmp_path_factory.mktemp(f"rec-{Path(smoke_config.path).stem}")
         phase = game_phases(REPO / smoke_config.path)[0]
@@ -204,7 +205,7 @@ def test_replays_bit_exact(recorded):
 
 @dataclass
 class Session:
-    """One smoke config's first game phase, played through ``fmri-play`` by a key script."""
+    """One smoke config's first game phase, played through ``neuroimagym play`` by a key script."""
 
     backend: str
     config: Path
@@ -232,8 +233,6 @@ def _headless(config: Path, data_root: Path, plan, tap: Path, backend: str,
     cmd = [sys.executable, "-m", "tests.headless", "--curriculum", str(config),
            "--data-root", str(data_root), "--duration", str(plan.run_seconds),
            "--tap", str(tap), *more]
-    if not more and any(phase.get("continue_campaign") for phase in game_phases(config)):
-        cmd.append("--new-campaign")
     window = plan.has_window or BACKENDS[backend].needs_display
     cmd += ["--fake-audio"] * fake + ["--window"] * window
     env = {**os.environ}
@@ -246,7 +245,8 @@ def _headless(config: Path, data_root: Path, plan, tap: Path, backend: str,
 def _play(config: Path, data_root: Path, plan, tap: Path, backend: str, *more: str) -> Session:
     """:func:`_headless`, failing with its stderr if it fails."""
     done = _headless(config, data_root, plan, tap, backend, *more)
-    assert done.returncode == 0, f"fmri-play exited {done.returncode}:\n{done.stderr[-3000:]}"
+    assert done.returncode == 0, \
+        f"neuroimagym play exited {done.returncode}:\n{done.stderr[-3000:]}"
     runs = sorted(data_root.glob("sub-test/ses-001/beh/*/manifest.json"))
     return Session(backend, config, data_root, runs[-1].parent, json.loads(tap.read_text()),
                    not _fake_card(plan))
@@ -271,7 +271,7 @@ def session(smoke_config, plan, tmp_path_factory, request) -> Session:
     (``show_outcome_duration: 0``), which would otherwise leave seconds
     between two episodes for the clock to land in.
     """
-    cache = request.config.fmri_sessions
+    cache = request.config.suite_sessions
     if smoke_config.path not in cache:
         root = tmp_path_factory.mktemp(f"run-{Path(smoke_config.path).stem}")
         phase = {**game_phases(REPO / smoke_config.path)[0], "duration": 3600,
@@ -301,13 +301,50 @@ def test_headless_run(session):
         f"the closing fixation ended at {end[0]['offset']:.2f} s, past --duration"
     assert games and games[0]["n_frames"] > 0, "the game block logged no frame: were the keys read?"
     block = _game_block(session.run)
-    assert (block / EVENTS_FILENAME).exists() and (block / FRAMES_FILENAME).exists()
+    assert (block / GAME_EVENTS_FILENAME).exists() and (block / FRAMES_FILENAME).exists()
     events = read_events(str(block))
     frames = [e for e in events if e["type"] == "frame"]
     assert len(frames) == games[0]["n_frames"]
-    assert any(e["type"] == "input_event" for e in events), "no key press was logged"
+    assert not any(e["type"] == "input_event" for e in events), "a run line in the block's log"
     if any(e.get("audio_chunk", -1) >= 0 for e in frames):
         assert (block / AUDIO_FILENAME).exists(), "sound was played but audio.h5 is missing"
+    run_lines = read_lines(str(session.run / RUN_EVENTS_FILENAME))
+    types = [line["type"] for line in run_lines]
+    assert types[0] == "run_start" and types[-1] == "run_end", f"{types[:3]} ... {types[-3:]}"
+    assert run_lines[-1]["how"] in ("finished", "time_up"), run_lines[-1]
+    assert types.count("scanner_trigger") == 1
+    assert any(line["type"] == "input_event" and line["block"] == block.name
+               for line in run_lines), "no key press was logged in the block"
+    flips = [line for line in run_lines if line["type"] == "flip"]
+    assert {"text", "fixation", "game_frame"} <= {line["kind"] for line in flips}
+    game_flips = {line["perf_time"] - manifest["trigger_perf"] for line in flips
+                  if line["kind"] == "game_frame"}
+    assert {frame["flip_time"] for frame in frames} <= game_flips, \
+        "a frame's flip_time is not a game_frame flip of the run log"
+
+
+def test_each_step_names_the_presses_read_since_the_step_before(session):
+    """A frame line's ``controls_pressed`` are the presses the run log has between that step and
+    the step before it in its episode: the two logs, joined on the run clock."""
+    trigger_perf = json.loads((session.run / "manifest.json").read_text())["trigger_perf"]
+    block = _game_block(session.run)
+    presses = [(line["perf_time"] - trigger_perf, line)
+               for line in read_lines(str(session.run / RUN_EVENTS_FILENAME))
+               if line["type"] == "input_event" and line["down"] and line["block"] == block.name
+               and line["name"] not in (QUIT, ControlNames.K_ESCAPE)]
+    block_lines = [(line["run_time"] if line["type"] == "frame" else line["flip_time"], line)
+                   for line in read_events(str(block))
+                   if line["type"] in ("frame", "episode_start")]
+    pressed_since_step: list[str] | None = None        # None: no step yet in this episode
+    for _, line in sorted(presses + block_lines, key=lambda timed: timed[0]):
+        if line["type"] == "episode_start":
+            pressed_since_step = None
+        elif line["type"] == "input_event" and pressed_since_step is not None:
+            pressed_since_step.append(line["name"])
+        elif line["type"] == "frame":
+            if pressed_since_step is not None:
+                assert line["controls_pressed"] == pressed_since_step, line["frame"]
+            pressed_since_step = []
 
 
 def test_headless_log_is_what_was_shown(session):
@@ -342,7 +379,7 @@ def resumed(session, plan, request) -> Session:
     if _stopped_mid_episode(stopped) and not _has_end_state(stopped):
         pytest.skip(f"{session.backend} keeps no savestate, so --resume refuses the episode the "
                     "first run stopped (test_resume_refused_without_savestate)")
-    cache = request.config.fmri_resumed
+    cache = request.config.suite_resumed
     if session.config not in cache:
         cache[session.config] = _play(session.config, session.data_root, plan,
                                       session.config.parent / "tap-2.json", session.backend,

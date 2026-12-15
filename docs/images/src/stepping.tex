@@ -1,0 +1,28 @@
+% Fixed-rate and turn-based stepping, on the screen's refreshes. Shown on docs/overview/how-it-works.md.
+\documentclass[tikz,border=0pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[x=0.44cm, y=1cm]
+  % One grey line per refresh of the screen.
+  \foreach \i in {0,...,26} {\draw[grid line] (\i, -0.55) -- (\i, 2.35);}
+  \draw[->, line width=0.6pt, black!70] (0, -0.55) -- (27, -0.55) node[right, font=\footnotesize] {time};
+  \draw[brace, decoration={mirror}] (0, -0.65) -- (1, -0.65)
+    node[midway, below=2pt, font=\footnotesize, text=black!70] {one refresh};
+
+  \node[anchor=east, align=right, text width=34mm] at (-0.5, 1.85)
+    {\textbf{fixed-rate}\\[-1pt] {\footnotesize\color{black!65}a step every 2 refreshes\\ here, whatever the\\ participant does}};
+  \foreach \k in {0,...,12} {
+    \draw[step=written!12] ({2*\k}, 1.6) rectangle ({2*\k+2}, 2.1) node[midway, font=\footnotesize] {\k};
+  }
+
+  \node[anchor=east, align=right, text width=34mm] at (-0.5, 0.25)
+    {\textbf{turn-based}\\[-1pt] {\footnotesize\color{black!65}a step at the first flip\\ after each press\\ of a control}};
+  \foreach \a/\b/\k in {0/7/0, 7/12/1, 12/14/2, 14/16/3, 16/18/4, 18/20/5, 20/25/6, 25/27/7} {
+    \draw[step=played!14] (\a, 0) rectangle (\b, 0.5) node[midway, font=\footnotesize] {\k};
+  }
+  \foreach \p in {6.4, 11.3, 24.2} {\fill[fill=played] (\p, -0.18) circle (2.2pt);}
+  \node[font=\footnotesize, text=played, anchor=north] at (6.4, -0.22) {press};
+  \draw[brace] (12, 0.6) -- (20, 0.6) node[midway, above=2pt, font=\footnotesize, text=black!70, align=center]
+    {the game accepts no press here: the run steps it itself};
+\end{tikzpicture}
+\end{document}

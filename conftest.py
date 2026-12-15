@@ -15,7 +15,7 @@ import pytest
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
-    g = parser.getgroup("fmri-gym", "which game backends the suite plays")
+    g = parser.getgroup("neuroimagym", "which game backends the suite plays")
     g.addoption("--backend", action="append", default=[], metavar="NAME",
                 help="play these backends (repeat or comma-separate; 'all', 'none'); "
                      "a named backend this machine cannot run fails")

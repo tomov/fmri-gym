@@ -1,17 +1,17 @@
 ---
 name: testing
-description: Run fmri-gym's test suite (pytest under tests/) before pushing a branch or opening a PR, pick the backends to play, read its skips and failures, and know what CI runs on a PR. Use when asked to test or verify a change, to check that a game plays or replays, or before any push.
+description: Run neuroimagym's test suite (pytest under tests/) before pushing a branch or opening a PR, pick the backends to play, read its skips and failures, and know what CI runs on a PR. Use when asked to test or verify a change, to check that a game plays or replays, or before any push.
 ---
 
 # Testing a change
 
-The suite is `tests/` (`tests/README.md` has the full map). It plays each selected game backend through the chain a scanner session depends on: the adapter steps its keys and renders, a block recorded by the random policy has the documented log shape (lines, `frames.h5`, `audio.h5` when the engine makes sound), that block replays bit for bit in a second process, and the real `fmri-play` loop runs it headless.
+The suite is `tests/` (`tests/README.md` has the full map). It plays each selected game backend through the chain a scanner session depends on: the adapter steps its keys and renders, a block recorded by the random policy has the documented log shape (lines, `frames.h5`, `audio.h5` when the engine makes sound), that block replays bit for bit in a second process, and the real `neuroimagym play` loop runs it headless.
 
 ## Before pushing
 
 ```bash
 uv run pytest --changed            # the backends your branch touches, against origin/main
-uv run ruff check humans fmri_play.py agents tests gym/*/tests
+uv run ruff check humans agents tests gym/*/tests
 PYTHONPATH="$(printf '%s:' gym/*/)" uv run lint-imports   # who imports whom: pyproject.toml's contracts
 ```
 

@@ -9,8 +9,8 @@ button box therefore meet the same game, and a block replays from
 ``episode_seeds`` + ``actions``. The action is ``MultiBinary`` over the game's
 keys (``env.keys``), so held keys combine, as on a keyboard.
 
-An episode is one level, named in the phase: ``"game": "game6/level3"`` plays
-level 3 of game6 afresh every episode, and the episode ends on a win, a loss
+An episode is one level, named in the phase: ``"game": "game1/level3"`` plays
+level 3 of game1 afresh every episode, and the episode ends on a win, a loss
 or a level clear (the env's rule; see its docstring). A curriculum therefore
 lists one game phase per level it wants played. ``"game": "game6"`` is level 1;
 game4 has no levels and takes no ``/level``.
@@ -21,7 +21,7 @@ MultiBinary action. The games paint control hints on the canvas; the env
 relabels them from the same map, so a hint names the key the subject presses
 where it differs from the game's own.
 
-Timing: lock-stepped, one ``step`` per fmri-gym frame, so ``fps`` must equal
+Timing: lock-stepped, one ``step`` per neuroimagym frame, so ``fps`` must equal
 ``60 / frame_skip`` (10 by default); ``_make`` refuses a config where they
 disagree. Not supported: sound (the games have none). A browser page has no
 snapshot, so the savestate is ``replay_state_gym.ReplayState``'s: the seed
@@ -51,7 +51,7 @@ class AIGameStoreAdapter(EnvAdapter):
         from aigamestore_gym import GAME_KEYS, AIGameStoreEnv
         from replay_state_gym import ReplayState
 
-        # "game6/level3" -> game6, level 3; an episode is one level.
+        # "game1/level3" -> game1, level 3; an episode is one level.
         game, _, level = spec["game"].partition("/level")
         game_keys = spec.get("game_keys", GAME_KEYS.get(game, []))
         # Hints name the pressed key where it differs from the game's own; an

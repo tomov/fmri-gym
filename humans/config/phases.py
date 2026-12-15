@@ -3,8 +3,8 @@
 A curriculum's JSON is read once, at load (:class:`~humans.config.curriculum.Curriculum`),
 and each phase becomes the object of its ``type``. Each class states its fields'
 defaults in one place, its ``from_dict``, and what a phase of its type must
-look like in its ``problems``, which the editor's Check and the load share, so
-a wrong value is refused before the window opens and never read as a default.
+look like in its ``problems``, which the load runs, so a wrong value is refused
+before the window opens and never read as a default.
 
 Every phase keeps the JSON it was read from as ``spec``: the manifest records
 it, a resumed run compares it, and a game phase's adapter reads its backend's
@@ -21,7 +21,8 @@ from typing import Any, ClassVar
 
 from ..adapters.base import HudSettings
 from ..outputs.display import image_line_problems
-from ..inputs import ControlNames, is_control_of_any_input_device
+from ..inputs import (EXPERIMENTER_KEYS, STICK_AXIS_NAMES, ControlNames,
+                      is_control_of_any_input_device)
 
 #: An episode's possible outcomes: EnvAdapter.outcome's names, and the subject's own endings.
 OUTCOMES = frozenset({"won", "lost", "terminated", "truncated", "playing", "forfeit", "reset"})
@@ -36,7 +37,7 @@ _SURVEY_CONTROLS = (ControlNames.K_1, ControlNames.K_2, ControlNames.K_3, Contro
 MENU_OPTIONS = ("reset", "forfeit", "resume")
 _MENU_DEFAULTS = {"hold": 5.0, "after": 15.0, "options": list(MENU_OPTIONS),
                   "move": [ControlNames.K_UP, ControlNames.K_DOWN],
-                  "confirm": ControlNames.K_RETURN, "text": None}
+                  "confirm": ControlNames.K_SPACE, "text": None}
 #: A game phase's ``hint``'s fields' defaults (``control`` and ``text`` have none).
 _HINT_DEFAULTS = {"hold": 3.0, "after": 0.0}
 
@@ -193,8 +194,8 @@ class Message(Phase):
     def problems(d: dict) -> list[str]:
         out = _dismiss_problems("controls_to_dismiss", d.get("controls_to_dismiss"))
         control = d.get("control", ControlNames.K_SPACE)
-        if control != "any" and not _is_possible_on_any_input_device(control):
-            out.append(f'control: expected a control name ({_NAMES_ARE}) or "any", '
+        if control != "any" and not _is_pressed_on_any_input_device(control):
+            out.append(f'control: expected a control name ({_PRESSED_NAMES_ARE}) or "any", '
                        f"got {control!r}")
         if d.get("align", "center") not in ("center", "left"):
             out.append(f"align: expected 'center' or 'left', got {d['align']!r}")
@@ -273,9 +274,10 @@ class Survey(Phase):
         controls = d.get("controls", list(_SURVEY_CONTROLS))
         if not (isinstance(controls, list) and len(controls) >= 2
                 and len(set(map(str, controls))) == len(controls)
-                and all(_is_possible_on_any_input_device(c) for c in controls)):
+                and all(_is_pressed_on_any_input_device(c) for c in controls)):
             out.append(f"controls: expected a list of two or more distinct control names, one "
-                       f"per point from the lowest (names {_NAMES_ARE}), got {controls!r}")
+                       f"per point from the lowest (names {_PRESSED_NAMES_ARE}), got "
+                       f"{controls!r}")
         return out
 
 
@@ -340,9 +342,6 @@ class GamePhase(Phase):
     #: the loading screen's label instead of the env id, if any
     text: str | None
 
-    #: load the last episode at each new run, with a fresh block clock.
-    continue_campaign: bool
-
     @property
     def frame_period(self) -> float:
         """Seconds per frame."""
@@ -366,7 +365,6 @@ class GamePhase(Phase):
             seed=d.get("seed"), state_stride=max(1, int(d.get("state_stride", 1))),
             is_turn_based=d.get("is_turn_based", False),
             has_audio=d.get("has_audio", True),
-            continue_campaign=d.get("continue_campaign", False),
             fps=d["fps"],
             instructions=None if instructions is None else Instructions.from_dict(instructions),
             text=d.get("text"))
@@ -380,7 +378,7 @@ class GamePhase(Phase):
             out.append(f"mode: expected 'duration' or 'episode', got {d.get('mode')!r}")
         out += (_fps_problems(d) + _controls_problems(d) + _advance_problems(d)
                 + _rewind_problems(d))
-        out += _bool_problems(d, ("is_turn_based", "has_audio", "continue_campaign"))
+        out += _bool_problems(d, ("is_turn_based", "has_audio"))
         seconds = d.get("show_outcome_duration", 0)
         if isinstance(seconds, bool) or not isinstance(seconds, (int, float)) or seconds < 0:
             out.append(f"show_outcome_duration: expected seconds >= 0, got {seconds!r}")
@@ -429,22 +427,29 @@ def _bool_problems(d: dict, keys: tuple[str, ...]) -> list[str]:
 
 
 #: Where a curriculum's control names are listed, for its messages.
-_NAMES_ARE = (f"as listed in humans/inputs/control_names.py; {ControlNames.K_ESCAPE} "
-              "quits the run")
+_NAMES_ARE = ("as listed in humans/inputs/control_names.py, but the experimenter's keys: "
+              + ", ".join(sorted(EXPERIMENTER_KEYS)))
+_PRESSED_NAMES_ARE = (_NAMES_ARE + "; a whole stick axis is never pressed, only its sides: it "
+                      "sets a dimension of a Box action")
 
 
 def _is_possible_on_any_input_device(name: Any) -> bool:
-    """Whether a curriculum may map ``name``: a control of some device, not the run's quit."""
+    """Whether a curriculum may map ``name``: a control of some device, not the experimenter's."""
     return (isinstance(name, str) and is_control_of_any_input_device(name)
-            and name != ControlNames.K_ESCAPE)
+            and name not in EXPERIMENTER_KEYS)
+
+
+def _is_pressed_on_any_input_device(name: Any) -> bool:
+    """Whether a curriculum may wait for ``name`` to be pressed: one it may map that is held."""
+    return _is_possible_on_any_input_device(name) and name not in STICK_AXIS_NAMES
 
 
 def _dismiss_problems(where: str, controls: Any) -> list[str]:
     """``controls_to_dismiss``, if given: a non-empty list of control names."""
     if controls is None or (isinstance(controls, list) and controls
-                            and all(map(_is_possible_on_any_input_device, controls))):
+                            and all(map(_is_pressed_on_any_input_device, controls))):
         return []
-    return [f"{where}: expected a list of control names ({_NAMES_ARE}), got {controls!r}"]
+    return [f"{where}: expected a list of control names ({_PRESSED_NAMES_ARE}), got {controls!r}"]
 
 
 def _controls_problems(d: dict) -> list[str]:
@@ -455,18 +460,22 @@ def _controls_problems(d: dict) -> list[str]:
     without a word; ``""`` is the no-control action. Whether the rig has the
     device is the run's check (:mod:`humans.config.run`); whether the values
     fit the env's action space is checked when the env is built
-    (:mod:`humans.adapters.keymap`).
+    (:mod:`humans.keymaps`).
     """
     controls = d.get("controls")
     if not isinstance(controls, dict) or not controls:
         return ['controls: missing; map each control to the env action it sends, e.g. {"": 0, '
                 '"LEFT": 3, "RIGHT": 2, "UP+SPACE": 5} ("" is nothing held; names '
                 f"{_NAMES_ARE}; there is no default map)"]
-    unknown = sorted({c for combo in controls if combo for c in combo.split("+")
-                      if not _is_possible_on_any_input_device(c)})
-    if unknown:
-        return [f"controls: {unknown} are not control names; use those {_NAMES_ARE}"]
-    return []
+    names = {c for combo in controls if combo for c in combo.split("+")}
+    out = []
+    if reserved := sorted(names & EXPERIMENTER_KEYS):
+        out.append(f"controls: {reserved} are the experimenter's keys, which no game may bind; "
+                   f"use other controls {_NAMES_ARE}")
+    if unknown := sorted(c for c in names - EXPERIMENTER_KEYS
+                         if not _is_possible_on_any_input_device(c)):
+        out.append(f"controls: {unknown} are not control names; use those {_NAMES_ARE}")
+    return out
 
 
 def _fps_problems(d: dict) -> list[str]:
@@ -568,12 +577,10 @@ def hint_problems(spec: object) -> list[str]:
 def _held_control_names_problems(field: str, names: object) -> list[str]:
     """The names in ``names`` that are no control, or the one that quits the run, as text."""
     wrong = [n for n in (names if isinstance(names, list) else []) if isinstance(n, str)
-             and (not is_control_of_any_input_device(n.upper())
-                  or n.upper() == ControlNames.K_ESCAPE)]
+             and not _is_pressed_on_any_input_device(n.upper())]
     if not wrong:
         return []
-    return [f"{field}: {wrong} is no control name ({ControlNames.K_ESCAPE} quits the run): "
-            "a value in humans/inputs/control_names.py"]
+    return [f"{field}: {wrong} is no control name a curriculum may use ({_PRESSED_NAMES_ARE})"]
 
 
 def _hold_and_after_problems(field: str, spec: dict, defaults: dict) -> list[str]:

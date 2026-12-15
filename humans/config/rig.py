@@ -27,9 +27,10 @@ say the same thing:
   ``"geometry"`` (:class:`ScreenGeometry`) is the image's size on the screen
   and the participant's eye's distance to it, ``{"width_cm": 70.8, "height_cm": 39.8,
   "distance_cm": 120}``;
-- ``"inputs"``: the rig's input devices, the keyboard among them, by the names of
-  :data:`humans.inputs.INPUT_DEVICE_CLASSES_BY_NAME` (``["keyboard",
-  "current_designs_gamepad3"]``); each controller must be plugged in when a run starts;
+- ``"inputs"``: the rig's input devices, always the keyboard among them (the experimenter's
+  keys are typed on it), by the names of :data:`humans.inputs.INPUT_DEVICE_CLASSES_BY_NAME`
+  (``["keyboard", "current_designs_gamepad3"]``); each controller must be plugged in when a
+  run starts;
 - ``"response_keys"``: the keys a response device types by itself (a button
   box, a fORP in a key mode), each with what it stands for, ``{"1": "index
   finger", ...}``;
@@ -41,9 +42,17 @@ say the same thing:
 - ``"triggers"``: the scanner's start sync and the trigger codes, over which
   line (:class:`~humans.sync.triggers.TriggerSettings`); left out, the run waits
   for ``=`` and sends no codes, and the settings mark it (``defaulted``);
+- ``"photodiode_patch"``: the square under the rig's photodiode, ``{"corner": "br",
+  "size_px": 120}`` (:class:`~humans.outputs.display.PhotodiodePatch`), painted in every run
+  and flashed by the rig measurement; left out, the rig has no photodiode at the screen;
+- ``"eyelink"``: the rig's EyeLink eye tracker, ``{"host_ip": "100.1.1.1"}``, the address of
+  its Host PC (:class:`EyelinkConfig`), for the eye-tracking programs; no run here reads it;
+- ``"dbp_meg"``: settings of the rig that only the DBP_MEG programs read, in their names and
+  units (:class:`DbpMegConfig`); no run here reads them, and a key left out is the programs'
+  own default;
 - ``"rig_measurement"``: the equipment the rig's timing is measured with
-  (:class:`RigMeasurementConfig`): the photodiode, a microphone, the recording's rate,
-  more frame rates.
+  (:class:`RigMeasurementConfig`): how the photodiode is read, a microphone, the recording's
+  rate, more frame rates.
 
 **Controls and response keys**, never mixed. A curriculum's **controls** (a game
 phase's ``"controls"``) are control names of the rig's input devices
@@ -57,6 +66,7 @@ What was measured on the rig is kept beside its file (:func:`measured_latency_fi
 from __future__ import annotations
 
 import glob
+import ipaddress
 import json
 import math
 import os
@@ -65,7 +75,9 @@ from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 from typing import Any
 
-from ..inputs import INPUT_DEVICE_CLASSES_BY_NAME, Keyboard
+from ..inputs import (EXPERIMENTER_KEYS, INPUT_DEVICE_CLASSES_BY_NAME, Keyboard,
+                      controls_of_input_devices)
+from ..outputs.display import PHOTODIODE_CORNERS, PhotodiodePatch
 from ..sync.triggers import TriggerError, TriggerSettings
 
 MODALITIES = ("fmri", "meg", "eeg", "behav")
@@ -100,22 +112,29 @@ EXAMPLES = {
 DEFAULTS: dict[str, Any] = {
     "screen": {"size": "1024x768", "is_fullscreen": True, "monitor": 0, "has_vsync": True},
     "inputs": ["keyboard"], "has_audio": True, "data_root": "data", "start_fixation": None,
-    "end_fixation": None, "triggers": {}, "response_keys": {}, "rig_measurement": {},
+    "end_fixation": None, "triggers": {}, "response_keys": {}, "photodiode_patch": None,
+    "eyelink": None,
+    "dbp_meg": {},
+    "rig_measurement": {},
 }
 #: A rig file's ``"screen"`` ``"geometry"``, each in cm (:class:`ScreenGeometry`).
 GEOMETRY_KEYS = ("width_cm", "height_cm", "distance_cm")
 #: Keys refused with a pointer to ``"inputs"``, which says what they would mean.
 _GONE = {"has_pad", "bindings"}
+#: DBP_MEG's ``exclusive-fullscreen``: as it decides, a fullscreen of its own mode, or not.
+DBP_MEG_EXCLUSIVE_FULLSCREEN = ("auto", "on", "off")
 #: How the rig's photodiode can be read: not at all, on this PC's sound card
 #: (input 0), or in the MEG/EEG recording (matched offline).
 PHOTODIODE_READOUTS = ("none", "soundcard", "recording")
-#: Where the flashing patch the photodiode reads is.
-CORNERS = ("br", "bl", "tr", "tl")
+#: A rig file's ``"photodiode_patch"`` where it says nothing of a key.
+PHOTODIODE_PATCH_DEFAULTS: dict[str, Any] = {"corner": "br", "size_px": 120}
 #: A rig file's ``"rig_measurement"`` where it says nothing (:class:`RigMeasurementConfig`).
 RIG_MEASUREMENT_DEFAULTS: dict[str, Any] = {
-    "photodiode": "none", "input_device": None, "has_mic": False, "corner": "br",
-    "patch_px": 120, "recording_hz": None, "frame_rates": [],
+    "photodiode": "none", "input_device": None, "has_mic": False, "recording_hz": None,
+    "frame_rates": [],
 }
+#: ``"rig_measurement"`` keys refused with a pointer to ``"photodiode_patch"``.
+_RIG_MEASUREMENT_GONE = {"corner", "patch_px"}
 #: Trigger presets the rig form offers. Each names ``sync.mode``
 #: and ``backend`` outright: a section that leaves them out runs, but is
 #: reported as NOT SET.
@@ -157,9 +176,6 @@ class RigMeasurementConfig:
     input_device: int | str | None
     #: a microphone at the ear on the sound card's input 1 times the sound as heard
     has_mic: bool
-    #: where the flashing patch is, under the diode: one of :data:`CORNERS`
-    corner: str
-    patch_px: int
     #: the MEG/EEG recording's sampling rate: each frame code must last two samples there
     recording_hz: float | None
     #: frame rates this rig's games use, measured besides the usual ones
@@ -174,12 +190,62 @@ class RigMeasurementConfig:
         if isinstance(device, str) and device.isdigit():
             device = int(device)
         return cls(photodiode=d["photodiode"], input_device=device, has_mic=d["has_mic"],
-                   corner=d["corner"], patch_px=d["patch_px"], recording_hz=d["recording_hz"],
-                   frame_rates=tuple(d["frame_rates"]))
+                   recording_hz=d["recording_hz"], frame_rates=tuple(d["frame_rates"]))
 
     def record(self) -> dict[str, Any]:
         """As a rig file writes it."""
         return {**asdict(self), "frame_rates": list(self.frame_rates)}
+
+
+@dataclass(frozen=True, slots=True)
+class EyelinkConfig:
+    """The rig's EyeLink eye tracker: a rig file's ``"eyelink"``."""
+
+    #: the IP address of the tracker's Host PC
+    host_ip: str
+
+    @classmethod
+    def from_dict(cls, section: dict) -> EyelinkConfig:
+        """Read a checked ``"eyelink"`` (:func:`problems`)."""
+        return cls(host_ip=section["host_ip"])
+
+    def record(self) -> dict[str, str]:
+        """As a rig file writes it."""
+        return asdict(self)
+
+
+@dataclass(frozen=True, slots=True)
+class DbpMegConfig:
+    """What only the DBP_MEG programs read of the rig: a rig file's ``"dbp_meg"``.
+
+    Each field is the program's flag of the same name (``center_shift_x`` is its
+    ``center-shift-x``), in its units; ``None``, the program's own default.
+    """
+
+    #: one of :data:`DBP_MEG_EXCLUSIVE_FULLSCREEN`
+    exclusive_fullscreen: str | None
+    #: raise the programs' scheduling priority (their ``no-realtime`` is its opposite)
+    is_realtime: bool | None
+    #: the scheduling priority they ask for, 1 to 99
+    realtime_priority: int | None
+    #: everything drawn moved right (negative: left) and up (negative: down), in screen pixels
+    center_shift_x: int | None
+    center_shift_y: int | None
+    #: everything drawn magnified about the centre of the screen, before the shift
+    magnification: float | None
+
+    @classmethod
+    def from_dict(cls, section: dict) -> DbpMegConfig:
+        """Read a checked ``"dbp_meg"`` (:func:`problems`); ``None`` where it says nothing."""
+        return cls(**{name: section.get(name) for name in DBP_MEG_KEYS})
+
+    def record(self) -> dict[str, Any]:
+        """As a rig file writes it: only what it says."""
+        return {name: value for name, value in asdict(self).items() if value is not None}
+
+
+#: A rig file's ``"dbp_meg"`` keys (:class:`DbpMegConfig`).
+DBP_MEG_KEYS = tuple(DbpMegConfig.__dataclass_fields__)
 
 
 @dataclass(frozen=True, slots=True)
@@ -278,7 +344,7 @@ class RigConfig:
     fields: dict[str, str]
     #: the window.
     screen: ScreenConfig
-    #: the input devices, the keyboard among them, by
+    #: the input devices, always the keyboard among them, by
     #: :data:`humans.inputs.INPUT_DEVICE_CLASSES_BY_NAME` name.
     inputs: tuple[str, ...]
     #: the keys a response device types itself -> what each stands for
@@ -294,6 +360,12 @@ class RigConfig:
     #: the scanner's start sync and the trigger codes, over which line.
     triggers: TriggerSettings
     #: the equipment the rig's timing is measured with.
+    #: the square under the rig's photodiode; ``None``: no photodiode at the screen.
+    photodiode_patch: PhotodiodePatch | None
+    #: the rig's EyeLink; ``None``: the rig has none
+    eyelink: EyelinkConfig | None
+    #: what only the DBP_MEG programs read
+    dbp_meg: DbpMegConfig
     rig_measurement: RigMeasurementConfig
 
     @classmethod
@@ -324,6 +396,12 @@ class RigConfig:
                    start_fixation=settings["start_fixation"],
                    end_fixation=settings["end_fixation"],
                    triggers=TriggerSettings.from_dict(settings["triggers"]),
+                   photodiode_patch=(PhotodiodePatch(**{**PHOTODIODE_PATCH_DEFAULTS,
+                                                         **settings["photodiode_patch"]})
+                                     if settings["photodiode_patch"] is not None else None),
+                   eyelink=(EyelinkConfig.from_dict(settings["eyelink"])
+                            if settings["eyelink"] is not None else None),
+                   dbp_meg=DbpMegConfig.from_dict(settings["dbp_meg"]),
                    rig_measurement=RigMeasurementConfig.from_dict(settings["rig_measurement"]))
 
     @classmethod
@@ -357,7 +435,12 @@ class RigConfig:
                 "inputs": list(self.inputs), "response_keys": self.response_keys,
                 "has_audio": self.has_audio, "data_root": self.data_root,
                 "start_fixation": self.start_fixation, "end_fixation": self.end_fixation,
-                "triggers": asdict(self.triggers), "rig_measurement": self.rig_measurement.record()}
+                "triggers": asdict(self.triggers),
+                "photodiode_patch": (asdict(self.photodiode_patch)
+                                     if self.photodiode_patch is not None else None),
+                "eyelink": self.eyelink.record() if self.eyelink is not None else None,
+                "dbp_meg": self.dbp_meg.record(),
+                "rig_measurement": self.rig_measurement.record()}
 
     def status(self) -> str:
         """One line for the console: which file, and what it settles."""
@@ -447,7 +530,7 @@ def repo_rig_files() -> list[Path]:
 
 def rig_files() -> list[str]:
     """The rig files kept in the repo (:func:`repo_rig_files`), as paths from the working
-    directory where they can be, for the editor to offer."""
+    directory where they can be."""
     files = repo_rig_files()
     return [os.path.relpath(f) if not os.path.relpath(f).startswith("..") else str(f)
             for f in files]
@@ -511,7 +594,8 @@ def problems(rig: dict) -> list[str]:
 
 def _setting_problems(rig: dict) -> list[str]:
     """What is wrong with the file's ``screen``, ``inputs``, ``has_audio``, ``data_root``,
-    fixations, triggers, response keys and ``rig_measurement``."""
+    fixations, triggers, response keys, ``photodiode_patch``, ``eyelink``, ``dbp_meg`` and
+    ``rig_measurement``."""
     screen = rig.get("screen", {})
     if not isinstance(screen, dict):
         return [f'"screen": expected {{"size", "is_fullscreen", "monitor", "has_vsync", '
@@ -538,18 +622,44 @@ def _setting_problems(rig: dict) -> list[str]:
             for k in ("start_fixation", "end_fixation")
             if rig.get(k) is not None and not _is_seconds(rig[k])]
     return (out + trigger_problems(rig.get("triggers", {})) + _input_device_problems(rig)
-            + _response_key_problems(rig)
+            + _input_code_problems(rig)
+            + _response_key_problems(rig) + _photodiode_patch_problems(rig)
+            + _eyelink_problems(rig.get("eyelink"))
+            + _dbp_meg_problems(rig.get("dbp_meg", {}))
             + _rig_measurement_problems(rig.get("rig_measurement", {})))
 
 
+def _input_code_problems(rig: dict) -> list[str]:
+    """``triggers.codes.inputs``: controls of the rig's input devices that only the participant
+    presses (not the scanner's key, nor an experimenter's key)."""
+    triggers = rig.get("triggers", {})
+    names = rig.get("inputs", DEFAULTS["inputs"])
+    if trigger_problems(triggers) or _input_device_problems(rig):
+        return []
+    settings = TriggerSettings.from_dict(triggers)
+    provided = controls_of_input_devices(names)
+    out = [f"triggers: input code {c!r} is no control of the rig's inputs ({', '.join(names)})"
+           for c in settings.codes.inputs if c not in provided]
+    out += [f"triggers: input code {c!r} is an experimenter's key, not a participant's"
+            for c in settings.codes.inputs if c in EXPERIMENTER_KEYS]
+    if settings.sync.mode == "wait" and settings.sync.key in settings.codes.inputs:
+        out.append(f"triggers: input code {settings.sync.key!r} is the key the scanner types "
+                   "at every volume (triggers.sync.key)")
+    return out
+
+
 def _input_device_problems(rig: dict) -> list[str]:
-    """``inputs``: distinct names of the kinds of input device the rig has."""
+    """``inputs``: distinct names of the kinds of input device the rig has, the keyboard
+    among them, since the experimenter's keys are typed on it."""
     names = rig.get("inputs", DEFAULTS["inputs"])
     known = INPUT_DEVICE_CLASSES_BY_NAME
-    if (isinstance(names, list) and all(isinstance(n, str) and n in known for n in names)
+    if not (isinstance(names, list) and all(isinstance(n, str) and n in known for n in names)
             and len(set(names)) == len(names)):
-        return []
-    return [f'"inputs": expected a list of distinct names from {sorted(known)}, got {names!r}']
+        return [f'"inputs": expected a list of distinct names from {sorted(known)}, '
+                f'got {names!r}']
+    if Keyboard.name not in names:
+        return [f'"inputs": every rig has the {Keyboard.name!r}, got {names!r}']
+    return []
 
 
 def _response_key_problems(rig: dict) -> list[str]:
@@ -563,12 +673,83 @@ def _response_key_problems(rig: dict) -> list[str]:
                if not isinstance(v, str)])
 
 
+def _photodiode_patch_problems(rig: dict) -> list[str]:
+    """``photodiode_patch``: a corner and a size, or null; one is needed by a rig whose
+    photodiode is read."""
+    section = rig.get("photodiode_patch")
+    measurement = rig.get("rig_measurement", {})
+    readout = measurement.get("photodiode", "none") if isinstance(measurement, dict) else "none"
+    if section is None:
+        return ([] if readout == "none" else
+                [f'"rig_measurement": "photodiode" is {readout!r}, so the rig needs a '
+                 '"photodiode_patch": the corner the photodiode is taped to, and the size of '
+                 "the square under it"])
+    if not isinstance(section, dict):
+        return [f'"photodiode_patch": expected {{"corner", "size_px"}} or null, got {section!r}']
+    d = {**PHOTODIODE_PATCH_DEFAULTS, **section}
+    out = [f'"photodiode_patch": unknown key {k!r}'
+           for k in section if k not in PHOTODIODE_PATCH_DEFAULTS]
+    if d["corner"] not in PHOTODIODE_CORNERS:
+        out.append(f'"photodiode_patch": "corner" must be one of {PHOTODIODE_CORNERS}, got '
+                   f'{d["corner"]!r}')
+    if not _is_positive(d["size_px"], int):
+        out.append(f'"photodiode_patch": "size_px" must be a whole number of pixels, got '
+                   f'{d["size_px"]!r}')
+    return out
+
+
+def _eyelink_problems(section: Any) -> list[str]:
+    """``eyelink``: null, or the IP address of its Host PC and nothing else."""
+    if section is None:
+        return []
+    if not isinstance(section, dict) or set(section) != {"host_ip"}:
+        return [f'"eyelink": expected {{"host_ip": "<its Host PC\'s address>"}} or null, got '
+                f"{section!r}"]
+    if not _is_ip_address(section["host_ip"]):
+        return [f'"eyelink": "host_ip" must be an IP address such as 100.1.1.1, got '
+                f'{section["host_ip"]!r}']
+    return []
+
+
+def _is_ip_address(v: Any) -> bool:
+    try:
+        return isinstance(v, str) and bool(ipaddress.ip_address(v))
+    except ValueError:
+        return False
+
+
+def _dbp_meg_problems(section: Any) -> list[str]:
+    """``dbp_meg``: :data:`DBP_MEG_KEYS`, each of the kind the DBP_MEG programs take."""
+    if not isinstance(section, dict):
+        return [f'"dbp_meg": expected an object, got {section!r}']
+    out = [f'"dbp_meg": unknown key {k!r}' for k in section if k not in DBP_MEG_KEYS]
+    exclusive = section.get("exclusive_fullscreen", "auto")
+    if exclusive not in DBP_MEG_EXCLUSIVE_FULLSCREEN:
+        out.append(f'"dbp_meg": "exclusive_fullscreen" must be one of '
+                   f"{DBP_MEG_EXCLUSIVE_FULLSCREEN}, got {exclusive!r}")
+    if not isinstance(section.get("is_realtime", True), bool):
+        out.append(f'"dbp_meg": "is_realtime" must be true or false, got '
+                   f'{section["is_realtime"]!r}')
+    priority = section.get("realtime_priority", 1)
+    if not (_is_positive(priority, int) and priority <= 99):
+        out.append(f'"dbp_meg": "realtime_priority" must be 1 to 99, got {priority!r}')
+    out += [f'"dbp_meg": "{k}" must be a whole number of pixels, got {section[k]!r}'
+            for k in ("center_shift_x", "center_shift_y")
+            if k in section and (isinstance(section[k], bool) or not isinstance(section[k], int))]
+    if "magnification" in section and not _is_positive(section["magnification"]):
+        out.append(f'"dbp_meg": "magnification" must be more than 0, got '
+                   f'{section["magnification"]!r}')
+    return out
+
+
 def _rig_measurement_problems(section: Any) -> list[str]:
     """``rig_measurement``: :data:`RIG_MEASUREMENT_DEFAULTS`' keys, each of the right kind."""
     if not isinstance(section, dict):
         return [f'"rig_measurement": expected an object, got {section!r}']
     d = {**RIG_MEASUREMENT_DEFAULTS, **section}
     out = [f'"rig_measurement": unknown key {k!r}'
+           + (': the photodiode\'s square is the rig\'s "photodiode_patch" ("corner", '
+              '"size_px")' if k in _RIG_MEASUREMENT_GONE else "")
            for k in section if k not in RIG_MEASUREMENT_DEFAULTS]
     if d["photodiode"] not in PHOTODIODE_READOUTS:
         out.append(f'"rig_measurement": "photodiode" must be one of {PHOTODIODE_READOUTS}, '
@@ -578,11 +759,6 @@ def _rig_measurement_problems(section: Any) -> list[str]:
     if d["has_mic"] and d["photodiode"] != "soundcard":
         out.append('"rig_measurement": "has_mic" needs "photodiode": "soundcard" -- the microphone '
                    "is read on the sound card, next to the diode")
-    if d["corner"] not in CORNERS:
-        out.append(f'"rig_measurement": "corner" must be one of {CORNERS}, got {d["corner"]!r}')
-    if not _is_positive(d["patch_px"], int):
-        out.append(f'"rig_measurement": "patch_px" must be a whole number of pixels, got '
-                   f'{d["patch_px"]!r}')
     if d["recording_hz"] is not None and not _is_positive(d["recording_hz"]):
         out.append(f'"rig_measurement": "recording_hz" must be a rate in Hz, or null, got '
                    f'{d["recording_hz"]!r}')
@@ -620,7 +796,7 @@ def trigger_problems(section: Any) -> list[str]:
         s = TriggerSettings.from_dict(section)
     except (TypeError, ValueError, TriggerError) as exc:
         return [str(exc)]
-    if s.backend in ("serial", "parallel", "hid") and not s.port:
+    if s.backend not in ("null", "lsl") and not s.port:
         return [f"triggers: backend {s.backend!r} needs a port"]
     if s.sync.mode == "wait" and s.sync.key not in Keyboard.CONTROLS:
         return [f"triggers: sync.key {s.sync.key!r} is not a keyboard key name (as in "

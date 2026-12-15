@@ -1,6 +1,6 @@
 """Build pyBaba, baba-is-auto's pybind11 module, from a utilForever/baba-is-auto checkout.
 
-The checkout is fmri-gym's ``external/baba_auto``, at the commit the README pins;
+The checkout is neuroimagym's ``external/baba_auto``, at the commit the README pins;
 the env reads its maps and sprites at run time. Nothing of upstream is copied
 here. The path is derived from this file: pip/uv run the build in an isolated
 subprocess whose cwd is not the repo root.
@@ -26,7 +26,7 @@ from setuptools.command.build_ext import build_ext
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_REPO = HERE.parents[1] / "external" / "baba_auto"
-CLONE = "git submodule update --init external/baba_auto  (a submodule of fmri-gym)"
+CLONE = "git submodule update --init external/baba_auto  (a submodule of neuroimagym)"
 
 
 class CMakeBuild(build_ext):

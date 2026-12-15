@@ -25,8 +25,7 @@ from humans.config.curriculum import is_common_file
 from tests.backends import BACKENDS, REPO, game_phases, phase_backend
 
 #: Paths (repo-relative prefixes) whose change concerns every backend.
-CORE_PREFIXES = ("humans/", "fmri_play.py", "agents/", "pyproject.toml", "uv.lock",
-                 "tests/", ".github/")
+CORE_PREFIXES = ("humans/", "agents/", "pyproject.toml", "uv.lock", "tests/", ".github/")
 
 
 @dataclass
@@ -87,7 +86,7 @@ def select(paths: list[str]) -> Selection:
 
 def _adapter(stem: str, selection: Selection) -> None:
     """An adapter module is its backend's; the shared ones are the core's."""
-    if stem in ("base", "keymap", "__init__"):
+    if stem in ("base", "__init__"):
         selection.core = True
     elif stem == "default":
         selection.direct.add("gym")

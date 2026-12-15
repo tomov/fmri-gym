@@ -5,7 +5,7 @@ colours, each in several levels, ending in ``WIN`` or ``GAME_OVER``. AI agents
 are scored on these same games, so people in the scanner and models meet one
 rule set. ``arc3_gym`` (``gym/arc3/``) is the Gymnasium env: the ``arc-agi``
 toolkit is not one, and that package puts the contract in front of it, running
-the toolkit offline from game files fetched once (README "ARC-AGI-3 games").
+the toolkit offline from game files fetched once (configs/curricula/arc3/common/README.md).
 
 A phase's ``game`` is a four-letter game id (``ls20``). A phase's ``keys`` index
 the game's simple actions in ascending order: the game's ``ACTION1..ACTION5``

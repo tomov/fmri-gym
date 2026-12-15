@@ -3,8 +3,10 @@ how far it must be pushed.
 
 One file per controller per measurement in :func:`calibrations_dir`, outside the
 checkout since it describes this machine's controller, found by the name SDL
-gives the device (:func:`newest`), and never rewritten (:func:`write`). Nothing here
-knows which axes a controller has; each axis is read on its own (:meth:`AxisCalibration.normalise`).
+gives the device, in its file name (:func:`newest`), and never rewritten (:func:`write`).
+Only a device's newest file is read, so its older ones never stop a run. Each file states the
+:data:`FORMAT` it is written in. Nothing here knows which axes a controller has; each axis is
+read on its own (:meth:`AxisCalibration.normalize`).
 """
 
 from __future__ import annotations
@@ -14,12 +16,15 @@ import json
 import math
 import os
 import re
+import sys
 import time
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 from typing import Any, Callable
 
+#: The layout of a calibration file; a file of another is refused, never converted.
+FORMAT = 1
 
 
 class CalibrationError(ValueError):
@@ -28,8 +33,8 @@ class CalibrationError(ValueError):
 
 @dataclass(frozen=True)
 class AxisCalibration:
-    """One stick axis: where it rests, its two stops and how far its centre moves, raw; and
-    the fraction of its travel past which a side is pressed (``on``) and under which it is
+    """One stick axis: where it rests, its two stops and how far its centre moves, as raw
+    values; and the value past which a side is pressed (``on``) and under which it is
     released (``off``)."""
 
     rest: float
@@ -54,6 +59,10 @@ class AxisCalibration:
                                    f"rest={rest:g}, high={high:g}")
         on = _number(d, "on", where, lambda v: 0 < v < 1, "a number in (0, 1)")
         off = _number(d, "off", where, lambda v: 0 < v <= on, f"a number in (0, on={on:g}]")
+        for side, span in (("low", rest - low), ("high", high - rest)):
+            if drift >= span:           # its value would be 0 all the way to the stop
+                raise CalibrationError(f"{where}: its centre drifts {drift:g}, as far as its "
+                                       f"stop on its {side} side ({span:g})")
         return cls(rest, low, high, drift, on, off)
 
     def record(self) -> dict[str, float]:
@@ -61,16 +70,36 @@ class AxisCalibration:
         return {"rest": self.rest, "low": self.low, "high": self.high, "drift": self.drift,
                 "on": round(self.on, 3), "off": round(self.off, 3)}
 
-    def normalise(self, value: float) -> float:
-        """A raw reading as a fraction of the travel on its side of rest, -1..1.
+    def normalize(self, raw_value: float) -> float:
+        """A raw value as the normalized value: the fraction of the travel on its side of rest.
 
         Each side is scaled by its own span, so an axis reaching -0.5 one way and
         +1.0 the other still reports -1.0 and +1.0 at its stops.
+
+        :param raw_value: what SDL reports.
+        :return: the normalized value, -1..1.
         """
-        span = (self.high - self.rest) if value >= self.rest else (self.rest - self.low)
+        span = (self.high - self.rest) if raw_value >= self.rest else (self.rest - self.low)
         if span <= 1e-6:
             return 0.0
-        return max(-1.0, min(1.0, (value - self.rest) / span))
+        return max(-1.0, min(1.0, (raw_value - self.rest) / span))
+
+    def value(self, raw_value: float) -> float:
+        """A raw value as the axis's value: the normalized value, 0.0 within ``drift`` of rest
+        and rescaled past that, so each stop still reads -1.0 or +1.0.
+
+        Without the dead zone a stick let go of would still read a little off 0.
+
+        :param raw_value: what SDL reports.
+        :return: the value, -1..1.
+        """
+        normalized_value = self.normalize(raw_value)
+        span = (self.high - self.rest) if raw_value >= self.rest else (self.rest - self.low)
+        dead_zone = self.drift / span if span > 1e-6 else 1.0
+        if abs(normalized_value) <= dead_zone:
+            return 0.0
+        return math.copysign((abs(normalized_value) - dead_zone) / (1.0 - dead_zone),
+                             normalized_value)
 
 
 @dataclass(frozen=True)
@@ -93,7 +122,10 @@ class ControllerCalibration:
 
         :raises CalibrationError: naming the field that is missing, unknown or wrong.
         """
-        d = _checked(d, where, ("device", "tuned_from", "made", "axes"))
+        if isinstance(d, dict) and d.get("format") != FORMAT:
+            raise CalibrationError(f"{_at(where, 'format')}: expected {FORMAT}, got "
+                                   f"{d.get('format')!r} (a calibration of another layout)")
+        d = _checked(d, where, ("format", "device", "tuned_from", "made", "axes"))
         if not isinstance(d["device"], str) or not d["device"]:
             raise CalibrationError(f"{_at(where, 'device')}: expected a name, got {d['device']!r}")
         tuned_from = d["tuned_from"]
@@ -109,7 +141,7 @@ class ControllerCalibration:
 
     def record(self) -> dict[str, Any]:
         """The calibration file's contents."""
-        return {"device": self.device, "tuned_from": self.tuned_from,
+        return {"format": FORMAT, "device": self.device, "tuned_from": self.tuned_from,
                 "made": self.made.isoformat(timespec="seconds"),
                 "axes": {name: axis.record() for name, axis in self.axes.items()}}
 
@@ -165,8 +197,17 @@ def _made(value: Any, where: str) -> datetime:
 
 def calibrations_dir() -> Path:
     """Where this machine's calibrations are kept, one file per controller per measurement."""
-    base = os.environ.get("XDG_CONFIG_HOME") or "~/.config"
-    return Path(base).expanduser() / "fmri-gym" / "pads"
+    return _config_home() / "neuroimagym" / "pads"
+
+
+def _former_calibrations_dir() -> Path:
+    """Where versions before 0.2.0 kept the calibrations: read when :func:`calibrations_dir`
+    has none of a controller's."""
+    return _config_home() / "fmri-gym" / "pads"
+
+
+def _config_home() -> Path:
+    return Path(os.environ.get("XDG_CONFIG_HOME") or "~/.config").expanduser()
 
 
 def read(path: Path) -> ControllerCalibration:
@@ -184,35 +225,28 @@ def read(path: Path) -> ControllerCalibration:
         raise CalibrationError(f"{path}: {exc}") from None
 
 
-def _device_in(path: Path) -> str | None:
-    """The device a file names, or None when it names none."""
-    try:
-        d = json.loads(path.read_text())
-    except ValueError:
-        return None
-    device = d.get("device") if isinstance(d, dict) else None
-    return device if isinstance(device, str) else None
-
-
 def newest(device: str) -> tuple[Path, ControllerCalibration] | None:
-    """The newest calibration of ``device`` in :func:`calibrations_dir`, by file time; or None.
+    """The newest calibration file of ``device`` in :func:`calibrations_dir`, by file time,
+    and its contents; or None. Only that file is read: older ones, and other devices', are not.
+    When that folder has none of the device's, the folder of versions before 0.2.0 is read
+    instead, and the console says so.
 
-    :raises CalibrationError: when a file there is malformed and is, or may be, ``device``'s.
+    :raises CalibrationError: when that file is malformed.
     """
-    calibrations_of_device = []
-    for path in sorted(calibrations_dir().glob("*.json")):
-        try:
-            calibration = read(path)
-        except CalibrationError:
-            if _device_in(path) in (device, None):
-                raise
-            continue
-        if calibration.device == device:
-            calibrations_of_device.append((path.stat().st_mtime_ns, path.name, path, calibration))
-    if not calibrations_of_device:
-        return None
-    _, _, path, calibration = max(calibrations_of_device, key=lambda m: m[:2])
-    return path, calibration
+    path = _newest_file_of_device(calibrations_dir(), device)
+    if path is None:
+        path = _newest_file_of_device(_former_calibrations_dir(), device)
+        if path is not None:
+            print(f"calibration: {device!r} is read through {path}, in the folder of versions "
+                  f"before 0.2.0; move its files to {calibrations_dir()}", file=sys.stderr)
+    return None if path is None else (path, read(path))
+
+
+def _newest_file_of_device(folder: Path, device: str) -> Path | None:
+    """The newest calibration file of ``device`` in ``folder``, by file time; or None."""
+    files_of_device = [(path.stat().st_mtime_ns, path.name, path)
+                       for path in folder.glob(f"{_slug(device)}_*.json")]
+    return max(files_of_device)[2] if files_of_device else None
 
 
 def _slug(name: str) -> str:

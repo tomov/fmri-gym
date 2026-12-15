@@ -6,7 +6,7 @@ The VGDL games of [tomov/language_and_experience @ dbp](https://github.com/tomov
 pip install -e .            # from this directory
 ```
 
-The games come from a checkout of the fork: fmri-gym's `external/vgdl` by default (at the commit its README pins), or any `git clone -b dbp https://github.com/tomov/language_and_experience.git` passed as `repo=`.
+The games come from a checkout of the fork: neuroimagym's `external/vgdl` by default (at the commit its README pins), or any `git clone -b dbp https://github.com/tomov/language_and_experience.git` passed as `repo=`.
 
 ```python
 import vgdl_gym

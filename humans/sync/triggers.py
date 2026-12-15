@@ -15,7 +15,9 @@ One section, two concerns:
   systems start recording on it), or ``none``.
 * the rest (:class:`TriggerSettings`) -- which codes go out, over what.
   Backends: ``null`` (default, sends nothing), ``lsl``, ``serial``,
-  ``parallel``, ``hid`` (a USB DAQ's digital port, :data:`HID_DEVICES`). A
+  ``parallel``, ``hid`` (a USB DAQ's digital port, :data:`HID_DEVICES`), and two
+  boxes on a serial port that hold eight lines: ``dlpio8`` (a DLP-IO8 or
+  DLP-IO8-G) and ``megttlbox`` (NeuroSpin's Arduino MEG TTL box). A
   backend that cannot be opened raises :class:`TriggerError` when
   :class:`Triggers` is built, so it can be built before anything is shown:
   better a clear stop at the desk than a silent recording without triggers.
@@ -36,9 +38,11 @@ OR'd together. The scheme therefore never shares bits between events:
   as ``16 | 5`` and both survive. :meth:`Codes.validate` refuses any scheme
   where two codes overlap.
 
-Action triggers are deliberately absent: every action is already logged per
-frame with its run time, which is enough to realign it to the frame
-triggers and the emulator state.
+* **inputs**, in place of the frames (``on_frame`` off): each control of
+  ``codes.inputs`` owns one bit of its own, held on the lines for as long as
+  the control is held, so every press and release of each button is an edge
+  of its own line. A line has eight bits, the lifecycle events take four, so
+  a recording marks frames or inputs, never both.
 
 Backend deps (pylsl, pyserial, pyparallel, hidapi) are imported lazily, in the
 backend that needs them, so the core stays dependency-free.
@@ -49,16 +53,21 @@ from __future__ import annotations
 import logging
 import time
 from dataclasses import asdict, dataclass, field
-from typing import Any, Protocol
+from typing import TYPE_CHECKING, Any, Protocol
 
 from .clock import Clock
+
+if TYPE_CHECKING:
+    from ..save.logging import Logger
 
 
 log = logging.getLogger(__name__)
 
 LIFECYCLE_EVENTS = ("task_start", "task_stop", "episode_start", "scanner_start")
+#: The codes of one bit: what each input's code must be.
+_ONE_BIT_CODES = tuple(1 << bit for bit in range(8))
 SYNC_MODES = ("wait", "send", "none")
-TRIGGER_BACKENDS = ("null", "lsl", "serial", "parallel", "hid")
+TRIGGER_BACKENDS = ("null", "lsl", "serial", "parallel", "hid", "dlpio8", "megttlbox")
 
 
 @dataclass(frozen=True)
@@ -104,6 +113,8 @@ class Codes:
     task_stop: int = 1 << 4
     episode_start: int = 1 << 5
     scanner_start: int = 1 << 6
+    #: control name -> its own bit, held while the control is held
+    inputs: dict[str, int] = field(default_factory=dict)
 
     @property
     def frame_mask(self) -> int:
@@ -130,7 +141,8 @@ class Codes:
         """Refuse any scheme in which two triggers could not be told apart.
 
         :raises ValueError: if a code leaves one byte, overlaps the frame
-            field, or overlaps another lifecycle code.
+            field, or overlaps another lifecycle code; or if an input's code is
+            not one bit, or shares it with another input or a lifecycle code.
         """
         if not 1 <= self.frame_bits <= 7:
             raise ValueError(f"triggers: frame_bits must be in 1..7, got {self.frame_bits}")
@@ -147,6 +159,20 @@ class Codes:
                 if codes[a] & codes[b]:
                     raise ValueError(f"triggers: codes {a}={codes[a]} and {b}={codes[b]} "
                                      "share a bit; coincident triggers could not be decoded")
+        self._validate_inputs(codes)
+
+    def _validate_inputs(self, lifecycle_codes: dict[str, int]) -> None:
+        """Each input's code is one bit of the byte that no other input or lifecycle code has."""
+        owners = {code: name for name, code in lifecycle_codes.items()}
+        for control, code in self.inputs.items():
+            if isinstance(code, bool) or not isinstance(code, int) or code not in _ONE_BIT_CODES:
+                raise ValueError(f"triggers: input code {control}={code!r} must be one bit, "
+                                 f"one of {_ONE_BIT_CODES}")
+            taken = [owner for owned, owner in owners.items() if owned & code]
+            if taken:
+                raise ValueError(f"triggers: input code {control}={code} shares its bit with "
+                                 f"{taken[0]}; each input needs a bit of its own")
+            owners[code] = control
 
 
 @dataclass(frozen=True)
@@ -185,7 +211,7 @@ class TriggerSettings:
     sync: SyncSettings = field(default_factory=SyncSettings)
     backend: str = "null"
     port: str | None = None
-    lsl_stream_name: str = "fmri_gym"
+    lsl_stream_name: str = "neuroimagym"
     #: hid only: which box of :data:`HID_DEVICES`; ``port`` is then its digital port (``A``).
     hid_device: str = "mcc-1208fs"
     #: parallel and hid only: how long a lifecycle code is held when no frame
@@ -231,6 +257,9 @@ class TriggerSettings:
                                  f"expected one of {tuple(ports)}")
         if s.frame_every < 1:
             raise ValueError("triggers: frame_every must be >= 1")
+        if codes.inputs and s.on_frame:
+            raise ValueError("triggers: codes.inputs marks the inputs in place of the frames, "
+                             "so on_frame must be false")
         if sync.mode == "send" and s.backend == "null":
             raise TriggerError('triggers: sync.mode "send" sends scanner_start on the trigger '
                                'line, so triggers.backend must not be "null"')
@@ -350,6 +379,76 @@ class _HID:
         self._dev.close()
 
 
+class _DlpIo8:
+    """A DLP-IO8: each of its eight lines is set by an ASCII byte of its own, so a code's lines
+    change one after the other, within the one write that carries them."""
+
+    holds_level = True
+    _SET_HIGH = b"12345678"
+    _SET_LOW = b"QWERTYUI"
+
+    def __init__(self, port: str) -> None:
+        import serial
+        self._port = serial.serial_for_url(port, baudrate=115200, timeout=0.2)
+        self._port.reset_input_buffer()
+        self._port.write(b"'")                  # its ping, answered with Q
+        if self._port.read(1) != b"Q":
+            self._port.close()
+            raise OSError("no DLP-IO8 answered its ping")
+        self.clear()
+
+    def send(self, value: int) -> None:
+        self._port.write(bytes((self._SET_HIGH if value >> line & 1 else self._SET_LOW)[line]
+                               for line in range(8)))
+
+    def clear(self) -> None:
+        self.send(0)
+
+    def close(self) -> None:
+        self.clear()
+        self._port.close()
+
+
+class _MegTtlBox:
+    """NeuroSpin's MEG TTL box, an Arduino Mega: one opcode sets all eight lines at once when
+    its firmware says it can; older firmware sets them high, then low, in one write."""
+
+    holds_level = True
+    _GET_INFO, _SET_HIGH_MASK, _SET_LOW_MASK, _SET_PORT_MASK = 1, 13, 14, 17
+    _CAN_SET_PORT = 0x01
+    #: the Arduino restarts when the port opens, and reads nothing while it boots
+    _BOOT_S = 2.0
+
+    def __init__(self, port: str) -> None:
+        import serial
+        self._port = serial.serial_for_url(port, baudrate=115200, timeout=0.3)
+        self._port.dtr = True
+        time.sleep(self._BOOT_S)
+        self._port.reset_input_buffer()
+        self._port.write(bytes([self._GET_INFO]))
+        info = self._port.read(5)               # nothing at all from firmware without it
+        if info and info[:3] != b"MTB":
+            self._port.close()
+            raise OSError(f"the device answered {info!r}, not a MEG TTL box")
+        self.can_set_port = len(info) == 5 and bool(info[4] & self._CAN_SET_PORT)
+        self.clear()
+
+    def send(self, value: int) -> None:
+        value &= 0xFF
+        if self.can_set_port:
+            self._port.write(bytes([self._SET_PORT_MASK, value]))
+        else:
+            self._port.write(bytes([self._SET_HIGH_MASK, value, self._SET_LOW_MASK,
+                                    ~value & 0xFF]))
+
+    def clear(self) -> None:
+        self._port.write(bytes([self._SET_LOW_MASK, 0xFF]))
+
+    def close(self) -> None:
+        self.clear()
+        self._port.close()
+
+
 def _open_backend(s: TriggerSettings) -> tuple[_Backend, str]:
     """Open the configured transport.
 
@@ -362,8 +461,8 @@ def _open_backend(s: TriggerSettings) -> tuple[_Backend, str]:
         return _Null(), "null"
     target = {"lsl": s.lsl_stream_name, "hid": f"{s.hid_device}:{s.port}"}.get(s.backend, s.port)
     if s.backend != "lsl" and not s.port:
-        example = ("A or B, the box's digital port" if s.backend == "hid"
-                   else "/dev/ttyUSB0 or /dev/parport0")
+        example = {"hid": "A or B, the box's digital port", "parallel": "/dev/parport0"}.get(
+            s.backend, "/dev/ttyUSB0, /dev/ttyACM0 or COM3")
         raise TriggerError(f"triggers: backend {s.backend!r} needs a port (e.g. {example})")
     try:
         if s.backend == "lsl":
@@ -372,10 +471,16 @@ def _open_backend(s: TriggerSettings) -> tuple[_Backend, str]:
             return _Serial(s.port), f"serial:{target}"
         if s.backend == "hid":
             return _HID(s.hid_device, s.port), f"hid:{target}"
+        if s.backend == "dlpio8":
+            return _DlpIo8(s.port), f"dlpio8:{target}"
+        if s.backend == "megttlbox":
+            box = _MegTtlBox(s.port)
+            how = "" if box.can_set_port else " (firmware sets the lines in two steps)"
+            return box, f"megttlbox:{target}{how}"
         return _Parallel(s.port), f"parallel:{target}"
     except ImportError as exc:
-        pkg = {"lsl": "pylsl", "serial": "pyserial", "parallel": "pyparallel",
-               "hid": "hidapi"}[s.backend]
+        pkg = {"lsl": "pylsl", "parallel": "pyparallel", "hid": "hidapi"}.get(s.backend,
+                                                                             "pyserial")
         raise TriggerError(f"triggers: the {s.backend} backend needs the {pkg} "
                            f"package (pip install {pkg})") from exc
     except Exception as exc:  # noqa: BLE001 -- any device failure, as a TriggerError
@@ -401,10 +506,13 @@ class Triggers:
     :ivar events: every lifecycle trigger sent, with its value and times.
     """
 
-    def __init__(self, settings: TriggerSettings) -> None:
+    def __init__(self, settings: TriggerSettings, logger: Logger | None = None) -> None:
         """Open the backend.
 
         :param settings: validated trigger settings.
+        :param logger: the log that gets a ``trigger_sent`` line (``name``, ``value``) for
+            each code a backend puts on the line, and for each clear (``value`` 0); ``None``
+            logs nothing.
         :raises TriggerError: if the backend cannot be opened.
         """
         self.settings = settings
@@ -417,18 +525,31 @@ class Triggers:
         self.last_frame = 0
         self._level = 0     # frame code currently on the lines (0 between blocks)
         self._n_sent = 0    # frame triggers sent in the current block
+        self._logger = logger
+        self._held_inputs_level = 0     # the bits of the inputs held
 
     @classmethod
-    def from_dict(cls, section: dict | None) -> Triggers:
+    def from_dict(cls, section: dict | None, logger: Logger | None = None) -> Triggers:
         """Build from a ``triggers`` section.
 
         :param section: the dict, or ``None`` for the defaults (``null``
             backend, wait for the scanner key).
+        :param logger: the log of what is sent (see :meth:`__init__`); ``None`` logs nothing.
         :return: an open :class:`Triggers`.
         :raises TriggerError: if the backend cannot be opened.
         :raises ValueError: on an invalid section.
         """
-        return cls(TriggerSettings.from_dict(section))
+        return cls(TriggerSettings.from_dict(section), logger)
+
+    def _log_sent(self, perf_time: float, name: str, value: int) -> None:
+        """Log a code put on the line, when there is a log and a backend that sends.
+
+        :param perf_time: ``perf_counter`` when it was sent.
+        :param name: the lifecycle event, ``frame``, ``pulse``, ``inputs`` or ``clear``.
+        :param value: the code; 0 for ``clear``.
+        """
+        if self._logger is not None and self.enabled:
+            self._logger.log_run_event("trigger_sent", perf_time, name=name, value=value)
 
     def lifecycle(self, name: str) -> int:
         """Send a lifecycle trigger, OR'd with the frame level in force.
@@ -439,14 +560,41 @@ class Triggers:
         :param name: one of :data:`LIFECYCLE_EVENTS`.
         :return: the value sent.
         """
-        value = self.codes.lifecycle(name) | self._level
+        value = self.codes.lifecycle(name) | self._level | self._held_inputs_level
         self._backend.send(value)
+        perf_time = time.perf_counter()
         self.events.append({"name": name, "value": value,
-                            "wall_time": time.time(), "perf_time": time.perf_counter()})
+                            "wall_time": time.time(), "perf_time": perf_time})
+        self._log_sent(perf_time, name, value)
         if self._backend.holds_level and self._level == 0:
             time.sleep(self.settings.pulse_ms / 1000.0)
-            self._backend.clear()
+            self._restore_held_inputs_level()
         return value
+
+    def hold_input_codes(self, held_controls: frozenset[str]) -> int:
+        """Put the bit of each input in ``held_controls`` on the lines, and drop the others'.
+
+        :param held_controls: every control held now; those without a code are ignored.
+        :return: the bits now held; sent only when they changed.
+        """
+        level = 0
+        for control, code in self.codes.inputs.items():
+            if control in held_controls:
+                level |= code
+        if level != self._held_inputs_level:
+            self._held_inputs_level = level
+            self._backend.send(level)       # a release too: on serial and LSL, a value is an event
+            self._log_sent(time.perf_counter(), "inputs", level)
+        return level
+
+    def _restore_held_inputs_level(self) -> None:
+        """Leave only the bits of the inputs held on the lines, on a transport that holds them."""
+        if self._held_inputs_level and self._backend.holds_level:
+            self._backend.send(self._held_inputs_level)
+            self._log_sent(time.perf_counter(), "inputs", self._held_inputs_level)
+            return
+        self._backend.clear()
+        self._log_sent(time.perf_counter(), "clear", 0)
 
     def frame(self) -> int:
         """Send the next frame trigger of the block, if this frame gets one.
@@ -462,6 +610,7 @@ class Triggers:
             return 0
         self._level = self.codes.frame(n // s.frame_every)
         self._backend.send(self._level)
+        self._log_sent(time.perf_counter(), "frame", self._level)
         self.last_frame = self._level
         return self._level
 
@@ -478,7 +627,7 @@ class Triggers:
         """Drop the frame level at the end of a game block."""
         self._level = 0
         self._n_sent = 0
-        self._backend.clear()
+        self._restore_held_inputs_level()
 
     def close(self) -> None:
         """Close the transport."""
@@ -497,8 +646,10 @@ class Triggers:
         t0 = time.perf_counter()
         self._backend.send(value)
         took = time.perf_counter() - t0
+        self._log_sent(t0 + took, "pulse", value)
         time.sleep(hold_s)
         self._backend.clear()
+        self._log_sent(time.perf_counter(), "clear", 0)
         return took
 
     def status(self) -> str:
@@ -514,10 +665,13 @@ class Triggers:
         sync = self.sync
         start = {"wait": f"wait for scanner key {sync.key!r}",
                  "send": f"send scanner_start, then wait {sync.delay:g} s",
-                 "none": "no scanner sync (start on SPACE)"}[sync.mode]
+                 "none": "no scanner sync (start on the experimenter's key)"}[sync.mode]
         out = (f"codes over {self.active}" if self.enabled
                else "no trigger codes sent (backend null)")
         parts = [start, out]
+        if self.codes.inputs and self.enabled:
+            parts.append("inputs marked, not frames: " + ", ".join(
+                f"{control}={code}" for control, code in self.codes.inputs.items()))
         if self.settings.defaulted:
             parts.append("NOT SET: " + ", ".join(self.settings.defaulted))
         return " | ".join(parts)

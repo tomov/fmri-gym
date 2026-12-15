@@ -38,17 +38,17 @@ from humans.sync.clock import Clock
 def no_key_action(adapter) -> tuple:
     """The action for "no key held", if the block's keys define one.
 
-    A real-time phase must map ``""`` (see :mod:`humans.adapters.keymap`), so
+    A real-time phase must map ``""`` (see :mod:`humans.keymaps`), so
     standing still is an action like any other. A turn-based phase has no such
     entry, on purpose: nothing happens until a key is pressed, and
-    ``resolve(frozenset())`` raises rather than invent a step. A policy in that
+    ``resolve(frozenset(), {})`` raises rather than invent a step. A policy in that
     mode is allowed to press nothing too, which costs it the frame.
 
     :param adapter: the block's adapter.
     :return: ``(action, True)``, or ``(None, False)`` in a turn-based phase.
     """
     try:
-        return adapter.keymap.resolve(frozenset()), True
+        return adapter.keymap.resolve(frozenset(), {}), True
     except ValueError:
         return None, False
 
@@ -238,7 +238,7 @@ def main() -> None:
     p.add_argument("--policy-seed", type=int, default=0)
     args = p.parse_args()
 
-    # The same load and check fmri_play runs, so one curriculum file suits both players.
+    # The same load and check `neuroimagym play` runs, so one curriculum file suits both players.
     # No run label to derive seeds from: a phase that pins none plays 1000 + its index.
     curriculum, _ = Curriculum.load(args.curriculum).with_seeds(lambda i: 1000 + i)
     outdir = args.outdir or os.path.join(
@@ -247,8 +247,8 @@ def main() -> None:
     # No scanner here, so the run's zero is simply when it started: the time
     # columns stay the same shape as a human run's, measured from that.
     clock.trigger()
-    logger = Logger(outdir, args.subject, curriculum.record(), clock)
-    logger.set_trigger_time()
+    logger = Logger(outdir, args.subject, curriculum.record())
+    logger.log_trigger_time(clock.t0_perf, clock.t0_epoch)
 
     for index, phase in enumerate(curriculum.phases):
         if not isinstance(phase, GamePhase):

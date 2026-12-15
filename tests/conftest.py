@@ -89,16 +89,16 @@ def _plan(config: pytest.Config) -> Plan:
 
 
 def pytest_configure(config: pytest.Config) -> None:
-    config.fmri_plan = _plan(config)
-    config.fmri_recordings = {}
-    config.fmri_sessions = {}
-    config.fmri_resumed = {}
+    config.suite_plan = _plan(config)
+    config.suite_recordings = {}
+    config.suite_sessions = {}
+    config.suite_resumed = {}
 
 
 def pytest_report_header(config: pytest.Config) -> list[str]:
-    plan: Plan = config.fmri_plan
+    plan: Plan = config.suite_plan
     missing = {b: BACKENDS[b].missing() for b in plan.selected}
-    lines = [f"fmri-gym backends ({plan.why}): "
+    lines = [f"neuroimagym backends ({plan.why}): "
              + (", ".join(b for b in plan.selected if not missing[b]) or "none")]
     if plan.headless != plan.selected:
         lines.append("  headless runs: " + (", ".join(plan.headless) or "none")
@@ -113,7 +113,7 @@ def pytest_report_header(config: pytest.Config) -> list[str]:
 # --- parametrization over the selected backends -----------------------------
 
 def pytest_generate_tests(metafunc: pytest.Metafunc) -> None:
-    plan: Plan = metafunc.config.fmri_plan
+    plan: Plan = metafunc.config.suite_plan
     if "smoke_config" in metafunc.fixturenames:
         backends = plan.headless if "session" in metafunc.fixturenames else plan.selected
         pairs = [(b, c) for b in backends for c in BACKENDS[b].smoke]
@@ -149,13 +149,13 @@ class Smoke:
 
 @pytest.fixture
 def plan(request: pytest.FixtureRequest) -> Plan:
-    return request.config.fmri_plan
+    return request.config.suite_plan
 
 
 @pytest.fixture
 def smoke_config(request: pytest.FixtureRequest) -> Smoke:
     backend, path = request.param
-    request.config.fmri_plan.gate(backend)
+    request.config.suite_plan.gate(backend)
     return Smoke(backend, path)
 
 
@@ -163,7 +163,7 @@ def smoke_config(request: pytest.FixtureRequest) -> Smoke:
 def game_phase(request: pytest.FixtureRequest) -> tuple[str, str, dict]:
     """``(backend, config path, the phase dict)`` for one game phase of one config."""
     backend, path, index = request.param
-    request.config.fmri_plan.gate(backend)
+    request.config.suite_plan.gate(backend)
     phase = game_phases(REPO / path)[index]
     assert phase_backend(phase) == backend
     return backend, path, phase
@@ -185,7 +185,7 @@ def _owner_of(path: Path) -> str | None:
 
 def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item]) -> None:
     """Deselect the one-backend tests of backends not selected; the gate fixture does the rest."""
-    plan: Plan = config.fmri_plan
+    plan: Plan = config.suite_plan
     keep, dropped = [], []
     for item in items:
         marker = item.get_closest_marker("backend")
@@ -205,7 +205,7 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 def _backend_marker_gate(request: pytest.FixtureRequest) -> None:
     marker = request.node.get_closest_marker("backend")
     if marker:
-        request.config.fmri_plan.gate(marker.args[0])
+        request.config.suite_plan.gate(marker.args[0])
 
 
 # --- shared helpers -----------------------------------------------------------

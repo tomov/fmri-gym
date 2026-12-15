@@ -4,7 +4,7 @@
 gymnasium 0.28, so the env never imports it: it drives ``vizdoom.DoomGame``
 against a checkout's scenario assets (``conf.cfg`` + ``<task>.wad`` under
 ``<repo>/COOM/env/scenarios/<scenario>/``, from the phase ``repo`` field or
-``COOM_REPO``).  This adapter builds one env per block and logs its sound,
+the ``external/coom`` checkout).  This adapter builds one env per block and logs its sound,
 game variables, and every object and label ``coom_gym`` turns on. The level's
 sector geometry is logged once per episode, on its first frame: a level has
 over a thousand sectors, and writing them on every frame costs more than the

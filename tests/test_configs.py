@@ -1,6 +1,7 @@
-"""Every config in the repo is one ``fmri-play`` would start, and the suite's table covers every backend.
+"""Every config in the repo is one ``neuroimagym play`` would start, and the suite's table covers
+every backend.
 
-Engine-free: nothing is built. ``validate_curriculum`` is the check ``fmri_play``
+Engine-free: nothing is built. ``validate_curriculum`` is the check ``neuroimagym play``
 runs before the window opens, so a config that fails here fails at the desk.
 """
 
@@ -35,7 +36,8 @@ def test_its_example_rig_plays_it(path):
     on = GMPD3_RIG if "-GMPD3-" in path.name else KEYBOARD_RIG
     problems = RunConfig(curriculum=Curriculum.load(str(path)), rig=on, subject="sub-01", ses=1,
                          run=1, duration=None, resume=False, loop=False,
-                         dummy_trigger=True, skip_load_games=False).problems()
+                         dummy_trigger=True, skip_load_games=False,
+                         calibration_files=()).problems()
     assert not problems, f"{on.path}: " + "\n".join(problems)
 
 

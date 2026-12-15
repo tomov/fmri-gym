@@ -1,0 +1,5 @@
+/* In the PDF, show every tab of a tabbed block (each OS's install command), and no copy buttons */
+@media print {
+  .tabbed-content > .tabbed-block { display: block !important; }
+  .md-code__nav { display: none; }
+}

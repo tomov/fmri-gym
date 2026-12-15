@@ -1,0 +1,38 @@
+% A run: the three things it reads, what it exchanges with the participant and the acquisition,
+% and the folder it writes. Shown on docs/overview/what-it-is.md.
+\documentclass[tikz,border=0pt]{standalone}
+\input{style}
+\begin{document}
+\begin{tikzpicture}[node distance=6mm and 25mm]
+  \node[machine, minimum height=46mm, text width=34mm] (play)
+    {\textbf{neuroimagym play}\\[2pt] one run, one process\\[8pt]
+     \footnotesize checks everything at the desk, opens the participant's screen, waits for the
+     trigger, plays the phases};
+
+  \node[written, text width=40mm, left=of play, yshift=17mm] (curriculum)
+    {\textbf{curriculum}\\ \footnotesize what is played: the phases,\\ and each game's controls};
+  \node[written, text width=40mm, left=of play] (rig)
+    {\textbf{rig file}\\ \footnotesize this setup: screen, devices,\\ trigger line, data folder};
+  \node[written, text width=40mm, left=of play, yshift=-17mm] (numbers)
+    {\textbf{the run's numbers}\\ \footnotesize participant, session, run:\\ a line of the session script};
+
+  \node[played, text width=44mm, right=of play, yshift=17mm] (participant)
+    {\textbf{participant}\\ \footnotesize screen, sound, and\\ input devices};
+  \node[acquisition, text width=44mm, right=of play] (acquisition)
+    {\textbf{scanner, MEG or EEG}\\ \footnotesize the brain recording};
+  \node[recorded, text width=44mm, right=of play, yshift=-17mm] (data)
+    {\textbf{the run's data folder}\\ \footnotesize the manifest, the run's log, and\\ each block's log, frames and sound};
+
+  \foreach \file in {curriculum, rig, numbers} {\draw[flow] (\file.east) -- (\file.east -| play.west);}
+
+  \draw[flow] ([yshift=2mm]participant.west -| play.east) -- node[label, above] {frames, sound}
+    ([yshift=2mm]participant.west);
+  \draw[flow] ([yshift=-2mm]participant.west) -- node[label, below] {presses}
+    ([yshift=-2mm]participant.west -| play.east);
+  \draw[flow, draw=acquisition] ([yshift=2mm]acquisition.west) -- node[label, above] {trigger (fMRI)}
+    ([yshift=2mm]acquisition.west -| play.east);
+  \draw[flow, draw=acquisition] ([yshift=-2mm]acquisition.west -| play.east)
+    -- node[label, below] {codes (MEG, EEG)} ([yshift=-2mm]acquisition.west);
+  \draw[flow, draw=recorded] (data.west -| play.east) -- node[label, above] {the record} (data.west);
+\end{tikzpicture}
+\end{document}

@@ -738,215 +738,6 @@ wheels = [
 ]
 
 [[package]]
-name = "fmri-gym"
-version = "0.1.0"
-source = { editable = "." }
-dependencies = [
-    { name = "gymnasium" },
-    { name = "h5py" },
-    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
-    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
-    { name = "pygame-ce" },
-    { name = "replay-state-gym" },
-    { name = "setuptools" },
-    { name = "sounddevice" },
-]
-
-[package.optional-dependencies]
-aigamestore = [
-    { name = "aigamestore-gym" },
-    { name = "replay-state-gym" },
-]
-ale = [
-    { name = "ale-py" },
-]
-all = [
-    { name = "aigamestore-gym" },
-    { name = "ale-py" },
-    { name = "arc3-gym", marker = "python_full_version >= '3.12'" },
-    { name = "baba-auto-gym" },
-    { name = "box2d" },
-    { name = "coom-gym" },
-    { name = "crafter-gym" },
-    { name = "gymnasium", extra = ["mujoco"] },
-    { name = "hidapi" },
-    { name = "minihack" },
-    { name = "minihack-levels" },
-    { name = "nethack-gym" },
-    { name = "nle" },
-    { name = "pylsl" },
-    { name = "pyparallel" },
-    { name = "pyserial" },
-    { name = "pyside6-essentials" },
-    { name = "replay-state-gym" },
-    { name = "rushhour-gym" },
-    { name = "shimmy" },
-    { name = "stable-retro" },
-    { name = "supertuxkart-gym" },
-    { name = "tile-match-gym" },
-    { name = "vgdl-gym" },
-    { name = "vizdoom" },
-    { name = "vizdoom-gym" },
-]
-arc3 = [
-    { name = "arc3-gym", marker = "python_full_version >= '3.12'" },
-    { name = "replay-state-gym" },
-]
-baba = [
-    { name = "baba-gym" },
-    { name = "replay-state-gym" },
-]
-baba-auto = [
-    { name = "baba-auto-gym" },
-    { name = "replay-state-gym" },
-]
-box2d = [
-    { name = "box2d" },
-]
-coom = [
-    { name = "coom-gym" },
-    { name = "replay-state-gym" },
-    { name = "vizdoom-gym" },
-]
-crafter = [
-    { name = "crafter-gym" },
-]
-dbp = [
-    { name = "aigamestore-gym" },
-    { name = "baba-auto-gym" },
-    { name = "coom-gym" },
-    { name = "crafter-gym" },
-    { name = "minihack" },
-    { name = "minihack-levels" },
-    { name = "nle" },
-    { name = "replay-state-gym" },
-    { name = "rushhour-gym" },
-    { name = "supertuxkart-gym" },
-    { name = "vizdoom" },
-    { name = "vizdoom-gym" },
-]
-gui = [
-    { name = "pyside6-essentials" },
-]
-minihack = [
-    { name = "minihack" },
-    { name = "minihack-levels" },
-    { name = "nle" },
-    { name = "replay-state-gym" },
-]
-mujoco = [
-    { name = "gymnasium", extra = ["mujoco"] },
-]
-nethack = [
-    { name = "minihack-levels" },
-    { name = "nle" },
-    { name = "replay-state-gym" },
-]
-nethack-gym = [
-    { name = "nethack-gym" },
-]
-retro = [
-    { name = "stable-retro" },
-]
-rushhour = [
-    { name = "replay-state-gym" },
-    { name = "rushhour-gym" },
-]
-shimmy = [
-    { name = "shimmy" },
-]
-stk = [
-    { name = "supertuxkart-gym" },
-]
-tilematch = [
-    { name = "tile-match-gym" },
-]
-triggers = [
-    { name = "hidapi" },
-    { name = "pylsl" },
-    { name = "pyparallel" },
-    { name = "pyserial" },
-]
-vgdl = [
-    { name = "vgdl-gym" },
-]
-vizdoom = [
-    { name = "replay-state-gym" },
-    { name = "vizdoom" },
-    { name = "vizdoom-gym" },
-]
-
-[package.dev-dependencies]
-dev = [
-    { name = "import-linter", version = "2.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
-    { name = "import-linter", version = "2.16", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
-    { name = "pytest" },
-    { name = "pytest-timeout" },
-    { name = "ruff" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "aigamestore-gym", marker = "extra == 'aigamestore'", editable = "gym/aigamestore" },
-    { name = "ale-py", marker = "extra == 'ale'" },
-    { name = "arc3-gym", marker = "python_full_version >= '3.12' and extra == 'arc3'", editable = "gym/arc3" },
-    { name = "baba-auto-gym", marker = "extra == 'baba-auto'", editable = "gym/baba_auto" },
-    { name = "baba-gym", marker = "extra == 'baba'", editable = "gym/baba" },
-    { name = "box2d", marker = "extra == 'box2d'", specifier = ">=2.3.10" },
-    { name = "coom-gym", marker = "extra == 'coom'", editable = "gym/coom" },
-    { name = "crafter-gym", marker = "extra == 'crafter'", editable = "gym/crafter" },
-    { name = "fmri-gym", extras = ["dbp", "ale", "retro", "nethack", "nethack-gym", "vgdl", "arc3", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui"], marker = "extra == 'all'" },
-    { name = "fmri-gym", extras = ["vizdoom", "coom", "aigamestore", "crafter", "rushhour", "baba-auto", "minihack", "stk"], marker = "extra == 'dbp'" },
-    { name = "gymnasium" },
-    { name = "gymnasium", extras = ["mujoco"], marker = "extra == 'mujoco'" },
-    { name = "h5py" },
-    { name = "hidapi", marker = "extra == 'triggers'" },
-    { name = "minihack", marker = "extra == 'minihack'" },
-    { name = "minihack-levels", marker = "extra == 'minihack'", editable = "gym/minihack" },
-    { name = "minihack-levels", marker = "extra == 'nethack'", editable = "gym/minihack" },
-    { name = "nethack-gym", marker = "extra == 'nethack-gym'", specifier = "==0.1.0" },
-    { name = "nle", marker = "extra == 'minihack'", specifier = ">=1.3" },
-    { name = "nle", marker = "extra == 'nethack'", specifier = ">=1.3" },
-    { name = "numpy" },
-    { name = "pygame-ce" },
-    { name = "pylsl", marker = "extra == 'triggers'" },
-    { name = "pyparallel", marker = "extra == 'triggers'" },
-    { name = "pyserial", marker = "extra == 'triggers'" },
-    { name = "pyside6-essentials", marker = "extra == 'gui'", specifier = ">=6.6" },
-    { name = "replay-state-gym", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'aigamestore'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'arc3'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'baba'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'baba-auto'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'coom'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'minihack'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'nethack'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'rushhour'", editable = "gym/replay_state" },
-    { name = "replay-state-gym", marker = "extra == 'vizdoom'", editable = "gym/replay_state" },
-    { name = "rushhour-gym", marker = "extra == 'rushhour'", specifier = ">=0.7.0" },
-    { name = "setuptools", specifier = "<81" },
-    { name = "shimmy", marker = "extra == 'shimmy'" },
-    { name = "sounddevice" },
-    { name = "stable-retro", marker = "extra == 'retro'" },
-    { name = "supertuxkart-gym", marker = "extra == 'stk'", specifier = ">=0.1.4" },
-    { name = "tile-match-gym", marker = "extra == 'tilematch'" },
-    { name = "vgdl-gym", marker = "extra == 'vgdl'", editable = "gym/vgdl" },
-    { name = "vizdoom", marker = "extra == 'vizdoom'" },
-    { name = "vizdoom-gym", marker = "extra == 'coom'", editable = "gym/vizdoom" },
-    { name = "vizdoom-gym", marker = "extra == 'vizdoom'", editable = "gym/vizdoom" },
-]
-provides-extras = ["ale", "retro", "crafter", "baba", "baba-auto", "vgdl", "minihack", "nethack-gym", "nethack", "aigamestore", "arc3", "vizdoom", "coom", "rushhour", "stk", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui", "dbp", "all"]
-
-[package.metadata.requires-dev]
-dev = [
-    { name = "import-linter", specifier = ">=2.15" },
-    { name = "pytest", specifier = ">=8" },
-    { name = "pytest-timeout" },
-    { name = "ruff" },
-]
-
-[[package]]
 name = "fonttools"
 version = "4.65.0"
 source = { registry = "https://pypi.org/simple" }
@@ -1806,7 +1597,7 @@ wheels = [
 
 [[package]]
 name = "nethack-gym"
-version = "0.1.0"
+version = "0.2.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "gymnasium" },
@@ -1816,9 +1607,218 @@ dependencies = [
     { name = "pillow" },
     { name = "pygame-ce" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/74/52/c1bb14e148dd5b436b17f8f505c00a25a1ddc3809b8aab279815edde7f67/nethack_gym-0.1.0.tar.gz", hash = "sha256:26425f959701a1915f08fc2d4121bee39ef4bb7d1b98a9df9749c18cdb7a14c6", size = 4669964, upload-time = "2026-11-23T22:58:07.222Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/9d/b4/38025ab64bfa218a420dced27d40b6ab9c6cbb13ddd66cbdc73bdd502949/nethack_gym-0.2.1.tar.gz", hash = "sha256:cc0268fe4b84644bbb34fba89fae8a70812f925c1ce51e365f293d8cacd16b55", size = 4670182, upload-time = "2026-12-14T23:54:16.911Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d4/78/3115ad10f76a07ce586a13a97cbe59ed5447cb86a9526ffff1d6827cac89/nethack_gym-0.1.0-py3-none-any.whl", hash = "sha256:44f69cc621fe6d75f95852526f3e8b69ba12e3e5fe042388f056e6eaef33c7c3", size = 5092926, upload-time = "2026-11-23T22:58:05.548Z" },
+    { url = "https://files.pythonhosted.org/packages/75/2c/e64761653ce99ae0d3dc341996d57e50473d8ea3e32878f607384e1540b6/nethack_gym-0.2.1-py3-none-any.whl", hash = "sha256:071925012d30d09f2b19c1983b85c2fe329a7ec53542b4226dafa34503a8a7a0", size = 5093154, upload-time = "2026-12-14T23:54:15.472Z" },
+]
+
+[[package]]
+name = "neuroimagym"
+version = "0.2.0"
+source = { editable = "." }
+dependencies = [
+    { name = "gymnasium" },
+    { name = "h5py" },
+    { name = "numpy", version = "2.2.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
+    { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
+    { name = "pygame-ce" },
+    { name = "replay-state-gym" },
+    { name = "setuptools" },
+    { name = "sounddevice" },
+]
+
+[package.optional-dependencies]
+aigamestore = [
+    { name = "aigamestore-gym" },
+    { name = "replay-state-gym" },
+]
+ale = [
+    { name = "ale-py" },
+]
+all = [
+    { name = "aigamestore-gym" },
+    { name = "ale-py" },
+    { name = "arc3-gym", marker = "python_full_version >= '3.12'" },
+    { name = "baba-auto-gym" },
+    { name = "box2d" },
+    { name = "coom-gym" },
+    { name = "crafter-gym" },
+    { name = "gymnasium", extra = ["mujoco"] },
+    { name = "hidapi" },
+    { name = "minihack" },
+    { name = "minihack-levels" },
+    { name = "nethack-gym" },
+    { name = "nle" },
+    { name = "pylsl" },
+    { name = "pyparallel" },
+    { name = "pyserial" },
+    { name = "pyside6-essentials" },
+    { name = "replay-state-gym" },
+    { name = "rushhour-gym" },
+    { name = "shimmy" },
+    { name = "stable-retro" },
+    { name = "supertuxkart-gym" },
+    { name = "tile-match-gym" },
+    { name = "vgdl-gym" },
+    { name = "vizdoom" },
+    { name = "vizdoom-gym" },
+]
+arc3 = [
+    { name = "arc3-gym", marker = "python_full_version >= '3.12'" },
+    { name = "replay-state-gym" },
+]
+baba = [
+    { name = "baba-gym" },
+    { name = "replay-state-gym" },
+]
+baba-auto = [
+    { name = "baba-auto-gym" },
+    { name = "replay-state-gym" },
+]
+box2d = [
+    { name = "box2d" },
+]
+coom = [
+    { name = "coom-gym" },
+    { name = "replay-state-gym" },
+    { name = "vizdoom-gym" },
+]
+crafter = [
+    { name = "crafter-gym" },
+]
+dbp = [
+    { name = "aigamestore-gym" },
+    { name = "baba-auto-gym" },
+    { name = "coom-gym" },
+    { name = "crafter-gym" },
+    { name = "minihack" },
+    { name = "minihack-levels" },
+    { name = "nle" },
+    { name = "replay-state-gym" },
+    { name = "rushhour-gym" },
+    { name = "supertuxkart-gym" },
+    { name = "vizdoom" },
+    { name = "vizdoom-gym" },
+]
+gui = [
+    { name = "pyside6-essentials" },
+]
+minihack = [
+    { name = "minihack" },
+    { name = "minihack-levels" },
+    { name = "nle" },
+    { name = "replay-state-gym" },
+]
+mujoco = [
+    { name = "gymnasium", extra = ["mujoco"] },
+]
+nethack = [
+    { name = "minihack-levels" },
+    { name = "nle" },
+    { name = "replay-state-gym" },
+]
+nethack-gym = [
+    { name = "nethack-gym" },
+]
+retro = [
+    { name = "stable-retro" },
+]
+rushhour = [
+    { name = "replay-state-gym" },
+    { name = "rushhour-gym" },
+]
+shimmy = [
+    { name = "shimmy" },
+]
+stk = [
+    { name = "supertuxkart-gym" },
+]
+tilematch = [
+    { name = "tile-match-gym" },
+]
+triggers = [
+    { name = "hidapi" },
+    { name = "pylsl" },
+    { name = "pyparallel" },
+    { name = "pyserial" },
+]
+vgdl = [
+    { name = "vgdl-gym" },
+]
+vizdoom = [
+    { name = "replay-state-gym" },
+    { name = "vizdoom" },
+    { name = "vizdoom-gym" },
+]
+
+[package.dev-dependencies]
+dev = [
+    { name = "import-linter", version = "2.15", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.11'" },
+    { name = "import-linter", version = "2.16", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.11'" },
+    { name = "pytest" },
+    { name = "pytest-timeout" },
+    { name = "ruff" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "aigamestore-gym", marker = "extra == 'aigamestore'", editable = "gym/aigamestore" },
+    { name = "ale-py", marker = "extra == 'ale'" },
+    { name = "arc3-gym", marker = "python_full_version >= '3.12' and extra == 'arc3'", editable = "gym/arc3" },
+    { name = "baba-auto-gym", marker = "extra == 'baba-auto'", editable = "gym/baba_auto" },
+    { name = "baba-gym", marker = "extra == 'baba'", editable = "gym/baba" },
+    { name = "box2d", marker = "extra == 'box2d'", specifier = ">=2.3.10" },
+    { name = "coom-gym", marker = "extra == 'coom'", editable = "gym/coom" },
+    { name = "crafter-gym", marker = "extra == 'crafter'", editable = "gym/crafter" },
+    { name = "gymnasium" },
+    { name = "gymnasium", extras = ["mujoco"], marker = "extra == 'mujoco'" },
+    { name = "h5py" },
+    { name = "hidapi", marker = "extra == 'triggers'" },
+    { name = "minihack", marker = "extra == 'minihack'" },
+    { name = "minihack-levels", marker = "extra == 'minihack'", editable = "gym/minihack" },
+    { name = "minihack-levels", marker = "extra == 'nethack'", editable = "gym/minihack" },
+    { name = "nethack-gym", marker = "extra == 'nethack-gym'", specifier = "==0.2.1" },
+    { name = "neuroimagym", extras = ["dbp", "ale", "retro", "nethack", "nethack-gym", "vgdl", "arc3", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui"], marker = "extra == 'all'" },
+    { name = "neuroimagym", extras = ["vizdoom", "coom", "aigamestore", "crafter", "rushhour", "baba-auto", "minihack", "stk"], marker = "extra == 'dbp'" },
+    { name = "nle", marker = "extra == 'minihack'", specifier = ">=1.3" },
+    { name = "nle", marker = "extra == 'nethack'", specifier = ">=1.3" },
+    { name = "numpy" },
+    { name = "pygame-ce" },
+    { name = "pylsl", marker = "extra == 'triggers'" },
+    { name = "pyparallel", marker = "extra == 'triggers'" },
+    { name = "pyserial", marker = "extra == 'triggers'" },
+    { name = "pyside6-essentials", marker = "extra == 'gui'", specifier = ">=6.6" },
+    { name = "replay-state-gym", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'aigamestore'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'arc3'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'baba'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'baba-auto'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'coom'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'minihack'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'nethack'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'rushhour'", editable = "gym/replay_state" },
+    { name = "replay-state-gym", marker = "extra == 'vizdoom'", editable = "gym/replay_state" },
+    { name = "rushhour-gym", marker = "extra == 'rushhour'", specifier = ">=0.8.0" },
+    { name = "setuptools", specifier = "<81" },
+    { name = "shimmy", marker = "extra == 'shimmy'" },
+    { name = "sounddevice" },
+    { name = "stable-retro", marker = "extra == 'retro'" },
+    { name = "supertuxkart-gym", marker = "extra == 'stk'", specifier = ">=0.1.6" },
+    { name = "tile-match-gym", marker = "extra == 'tilematch'" },
+    { name = "vgdl-gym", marker = "extra == 'vgdl'", editable = "gym/vgdl" },
+    { name = "vizdoom", marker = "extra == 'vizdoom'" },
+    { name = "vizdoom-gym", marker = "extra == 'coom'", editable = "gym/vizdoom" },
+    { name = "vizdoom-gym", marker = "extra == 'vizdoom'", editable = "gym/vizdoom" },
+]
+provides-extras = ["ale", "retro", "crafter", "baba", "baba-auto", "vgdl", "minihack", "nethack-gym", "nethack", "aigamestore", "arc3", "vizdoom", "coom", "rushhour", "stk", "box2d", "mujoco", "shimmy", "tilematch", "triggers", "gui", "dbp", "all"]
+
+[package.metadata.requires-dev]
+dev = [
+    { name = "import-linter", specifier = ">=2.15" },
+    { name = "pytest", specifier = ">=8" },
+    { name = "pytest-timeout" },
+    { name = "ruff" },
 ]
 
 [[package]]
@@ -2523,7 +2523,7 @@ wheels = [
 
 [[package]]
 name = "rushhour-gym"
-version = "0.7.0"
+version = "0.8.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "gymnasium" },
@@ -2531,9 +2531,9 @@ dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/ff/49/95c19f05cf0884a1ec677492b975cb7bfdba101c9e7f62cb3207064a96ff/rushhour_gym-0.7.0.tar.gz", hash = "sha256:377e4a1d33a0150459848b960bbf1ebbb7b2fa63d0fd29940bdfdfc9d962b00d", size = 40742, upload-time = "2026-10-09T09:17:29.288Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/db/b120f1c4e9a0d823bb9c2500ec842756137b65776987be5662bd62e2fe82/rushhour_gym-0.8.0.tar.gz", hash = "sha256:da008c510c3422f2fa25a58f3decdecf33ecd4bd5d8d48551fc734ebade6a5ba", size = 40744, upload-time = "2026-11-23T10:36:02.654Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/30/a8/f0202ef91ca298dcaa4b65f63d9a6cec1c5bba07fff81aa351a2851c036f/rushhour_gym-0.7.0-py3-none-any.whl", hash = "sha256:bbcffc61f6374c5e5b18b21426bc5133f6060a620ba7f2089e85cd9e13d622ef", size = 34286, upload-time = "2026-10-09T09:17:27.949Z" },
+    { url = "https://files.pythonhosted.org/packages/07/c0/3d67a15b146376052c21a766187fe6ac7ed1991e07ece0601a48249bc455/rushhour_gym-0.8.0-py3-none-any.whl", hash = "sha256:1af3bf36193a7babf4e589db2ec7cfa897f8d69ee1bd4611cb83655f6ef1662f", size = 34286, upload-time = "2026-11-23T10:36:01.71Z" },
 ]
 
 [[package]]
@@ -2620,7 +2620,7 @@ wheels = [
 
 [[package]]
 name = "supertuxkart-gym"
-version = "0.1.4"
+version = "0.1.6"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "gymnasium" },
@@ -2628,9 +2628,9 @@ dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/c1/f2/118c4ccc9fead38783ca60603fca7f34122238118a0ba6a63850c638dd71/supertuxkart_gym-0.1.4.tar.gz", hash = "sha256:ac736d29a75768e0563e7a42a627f0957d6b26251dc0e4bdb1ac9e0ec779a6d6", size = 42403, upload-time = "2026-10-21T15:26:14.407Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/d9/3c/cece48e907a66b07e1c3a4cd43b5d01c8f6f4c4fc5cec7c0af6351acb173/supertuxkart_gym-0.1.6.tar.gz", hash = "sha256:2e6a384afe3a75459eb7fdbf3eb3bd2903538751024c716447fd2fe3bba85415", size = 42216, upload-time = "2026-11-23T16:45:30.759Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/1e/cb/56540c55a1080c56a825cfe8fbd640bd65136727eae2bc58784dc13069dc/supertuxkart_gym-0.1.4-py3-none-any.whl", hash = "sha256:bc79f79cb237362987b06cbdf935721477526fc5baa0c0240bf0615e29aef354", size = 36535, upload-time = "2026-10-21T15:26:13.209Z" },
+    { url = "https://files.pythonhosted.org/packages/36/23/d42abf1d6324710ef03c4b9977587b88a4e4afb4c45c793beea383d639cc/supertuxkart_gym-0.1.6-py3-none-any.whl", hash = "sha256:32caf6a982b721996ea9a6bd5cf5005772ed259a3b9c40d5e67353808bafe15e", size = 36617, upload-time = "2026-11-23T16:45:29.676Z" },
 ]
 
 [[package]]

@@ -1,0 +1,36 @@
+% The look every figure of the documentation shares: the site's font (Roboto), one colour per kind
+% of thing, a white card that reads on the light and the dark theme alike.
+% Each figure is docs/images/src/<name>.tex, which \input's this file; tools/docs_images.py makes it
+% docs/images/<name>.svg.
+\usepackage[T1]{fontenc}
+\usepackage[sfdefault]{roboto}
+\usetikzlibrary{arrows.meta,positioning,decorations.pathreplacing,backgrounds,calc,fit}
+
+% What a person writes: a curriculum, a rig file, a session script.
+\definecolor{written}{HTML}{3F51B5}
+% The participant, and what they see, hear and press.
+\definecolor{played}{HTML}{E65100}
+% What a run records.
+\definecolor{recorded}{HTML}{2E7D32}
+% neuroimagym and the computer it runs on.
+\definecolor{machine}{HTML}{455A64}
+% The scanner, the MEG or the EEG, and the codes sent to it.
+\definecolor{acquisition}{HTML}{8E24AA}
+
+\tikzset{
+  every picture/.style={show background rectangle, inner frame sep=8pt,
+    background rectangle/.style={fill=white, rounded corners=4pt}, font=\small,
+    >={Stealth[length=2.2mm]}},
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=5pt, line width=0.6pt},
+  written/.style={box, draw=written, fill=written!7},
+  played/.style={box, draw=played, fill=played!8},
+  recorded/.style={box, draw=recorded, fill=recorded!8},
+  machine/.style={box, draw=machine, fill=machine!7},
+  acquisition/.style={box, draw=acquisition, fill=acquisition!7},
+  flow/.style={->, line width=0.7pt, draw=machine},
+  label/.style={font=\footnotesize, text=machine, align=center},
+  note/.style={font=\footnotesize, text=black!70, align=left},
+  grid line/.style={draw=black!15, line width=0.4pt},
+  step/.style={draw=machine, fill=#1, line width=0.5pt},
+  brace/.style={decorate, decoration={brace, amplitude=3pt}, draw=black!60},
+}

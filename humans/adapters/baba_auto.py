@@ -7,8 +7,8 @@ transformations, MOVE -- on the original levels' text maps, where ``baba``
 puzzles. ``baba_auto_gym`` (``gym/baba_auto/``) is the Gymnasium env over
 its ``pyBaba`` module, drawing with the engine's own GUI sprites (24 px tiles;
 the display scales the frame up). The engine is built from, and the maps and
-sprites read from, the baba-is-auto checkout at ``external/baba_auto`` (README
-"External checkouts"), or the phase's ``repo``.
+sprites read from, the baba-is-auto checkout at ``external/baba_auto``
+(docs/setup/install.md), or the phase's ``repo``.
 
 A phase's ``keys`` index ``Discrete(5)``: 0 = wait, 1 = up, 2 = down,
 3 = left, 4 = right. The phase's ``game`` is a map name under the checkout's

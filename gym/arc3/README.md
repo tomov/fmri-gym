@@ -15,4 +15,4 @@ obs, reward, terminated, truncated, info = env.step(0)   # the game's first simp
 frame = env.render()              # (512, 512, 3) uint8
 ```
 
-The game files go to `external/arc3` under the fmri-gym root, or to the `environments_dir` you pass; playing makes no network call and needs no API key. The action space is `Discrete(k)` over the game's simple actions in ascending order (`ACTION1..5`, then `ACTION7` undo, those the game offers). Games that offer `ACTION6` (a click) are refused. The reward is the number of levels completed by the step, and the episode ends on `WIN` or `GAME_OVER`. Deterministic: an episode replays from its seed and actions.
+The game files go to `external/arc3` under the neuroimagym root, or to the `environments_dir` you pass; playing makes no network call and needs no API key. The action space is `Discrete(k)` over the game's simple actions in ascending order (`ACTION1..5`, then `ACTION7` undo, those the game offers). Games that offer `ACTION6` (a click) are refused. The reward is the number of levels completed by the step, and the episode ends on `WIN` or `GAME_OVER`. Deterministic: an episode replays from its seed and actions.
