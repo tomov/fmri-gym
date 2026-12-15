@@ -1,0 +1,152 @@
+{
+  "curriculum": [
+    {
+      "__include": "common/crafter-GMPD3-stick-nav.json",
+      "instructions": {
+        "title": "Crafter, level 1",
+        "text": [
+          "Explore the world and try things.",
+          "The game itself will show you what works.",
+          "",
+          "The world waits for you: it moves one step each",
+          "time you press a button, and not otherwise.",
+          "",
+          "One task at a time is named above the game. Reach",
+          "it and the game says so, and names the next one.",
+          "",
+          "Controls:",
+          "   Stick   move",
+          "   A       interact / attack / collect",
+          "   B       sleep",
+          "   X       next menu item",
+          "   Y       do the menu item",
+          "",
+          "The menu holds the ten actions with no button of",
+          "their own: place stone, table, furnace, plant, and",
+          "make a wood / stone / iron pickaxe or sword. Last",
+          "in it is skip task, which puts your current task",
+          "off until later. X moves the cursor and shows it",
+          "over your character; Y performs it. Moving the",
+          "cursor also costs a turn.",
+          "",
+          "Press A to begin."
+        ]
+      },
+      "env_kwargs": {
+        "level": "L1_affordance"
+      },
+      "rewind_on": [
+        "lost"
+      ],
+      "rewind_frames": 1
+    },
+    {
+      "__include": "common/crafter-GMPD3-stick-nav.json",
+      "instructions": {
+        "title": "Crafter, level 2",
+        "text": [
+          "Explore the world and try things.",
+          "The game itself will show you what works.",
+          "",
+          "Pay attention to your health.",
+          "",
+          "The world waits for you: it moves one step each",
+          "time you press a button, and not otherwise.",
+          "",
+          "One task at a time is named above the game. Reach",
+          "it and the game says so, and names the next one.",
+          "",
+          "Controls:",
+          "   Stick   move",
+          "   A       interact / attack / collect",
+          "   B       sleep",
+          "   X       next menu item",
+          "   Y       do the menu item",
+          "",
+          "The menu holds the ten actions with no button of",
+          "their own: place stone, table, furnace, plant, and",
+          "make a wood / stone / iron pickaxe or sword. Last",
+          "in it is skip task, which puts your current task",
+          "off until later. X moves the cursor and shows it",
+          "over your character; Y performs it. Moving the",
+          "cursor also costs a turn.",
+          "",
+          "Press A to begin."
+        ]
+      },
+      "env_kwargs": {
+        "level": "L2_homeostasis"
+      }
+    },
+    {
+      "__include": "common/crafter-GMPD3-stick-nav.json",
+      "instructions": {
+        "title": "Crafter, level 3",
+        "text": [
+          "Explore the world and try things.",
+          "The game itself will show you what works.",
+          "",
+          "Pay attention to your health.",
+          "There are some additional dangers.",
+          "",
+          "The world waits for you: it moves one step each",
+          "time you press a button, and not otherwise.",
+          "",
+          "One task at a time is named above the game. Reach",
+          "it and the game says so, and names the next one.",
+          "",
+          "Controls:",
+          "   Stick   move",
+          "   A       interact / attack / collect",
+          "   B       sleep",
+          "   X       next menu item",
+          "   Y       do the menu item",
+          "",
+          "The menu holds the ten actions with no button of",
+          "their own: place stone, table, furnace, plant, and",
+          "make a wood / stone / iron pickaxe or sword. Last",
+          "in it is skip task, which puts your current task",
+          "off until later. X moves the cursor and shows it",
+          "over your character; Y performs it. Moving the",
+          "cursor also costs a turn.",
+          "",
+          "Press A to begin."
+        ]
+      },
+      "env_kwargs": {
+        "level": "L3_predation"
+      }
+    },
+    {
+      "__include": "common/crafter-GMPD3-stick-nav.json",
+      "instructions": {
+        "title": "Crafter",
+        "text": [
+          "Open-world survival. Gather materials, craft",
+          "tools, eat, drink, sleep, and stay alive.",
+          "",
+          "The world waits for you: it moves one step each",
+          "time you press a button, and not otherwise.",
+          "",
+          "Controls:",
+          "   Stick   move",
+          "   A       interact / attack / collect",
+          "   B       sleep",
+          "   X       next menu item",
+          "   Y       do the menu item",
+          "",
+          "The menu holds the ten actions with no button of",
+          "their own: place stone, table, furnace, plant, and",
+          "make a wood / stone / iron pickaxe or sword. X",
+          "moves the cursor and shows it over your character;",
+          "Y performs it. Moving the cursor also costs a turn.",
+          "",
+          "Press A to begin."
+        ]
+      },
+      "env_kwargs": {
+        "level": "L4_survival"
+      }
+    }
+  ]
+}
