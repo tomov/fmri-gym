@@ -125,6 +125,10 @@ class Controller(InputDevice):
         self.device_name = ""
         #: each stick axis's raw value, as of the last event that moved it
         self._raw_values: dict[str, float] = {}
+        #: for an axis with ``reversal_ms``: when each side was last let go, and the sides
+        #: whose push was taken for the stick's own (not pressed until let go)
+        self._let_go: dict[str, float] = {}
+        self._not_pressed: set[str] = set()
         self.attach(handle)
         if calibrated:
             self.load_calibration()
@@ -267,6 +271,7 @@ class Controller(InputDevice):
         if self.calibration is None:
             return f"{self.name}: {self.device_name!r}; axes UNCALIBRATED"
         axes = ", ".join(f"{name} {axis.on:.2f}/{axis.off:.2f}"
+                         + (f", no reversal within {axis.reversal_ms:g} ms" if axis.reversal_ms else "")
                          for name, axis in self.calibration.axes.items())
         return f"{self.name}: {self.device_name!r}; {axes} ({self.calibration_path})"
 
@@ -303,5 +308,23 @@ class Controller(InputDevice):
         self._set(axis_name, value)
         self._set(negative, max(0.0, -value))
         self._set(positive, max(0.0, value))
-        return (self._pull(negative, -value, axis.on, axis.off)
-                + self._pull(positive, value, axis.on, axis.off))
+        if not axis.reversal_ms:
+            return (self._pull(negative, -value, axis.on, axis.off)
+                    + self._pull(positive, value, axis.on, axis.off))
+        # The releases first: a value that jumps from one side to the other lets go of the
+        # first side before the second is looked at.
+        now = time.perf_counter()
+        sides = ((negative, -value, positive), (positive, value, negative))
+        events: list[InputEvent] = []
+        for side, pushed, _ in sides:
+            if pushed < axis.off and (side in self._held or side in self._not_pressed):
+                self._let_go[side] = now
+                self._not_pressed.discard(side)
+                events += self._release(side)
+        for side, pushed, other in sides:
+            if pushed >= axis.on and side not in self._held and side not in self._not_pressed:
+                if now - self._let_go.get(other, -1e9) < axis.reversal_ms / 1000.0:
+                    self._not_pressed.add(side)   # the stick's own push, on its way back
+                else:
+                    events += self._press(side)
+        return events

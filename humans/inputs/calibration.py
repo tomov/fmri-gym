@@ -37,7 +37,14 @@ class CalibrationError(ValueError):
 class AxisCalibration:
     """One stick axis: where it rests, its two stops and how far its centre moves, as raw
     values; and the value past which a side is pressed (``on``) and under which it is
-    released (``off``)."""
+    released (``off``).
+
+    ``reversal_ms`` is optional, 0 without it: a side that would be pressed within that many
+    milliseconds of the other side's release is not pressed, until it is let go. It is for a
+    stick that reports a push the other way when it is let go of (the Current Designs 932 at
+    BC: a full left for 12 to 50 ms after a push to the right, which a turn-based game takes
+    for a move). A hand does not reverse a stick that fast: the soonest of a session was
+    140 ms."""
 
     rest: float
     low: float
@@ -45,6 +52,7 @@ class AxisCalibration:
     drift: float
     on: float
     off: float
+    reversal_ms: float = 0.0
 
     @classmethod
     def from_dict(cls, d: Any, where: str) -> AxisCalibration:
@@ -52,6 +60,12 @@ class AxisCalibration:
 
         :raises CalibrationError: naming the field that is missing, unknown or out of range.
         """
+        reversal_ms = 0.0
+        if isinstance(d, dict) and "reversal_ms" in d:
+            d = dict(d)
+            reversal_ms = _number(d, "reversal_ms", where, lambda v: 0 <= v <= 1000,
+                                  "a number of milliseconds in [0, 1000]")
+            del d["reversal_ms"]
         d = _checked(d, where, ("rest", "low", "high", "drift", "on", "off"))
         rest, low, high = (_number(d, k, where, math.isfinite, "a number")
                            for k in ("rest", "low", "high"))
@@ -65,12 +79,15 @@ class AxisCalibration:
             if drift >= span:           # its value would be 0 all the way to the stop
                 raise CalibrationError(f"{where}: its centre drifts {drift:g}, as far as its "
                                        f"stop on its {side} side ({span:g})")
-        return cls(rest, low, high, drift, on, off)
+        return cls(rest, low, high, drift, on, off, reversal_ms)
 
     def record(self) -> dict[str, float]:
         """The axis as a calibration file writes it."""
-        return {"rest": self.rest, "low": self.low, "high": self.high, "drift": self.drift,
-                "on": round(self.on, 3), "off": round(self.off, 3)}
+        record = {"rest": self.rest, "low": self.low, "high": self.high, "drift": self.drift,
+                  "on": round(self.on, 3), "off": round(self.off, 3)}
+        if self.reversal_ms:
+            record["reversal_ms"] = self.reversal_ms
+        return record
 
     def normalize(self, raw_value: float) -> float:
         """A raw value as the normalized value: the fraction of the travel on its side of rest.
