@@ -18,7 +18,6 @@
         "game_mode": "modern"
       },
       "is_turn_based": true,
-      "continue_campaign": true,
       "mode": "duration",
       "duration": 1800.0,
       "fps": 10,
@@ -42,7 +41,7 @@
           "NetHack provides character selection and the full adventure.",
           "Menus pause the dungeon; arrows scroll long documents.",
           "Deaths return you near the entrance to this floor; your character and inventory continue.",
-          "The run saves a campaign checkpoint for your next session."
+          "Use --resume to continue an unfinished block in your next run."
         ]
       }
     }

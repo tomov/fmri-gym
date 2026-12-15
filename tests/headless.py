@@ -152,7 +152,6 @@ def main() -> None:
     p.add_argument("--tap", metavar="JSON",
                    help="write what the window drew and the speakers played here (tests.tap)")
     p.add_argument("--run", type=int, default=1, help="the run number (--run of neuroimagym play)")
-    p.add_argument("--new-campaign", action="store_true", help="start a campaign explicitly")
     p.add_argument("--resume", action="store_true", help="pass --resume to neuroimagym play")
     p.add_argument("--loop", action="store_true", help="pass --loop to neuroimagym play")
     args = p.parse_args()
@@ -172,7 +171,8 @@ def main() -> None:
     name = use_rig(args.data_root, has_audio=not args.no_audio, end_fixation=args.end_fixation)
     play_argv = ["--curriculum", args.curriculum, "--subject", "sub-test",
                  "--ses", "1", "--run", str(args.run), "--rig", name, "--dummy-trigger",
-                 "--duration", str(args.duration)] + ["--resume"] * args.resume + ["--loop"] * args.loop + ["--new-campaign"] * args.new_campaign
+                 "--duration", str(args.duration)]
+    play_argv += ["--resume"] * args.resume + ["--loop"] * args.loop
     from humans import play
     try:
         play.main(play_argv, prog="neuroimagym play")

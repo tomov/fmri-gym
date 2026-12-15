@@ -15,6 +15,7 @@ Each backend's own documentation is the README beside its curricula: it says wha
 | `crafter` | `crafter` | yes | [Crafter curricula](crafter.md) |
 | `minihack` | `minihack` | yes | [MiniHack curricula](minihack.md) |
 | `nethack` | `nethack` | yes | [NetHack curricula](nethack.md) |
+| `nethack_gym` | `nethack_gym` | yes | [NetHack Gym curricula](nethack_gym.md) |
 | `vizdoom` | `vizdoom` | yes | [ViZDoom curricula](vizdoom.md) |
 | `coom` | `coom` | yes | [COOM curricula](coom.md) |
 | `vgdl` | `vgdl` | yes | [VGDL curricula](vgdl.md) |

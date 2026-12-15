@@ -16,7 +16,6 @@
       },
       "env_kwargs": {"game_mode": "classic"},
       "is_turn_based": true,
-      "continue_campaign": true,
       "mode": "duration",
       "duration": 1800.0,
       "fps": 10,

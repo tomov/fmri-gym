@@ -2,7 +2,7 @@
 
 Observations contain RGB pixels and native tile/glyph maps; actions are Discrete(8).
 Supported env_kwargs: runtime, game_mode (classic/modern), initial_state (an encoded
-immutable campaign checkpoint), and render_mode (rgb_array only). Experiment runs
+immutable saved state), and render_mode (rgb_array only). Experiment runs
 require isolated seeded episodes; persistent player_directory saves belong to the
 standalone player. The engine is silent and reward is zero.
 
@@ -40,5 +40,4 @@ class NetHackGymAdapter(EnvAdapter):
         self.last_reward = 0.0
 
     def block_extra(self) -> dict:
-        return {"state": self.env.get_wrapper_attr("get_state")(),
-                "continuation_state": self.env.get_wrapper_attr("get_continuation_state")()}
+        return {"state": self.env.get_wrapper_attr("get_state")()}

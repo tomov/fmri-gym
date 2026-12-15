@@ -5,7 +5,6 @@ Requires the installed nethack_gym extra and its explicitly built runtime.
 
 from __future__ import annotations
 
-import json
 from pathlib import Path
 import tempfile
 import unittest
@@ -16,7 +15,7 @@ import pytest
 pytestmark = pytest.mark.backend("nethack_gym")
 
 
-class CampaignRecordingTest(unittest.TestCase):
+class NetHackRecordingTest(unittest.TestCase):
     def test_recording_rejects_mutable_save_directory_before_launch(self):
         from humans.adapters.nethack_gym import NetHackGymAdapter
 
@@ -32,8 +31,6 @@ class CampaignRecordingTest(unittest.TestCase):
         from humans.adapters.nethack_gym import NetHackGymAdapter
         from humans.save.logging import Logger, read_events, read_frames, read_state
         from humans.save.replay import reconstruct_episode
-        from humans.sync.clock import Clock
-        from nethack_gym.campaign import encode_state
 
         spec = {"backend": "nethack_gym", "game": "nethack_gym:NetHackGym-v0",
                 "controls": {"UP": 0, "RIGHT": 1, "DOWN": 2, "LEFT": 3,
@@ -44,10 +41,8 @@ class CampaignRecordingTest(unittest.TestCase):
         self.addCleanup(first.close)
         first.reset(1000)
         engine = first.env.unwrapped
-        clock = Clock()
-        clock.trigger()
         with tempfile.TemporaryDirectory() as temporary:
-            logger = Logger(temporary, "sub-check", [spec], clock)
+            logger = Logger(temporary, "sub-check", [spec])
             self.addCleanup(logger.close)
             name = logger.open_block(1, "nethack_gym", spec["game"], spec, 1000)
             logger.log(type="episode_start", episode_id=0, seed=1000, initial_state=None)
@@ -106,18 +101,18 @@ class CampaignRecordingTest(unittest.TestCase):
             reconstruct_episode(str(block), adapter=replay)
             np.testing.assert_array_equal(replay.render(), expected)
 
-            # The second scan contains its starting checkpoint, not a mutable save path.
-            continued_spec = json.loads(json.dumps(spec))
-            continued_spec["env_kwargs"]["initial_state"] = encode_state(checkpoint)
-            second = NetHackGymAdapter(continued_spec)
+            # Restore the logged state through the same path as an unfinished block.
+            second = NetHackGymAdapter(spec)
             self.addCleanup(second.close)
-            _, resumed_info = second.reset(9999)
+            second.reset(9999)
+            second.restore(checkpoint)
+            resumed_info = second.last_info
             np.testing.assert_array_equal(second.render(), expected)
             self.assertEqual(resumed_info["native"], variables)
             for action in (4, 5, 6, 2, 5, 5):
                 second.step(action)
             end = second.render().copy()
-            resumed = NetHackGymAdapter(continued_spec)
+            resumed = NetHackGymAdapter(spec)
             self.addCleanup(resumed.close)
             resumed.reset(1)
             resumed.restore(second.block_extra()["state"])
