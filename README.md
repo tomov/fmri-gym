@@ -13,7 +13,7 @@
 - **Plays sessions as plain scripts**: one shell line per run, with every input device recorded for the whole session.
 - **Plays the same curricula to agents**: random and vision-language-model policies, with the same seeds and the same records.
 
-The games come from 15 backends: Atari (`ale`), consoles (`retro`), any Gymnasium id (`gym`), VGDL, Crafter, MiniHack, NetHack, the AI GameStore browser games, ARC-AGI-3, ViZDoom, COOM, Baba Is AI, Baba Is You on baba-is-auto, Rush Hour and SuperTuxKart. See [Backends](docs/backends/index.md).
+The games come from 16 backends: Atari (`ale`), consoles (`retro`), any Gymnasium id (`gym`), VGDL, Crafter, MiniHack, NetHack, the AI GameStore browser games, ARC-AGI-3, ViZDoom, COOM, Baba Is AI, Baba Is You on baba-is-auto, Rush Hour, SuperTuxKart and ITGmania. See [Backends](docs/backends/index.md).
 
 ## Install
 

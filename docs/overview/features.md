@@ -2,7 +2,7 @@
 
 ## Playing
 
-- Any Gymnasium environment, and the games of [15 backends](../backends/index.md), in one session and one installation.
+- Any Gymnasium environment, and the games of [16 backends](../backends/index.md), in one session and one installation.
 - A run plays a [curriculum](../sessions/curricula.md): fixations, messages (text and images), surveys and game phases, in order.
 - Real-time games step at a fixed rate, and puzzles once per decision. A stretch that a game plays by itself is stepped and shown, never skipped ([How it works](how-it-works.md#how-an-environment-advances)).
 - A block lasts a duration or a number of episodes. A level can repeat until the participant wins it, play can rewind a few seconds after a loss, and each episode can end on its outcome ([Curriculum format](../reference/curriculum.md)).

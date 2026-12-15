@@ -127,7 +127,8 @@ def recorded(smoke_config, plan, tmp_path_factory, request) -> Recording:
     cache = request.config.suite_recordings
     if smoke_config.path not in cache:
         outdir = tmp_path_factory.mktemp(f"rec-{Path(smoke_config.path).stem}")
-        phase = game_phases(REPO / smoke_config.path)[0]
+        # Every frame kept, whatever the config keeps, so the replay compares every picture.
+        phase = {**game_phases(REPO / smoke_config.path)[0], "frame_stride": 1}
         config = write_curriculum([phase], outdir / "curriculum.json")
         try:
             verify_replay.record(str(config), str(outdir / "run"), plan.frames, 2)

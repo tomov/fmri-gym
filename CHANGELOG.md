@@ -4,6 +4,8 @@
 
 - A new calibration is also copied to `~/.config/fmri-gym/pads/`, the folder of versions before 0.2.0, so that a program that reads a controller's calibration there (DBP_MEG's tasks) reads the newest one.
 - The commands of before 0.2.0 run again, so that a session script written before 0.2.0 still plays. Each runs the subcommand it became, with the same options, and names the new command on the console. A later version will remove them.
+- A new backend, `itgmania`: the real game, played in lock step, from the fork [hyruuk/itgmania](https://github.com/hyruuk/itgmania). Its curricula are in `configs/curricula/itgmania/`, on the keyboard and on the HHSC-2x2 button boxes. `uv sync --extra itgmania` installs it; `dbp` and `all` include it.
+- A run tells each game block the latencies the rig's last measurement filed. The block's log keeps them as `block_start`'s `latency`.
 
 ## 0.2.0 (2026-11-28)
 
