@@ -1,0 +1,17 @@
+{
+  "__include": "play-GMPD3-stick-nav.json",
+  "instructions": {
+    "text": [
+      "You play white, game after game.",
+      "",
+      "Move the cursor to what you play, and select it.",
+      "To move a piece, select the piece, then the square it goes to.",
+      "",
+      "![controls](images/controls/boardgames/play-GMPD3-stick-nav.png)",
+      "",
+      "Press A to start."
+    ]
+  },
+  "env_kwargs": {"games": null, "side": "white", "fixation_seconds": [2.0, 6.0], "feedback_seconds": 3.0},
+  "mode": "duration", "duration": 86400.0
+}

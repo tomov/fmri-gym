@@ -104,12 +104,13 @@ def _nethack_gym() -> str | None:
 
 
 def _stockfish() -> str | None:
-    """boardgames' adaptive opponent scores moves with Stockfish, a program the package runs."""
+    """boardgames' adaptive opponent and its opponents of a set Elo play with Stockfish, a
+    program the package runs."""
     named = os.environ.get("BOARDGAMES_STOCKFISH", "stockfish").split()
     if named and shutil.which(named[0].strip('"')):
         return None
-    return ("no Stockfish for the adaptive chess opponent: brew install stockfish, or sudo "
-            "apt-get install stockfish, or name one in BOARDGAMES_STOCKFISH")
+    return ("no Stockfish for the chess opponents that play with it: brew install stockfish, or "
+            "sudo apt-get install stockfish, or name one in BOARDGAMES_STOCKFISH")
 
 
 _RUNTIME_NEEDS = {"nethack_gym": _nethack_gym, "aigamestore": _chrome, "arc3": _arc3_files, "stk": _stk,
