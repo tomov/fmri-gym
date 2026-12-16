@@ -1,0 +1,10 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/game-GMPD3-stick-nav.json",
+      "game": "Chess-v0",
+      "instructions": {"title": "Chess"},
+      "env_kwargs": {"opponent": "random", "side": "white"}
+    }
+  ]
+}

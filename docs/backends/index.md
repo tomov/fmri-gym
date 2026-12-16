@@ -21,6 +21,7 @@ Each backend's own documentation is the README beside its curricula: it says wha
 | `baba` | `baba` | yes | [Baba Is AI curricula](baba.md) |
 | `baba_auto` | `baba_auto` | yes | [Baba Is Auto curricula](baba_auto.md) |
 | `rushhour` | `rushhour` | yes | [Rush Hour curricula](rushhour.md) |
+| `boardgames` | `boardgames` | yes | [Board games curricula](boardgames.md) |
 | `aigamestore` | `aigamestore` | yes | [AI GameStore curricula](aigamestore.md) |
 | `arc3` | `arc3` | yes | [ARC-AGI-3 curricula](arc3.md) |
 | `stk` | `stk` | no: the game renders through a real GL display, which a hosted runner lacks | [SuperTuxKart curricula](stk.md) |
@@ -41,6 +42,7 @@ What each plays, and what it needs beyond its extra:
 | `coom` | COOM's continual-learning Doom scenarios | the `external/coom` checkout; for sound, as `vizdoom` |
 | `baba` | Baba Is AI: small generated puzzles in the style of Baba Is You | |
 | `baba_auto` | Baba Is You's own levels, on the Baba Is Auto engine | the `external/baba_auto` checkout and a C++17 compiler, at install |
+| `boardgames` | chess, from boardgames-gym: whole games against bots, game after game against an opponent that adapts to the participant or against one of a set strength in Elo, or problems answered within a time limit | Python 3.11 or later; Stockfish on the computer, for those two opponents |
 | `rushhour` | Rush Hour sliding-block puzzles, as the Rush-Hour experiment presents them | its engine, downloaded on first use for Linux x86-64, macOS arm64 and Windows x86-64; elsewhere, `RUSHHOUR_ENV_BIN` |
 | `aigamestore` | the ten AI GameStore browser games, stepped frame by frame | Google Chrome, or Playwright's Chromium |
 | `arc3` | ARC-AGI-3 grid puzzles | Python 3.12 or later; each game's files fetched once, with the network on (`uv run python -m arc3_gym <game>`); a game that needs a click is refused |

@@ -230,6 +230,7 @@ The backend's adapter reads the other keys of a game phase. For the backends tha
 | [`baba`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/baba/README.md) | none |
 | [`baba_auto`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/baba_auto/common/README.md) | `repo` |
 | [`rushhour`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/rushhour/common/README.md) | `env_kwargs`; `game` is `RushHourHuman-v0` |
+| [`boardgames`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/boardgames/common/README.md) | `env_kwargs` (`opponent` and `side` for a game; `problems` and a trial's times for problems; the game's rules); `option_labels` (what the screen calls the four options: the names of the device's buttons); `game` is one of boardgames-gym's ids, `Chess-v0` among them |
 | [`aigamestore`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/aigamestore/common/README.md) | `game_keys`, `frame_skip` (6), `headed`, `browser_channel` (`"chrome"`), `games_dir` |
 | [`arc3`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/arc3/common/README.md) | `environments_dir`, `cell_px` |
 | [`stk`](https://github.com/hyruuk/neuroimagym/blob/main/configs/curricula/stk/common/README.md) | `action_mode` (required), `track`, `laps`, `num_karts`, `difficulty`, `frame_skip` (2), `screensize` (`"640x360"`), `binary` |

@@ -1,0 +1,11 @@
+{
+  "curriculum": [
+    {
+      "__include": "../common/play.json",
+      "game": "Chess-v0",
+      "instructions": {"title": "Chess: checkmate with one move"},
+      "env_kwargs": {"problems": "mate-in-1", "fixation_seconds": [2.0, 6.0], "response_seconds": 30.0, "feedback_seconds": 1.5, "attempt_seconds": 33.0, "feedback": "solution"},
+      "mode": "episode", "n_episodes": 12, "duration": 483.0
+    }
+  ]
+}

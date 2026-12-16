@@ -1,0 +1,25 @@
+{
+  "type": "game", "backend": "boardgames",
+  "instructions": {
+    "align": "left", "controls_to_dismiss": ["CONTROLLER_BUTTON_A"],
+    "text": [
+      "Move the cursor to what you play, and select it.",
+      "To move a piece, select the piece, then the square it goes to.",
+      "",
+      "![controls](images/controls/boardgames/play-GMPD3-stick-nav.png)",
+      "",
+      "Press A to start."
+    ]
+  },
+  "controls": {"CONTROLLER_AXIS_LEFTY_UP": 0, "CONTROLLER_AXIS_LEFTY_DOWN": 1, "CONTROLLER_AXIS_LEFTX_LEFT": 2, "CONTROLLER_AXIS_LEFTX_RIGHT": 3, "CONTROLLER_BUTTON_A": 4, "CONTROLLER_BUTTON_B": 5, "CONTROLLER_AXIS_TRIGGERLEFT": 6, "CONTROLLER_AXIS_TRIGGERRIGHT": 7},
+  "hint": {
+    "control": "CONTROLLER_BUTTON_Y", "hold": 0.0, "after": 0.0,
+    "text": [
+      "![controls](images/controls/boardgames/play-GMPD3-stick-nav.png)",
+      "",
+      "Let go of Y to go back to the game."
+    ]
+  },
+  "hud": {"show_score": false, "show_time_remaining": false},
+  "show_outcome_duration": 0, "state_stride": 60, "frame_stride": 6, "seed": 0, "fps": 60
+}

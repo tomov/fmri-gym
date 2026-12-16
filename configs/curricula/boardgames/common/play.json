@@ -1,0 +1,21 @@
+{
+  "type": "game", "backend": "boardgames",
+  "instructions": {
+    "align": "left", "controls_to_dismiss": ["SPACE"],
+    "text": [
+      "Move the cursor to what you play, and select it.",
+      "To move a piece, select the piece, then the square it goes to.",
+      "",
+      "   arrows             move the cursor",
+      "   SPACE              select",
+      "   BACKSPACE          take the last selection back",
+      "   COMMA / PERIOD     jump to the previous / next piece or square",
+      "   1 2 3 4            choose, when the screen offers a choice",
+      "",
+      "(press SPACE to start)"
+    ]
+  },
+  "controls": {"UP": 0, "DOWN": 1, "LEFT": 2, "RIGHT": 3, "SPACE": 4, "BACKSPACE": 5, "COMMA": 6, "PERIOD": 7, "1": 8, "2": 9, "3": 10, "4": 11},
+  "hud": {"show_score": false, "show_time_remaining": false},
+  "show_outcome_duration": 0, "state_stride": 60, "frame_stride": 6, "seed": 0, "fps": 60
+}

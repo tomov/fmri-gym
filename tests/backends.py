@@ -96,7 +96,18 @@ def _stk() -> str | None:
             "STK_ENV_BIN names a binary of your own")
 
 
-_RUNTIME_NEEDS = {"aigamestore": _chrome, "arc3": _arc3_files, "stk": _stk}
+def _stockfish() -> str | None:
+    """boardgames' adaptive opponent and its opponents of a set Elo play with Stockfish, a
+    program the package runs."""
+    named = os.environ.get("BOARDGAMES_STOCKFISH", "stockfish").split()
+    if named and shutil.which(named[0].strip('"')):
+        return None
+    return ("no Stockfish for the chess opponents that play with it: brew install stockfish, or "
+            "sudo apt-get install stockfish, or name one in BOARDGAMES_STOCKFISH")
+
+
+_RUNTIME_NEEDS = {"aigamestore": _chrome, "arc3": _arc3_files, "stk": _stk,
+                  "boardgames": _stockfish}
 
 _C = "configs/curricula/"
 BACKENDS: dict[str, Backend] = {b.name: b for b in (
@@ -125,6 +136,10 @@ BACKENDS: dict[str, Backend] = {b.name: b for b in (
             marker="CMakeLists.txt"),
     Backend("rushhour", "rushhour", "rushhour_gym", (_C + "rushhour/levels/easy.json",),
             gym_dirs=("replay_state",)),
+    Backend("boardgames", "boardgames", "boardgames_gym",
+            (_C + "boardgames/levels/chess_game_medium.json",
+             _C + "boardgames/levels/chess_mate_in_1_choice.json",
+             _C + "boardgames/chess_adaptive.json")),
     Backend("aigamestore", "aigamestore", "aigamestore_gym", (_C + "aigamestore/game1.json",),
             gym_dirs=("aigamestore", "replay_state")),
     Backend("arc3", "arc3", "arc3_gym", (_C + "arc3/levels/ls20.json",), gym_dirs=("arc3",)),
