@@ -1782,7 +1782,7 @@ requires-dist = [
     { name = "shimmy", marker = "extra == 'shimmy'" },
     { name = "sounddevice" },
     { name = "stable-retro", marker = "extra == 'retro'" },
-    { name = "supertuxkart-gym", marker = "extra == 'stk'", specifier = ">=0.1.6" },
+    { name = "supertuxkart-gym", marker = "extra == 'stk'", specifier = ">=0.1.9" },
     { name = "tile-match-gym", marker = "extra == 'tilematch'" },
     { name = "vgdl-gym", marker = "extra == 'vgdl'", editable = "gym/vgdl" },
     { name = "vizdoom", marker = "extra == 'vizdoom'" },
@@ -2598,7 +2598,7 @@ wheels = [
 
 [[package]]
 name = "supertuxkart-gym"
-version = "0.1.6"
+version = "0.1.9"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "gymnasium" },
@@ -2606,9 +2606,9 @@ dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version == '3.11.*'" },
     { name = "numpy", version = "2.5.3", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version >= '3.12'" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d9/3c/cece48e907a66b07e1c3a4cd43b5d01c8f6f4c4fc5cec7c0af6351acb173/supertuxkart_gym-0.1.6.tar.gz", hash = "sha256:2e6a384afe3a75459eb7fdbf3eb3bd2903538751024c716447fd2fe3bba85415", size = 42216, upload-time = "2026-11-23T16:45:30.759Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/db/cc/36df4bdb999871192c097beb71f83f9dae1e3d4cc8058ec1a8fa422b644f/supertuxkart_gym-0.1.9.tar.gz", hash = "sha256:413022b76d0859f5d31234e4337a2d6d05859bd8880d09a1a74c0d50e8a430fb", size = 42273, upload-time = "2026-12-16T05:05:52.393Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/36/23/d42abf1d6324710ef03c4b9977587b88a4e4afb4c45c793beea383d639cc/supertuxkart_gym-0.1.6-py3-none-any.whl", hash = "sha256:32caf6a982b721996ea9a6bd5cf5005772ed259a3b9c40d5e67353808bafe15e", size = 36617, upload-time = "2026-11-23T16:45:29.676Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/16/59baa3aa199e84f87e4066c09e45ff0d0eaa586f865f2bbf1677b0c819c6/supertuxkart_gym-0.1.9-py3-none-any.whl", hash = "sha256:b0d00b213add57c6b1934de21447872cdb70fda2870703d11efa0a525b60530b", size = 36663, upload-time = "2026-12-16T05:05:51.345Z" },
 ]
 
 [[package]]
