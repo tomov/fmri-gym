@@ -25,8 +25,9 @@ from tests.backends import BACKENDS, REPO, all_configs, game_phases, phase_backe
 CONFIGS = all_configs()
 #: Fields a hyphen's trim must not have to tell two games apart: how a block is administered
 #: (``mode``, alongside :data:`RESUMABLE_CHANGES`) and, on a backend that has one, which action
-#: space it reads (stk's ``action_mode``); everything else makes two curricula a different game.
-_NOT_PART_OF_THE_GAME = RESUMABLE_CHANGES | {"mode", "action_mode"}
+#: space it reads (stk's ``action_mode``) or what its screen calls the buttons that answer
+#: (boardgames' ``option_labels``); everything else makes two curricula a different game.
+_NOT_PART_OF_THE_GAME = RESUMABLE_CHANGES | {"mode", "action_mode", "option_labels"}
 #: The example rigs each curriculum is written for: the GMPD3's, by the mark in its name,
 #: or the keyboard's.
 GMPD3_RIG, KEYBOARD_RIG = (RigConfig.open(str(REPO / "configs" / "examples" / "rigs" / f))
