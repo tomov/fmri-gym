@@ -29,7 +29,7 @@ The test suite validates every curriculum under `configs/curricula/` against its
 
 ## Task labels
 
-A curriculum's path after `curricula/` is the BIDS task label of every run that plays it, written in camelCase because BIDS allows only letters and digits: `curricula/minihack/levels/room5x5.json` is `task-minihackLevelsRoom5x5`, and `curricula/vgdl/all.json` is `task-vgdlAll`. A team's curriculum is labelled from its own `curricula/` folder the same way: `configs/<team>/curricula/vizdoom/all-GMPD3-stick-nav.json` is `task-vizdoomAllGMPD3StickNav`. A curriculum outside any `curricula/` folder is labelled from its file's name alone.
+A curriculum's path after `curricula/` is the BIDS task label of every run that plays it, written in camelCase because BIDS allows only letters and digits: `curricula/minihack/levels/room5x5.json` is `task-minihackLevelsRoom5x5`, and `curricula/vgdl/all.json` is `task-vgdlAll`. A team's curriculum is labelled from its own `curricula/` folder the same way, and a curriculum outside any `curricula/` folder is labelled from its file's name alone.
 
 Moving or renaming a curriculum renames its task, which is part of each run's name, and a run derives its seeds from that name. A curriculum that has been recorded therefore keeps its path.
 
