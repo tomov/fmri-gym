@@ -39,18 +39,18 @@ The levels, in `levels/`. Each chess level also comes for the controller, as `<l
 
 | Level | The participant | Trials | Answers with |
 |---|---|---|---|
-| `chess-game-random.json`, `chess-game-easy.json`, `chess-game-medium.json` | plays white against a bot, game after game, for 10 min | | the cursor |
-| `chess-cursor.json` | brings the cursor to a marked square: the presses of a move, and no chess | 20 of 11.5 s | the cursor |
-| `chess-mate-in-1.json` | gives checkmate with one move | 12 of 33 s | the cursor |
-| `chess-tactics-easy.json`, `chess-tactics-medium.json`, `chess-tactics-hard.json` | plays the best moves of puzzles rated under 1200, 1200 to 1800, and 1800 or more, for 8 min | as many as fit | the cursor |
-| `chess-mate-in-1-choice.json` | says which of four moves is checkmate | 24 of 14 s | one press |
-| `chess-mate-in-1-judge.json` | says whether the side to move can give checkmate with one move | 30 of 10 s | one press |
+| `chess_game_random.json`, `chess_game_easy.json`, `chess_game_medium.json` | plays white against a bot, game after game, for 10 min | | the cursor |
+| `chess_cursor.json` | brings the cursor to a marked square: the presses of a move, and no chess | 20 of 11.5 s | the cursor |
+| `chess_mate_in_1.json` | gives checkmate with one move | 12 of 33 s | the cursor |
+| `chess_tactics_easy.json`, `chess_tactics_medium.json`, `chess_tactics_hard.json` | plays the best moves of puzzles rated under 1200, 1200 to 1800, and 1800 or more, for 8 min | as many as fit | the cursor |
+| `chess_mate_in_1_choice.json` | says which of four moves is checkmate | 24 of 14 s | one press |
+| `chess_mate_in_1_judge.json` | says whether the side to move can give checkmate with one move | 30 of 10 s | one press |
 
-The curriculum of the folder itself is long: a run plays `--duration` seconds of it, and the next run goes on from there with `--resume` ([The adaptive opponent](#the-adaptive-opponent)). It also comes for the controller, as `chess-adaptive-GMPD3-stick-nav.json`.
+The curriculum of the folder itself is long: a run plays `--duration` seconds of it, and the next run goes on from there with `--resume` ([The adaptive opponent](#the-adaptive-opponent)). It also comes for the controller, as `chess_adaptive-GMPD3-stick-nav.json`.
 
 | Curriculum | The participant |
 |---|---|
-| `chess-adaptive.json` | plays white, game after game, against an opponent that plays as well as the participant does: it rates each of their moves with Stockfish, and needs no level set for them |
+| `chess_adaptive.json` | plays white, game after game, against an opponent that plays as well as the participant does: it rates each of their moves with Stockfish, and needs no level set for them |
 
 A level of your own includes a shared phase and sets what it changes in `env_kwargs`:
 
@@ -69,10 +69,11 @@ A level of your own includes a shared phase and sets what it changes in `env_kwa
 | `reply_seconds` | the wait before a move that is not the participant's | 0.8 |
 | `on_wrong` | after a wrong move: `fail`, or `retry` until the time is over | `fail` |
 | `yes_option` | the option that says yes, 1 or 2 | 1 |
-| `option_labels` | what the four options are called on the device | `["1", "2", "3", "4"]` |
 | `show_targets`, `show_last_move` | mark what can be picked; mark the move played last | false, true |
 
-Every other key of `env_kwargs` is a rule of the game: `draws` for chess (`automatic` or `strict`). The environment counts every time in ticks, at the phase's `fps`, so `fps` is not a key of `env_kwargs`.
+Every other key of `env_kwargs` is a rule of the game: `draws` for chess (`automatic` or `strict`).
+
+Two of the environment's options are keys of the phase itself, beside `env_kwargs`. The environment counts every time in ticks, at the phase's `fps`. `option_labels` is what the screen calls the four options, `["1", "2", "3", "4"]` unless the phase says otherwise: a phase for a controller names its buttons there. It is all that a level's game and the game of its controller variant differ in, so both are one task.
 
 ## Trials
 
@@ -99,14 +100,14 @@ For an experiment that compares conditions, `uv run boardgames-problems design` 
 
 ## The adaptive opponent
 
-`chess-adaptive.json` needs no level for the participant: the opponent finds it from their moves. It follows the dynamic difficulty adaptation of Bontchev and Ivanov, [Dynamic adaptation of difficulty in chess](https://doi.org/10.1109/IS61756.2024.10705231) (2024 IEEE 12th International Conference on Intelligent Systems). At each move, Stockfish scores every legal move of the position; the participant's move is rated against those scores; a rating of the participant is updated; and the opponent plays a move of that rating, with some chance in the choice. The rating starts around 1000 Elo and follows the participant's moves more with each one.
+`chess_adaptive.json` needs no level for the participant: the opponent finds it from their moves. It follows the dynamic difficulty adaptation of Bontchev and Ivanov, [Dynamic adaptation of difficulty in chess](https://doi.org/10.1109/IS61756.2024.10705231) (2024 IEEE 12th International Conference on Intelligent Systems). At each move, Stockfish scores every legal move of the position; the participant's move is rated against those scores; a rating of the participant is updated; and the opponent plays a move of that rating, with some chance in the choice. The rating starts around 1000 Elo and follows the participant's moves more with each one.
 
 Two formulas are not the paper's. The rating is the sharpness with which the participant picks good moves, fitted to all their moves, and the opponent draws its own moves with the same sharpness. boardgames-gym's [bots page](https://github.com/hyruuk/boardgames-gym/blob/main/docs/bots.md#an-opponent-that-adapts-to-the-participant) gives both formulas, the reason for them, and what was measured.
 
 The block is one episode of game after game, with no end of its own, so a run plays a part of it. Give each run a `--duration`, and start each run with `--resume`. The first run starts at the beginning. A later run goes on with the game and the position where the last one stopped, in the same session or in a later one, and with what the opponent has learnt of the participant: it is part of the savestate.
 
 ```bash
-uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/boardgames/chess-adaptive.json
+uv run nigym play --subject sub-01 --ses 1 --run 1 --rig configs/examples/rigs/laptop.json --duration 600 --resume --curriculum configs/curricula/boardgames/chess_adaptive.json
 ```
 
 Between two games the result stays for `feedback_seconds`, then a cross for `fixation_seconds`. A game is played to its end: the participant cannot resign. The curriculum has no pause menu, because its reset would start the episode again, and with it what the opponent has learnt.

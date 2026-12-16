@@ -12,13 +12,14 @@ the fields to log.
 8..11 options 1 to 4 (a candidate move, yes or no, the piece a pawn becomes).
 
 The env counts its fixation, its time limit and its replies in ticks, so it ticks at the
-phase's ``fps``, which this adapter hands it: ``fps`` is not a key of ``env_kwargs``, and the
-phase is a real-time one. Every key of ``env_kwargs`` goes to the env: ``opponent`` and
-``side`` for a game; ``games`` for an episode of several; ``problems`` (a pack of the
-game's by name, a pack file, or the problems themselves), ``order``, ``fixation_seconds``, ``preview_seconds``, ``response_seconds``,
-``feedback_seconds``, ``attempt_seconds``, ``feedback``, ``on_wrong``, ``yes_option`` for
-attempts; ``reply_seconds``, ``option_labels``, ``show_targets``, ``show_last_move``; and the
-game's own rules.
+phase's ``fps``, and the phase is a real-time one. The phase's ``option_labels`` is what the
+screen calls the four options, after the buttons of the phase's device. This adapter hands
+the env both, and neither is a key of ``env_kwargs``. Every key of ``env_kwargs`` goes to the
+env: ``opponent`` and ``side`` for a game; ``games`` for an episode of several; ``problems``
+(a pack of the game's by name, a pack file, or the problems themselves), ``order``,
+``fixation_seconds``, ``preview_seconds``, ``response_seconds``, ``feedback_seconds``,
+``attempt_seconds``, ``feedback``, ``on_wrong``, ``yes_option`` for attempts;
+``reply_seconds``, ``show_targets``, ``show_last_move``; and the game's own rules.
 
 The savestate is the env's own, and the block's ``extra`` holds its provenance (the game and
 its rules, every length in ticks, the pack and its hash, the bot) and the games that are
@@ -36,18 +37,23 @@ from .base import EnvAdapter, FrameState
 #: The env's word for how an episode ended, as the outcome logged for it.
 _OUTCOMES = {"won": "won", "passed": "won", "lost": "lost", "failed": "lost",
              "draw": "terminated"}
+#: The phase's own keys that the env takes.
+_ENV_OPTIONS_OF_THE_PHASE = ("fps", "option_labels")
 
 
 class BoardGamesAdapter(EnvAdapter):
     name: str = "boardgames"
 
     def _make(self, spec: dict) -> gym.Env:
-        """:raises ValueError: ``env_kwargs`` gives the env a tick rate of its own."""
+        """:raises ValueError: ``env_kwargs`` holds an option that is the phase's own key."""
         import boardgames_gym  # noqa: F401  (registers the env ids)
         env_kwargs = spec.get("env_kwargs", {})
-        if "fps" in env_kwargs:
-            raise ValueError("boardgames: env_kwargs has fps; the env ticks at the phase's fps")
-        return gym.make(spec["game"], render_mode="rgb_array", fps=spec["fps"], **env_kwargs)
+        misplaced = sorted(set(_ENV_OPTIONS_OF_THE_PHASE) & set(env_kwargs))
+        if misplaced:
+            raise ValueError(f"boardgames: env_kwargs has {', '.join(misplaced)}, which the "
+                             f"phase states itself, beside env_kwargs")
+        of_the_phase = {key: spec[key] for key in _ENV_OPTIONS_OF_THE_PHASE if key in spec}
+        return gym.make(spec["game"], render_mode="rgb_array", **of_the_phase, **env_kwargs)
 
     def native_fps(self) -> float:
         return self.env.unwrapped.metadata["render_fps"]
