@@ -24,6 +24,7 @@ Each backend's own documentation is the README beside its curricula: it says wha
 | `aigamestore` | `aigamestore` | yes | [AI GameStore curricula](aigamestore.md) |
 | `arc3` | `arc3` | yes | [ARC-AGI-3 curricula](arc3.md) |
 | `stk` | `stk` | no: the game renders through a real GL display, which a hosted runner lacks | [SuperTuxKart curricula](stk.md) |
+| `zork` | `zork` | yes | [Zork curricula](zork.md) |
 <!-- generated:backends end -->
 
 What each plays, and what it needs beyond its extra:

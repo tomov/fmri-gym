@@ -1,0 +1,14 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "zork-gym"
+version = "0.1.0"
+description = "Wrappers over Zork 1's Gymnasium envs, keyboard-only actions, and episodes that all begin alike."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["gymnasium", "numpy", "pygame-ce"]
+
+[tool.setuptools]
+packages = ["zork_gym"]

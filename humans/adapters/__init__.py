@@ -66,4 +66,7 @@ def get_adapter(backend: str, spec: dict) -> EnvAdapter:
     if backend in ("aigamestore", "p5"):
         from .aigamestore import AIGameStoreAdapter
         return AIGameStoreAdapter(spec)
+    if backend == "zork":
+        from .zork import ZorkAdapter
+        return ZorkAdapter(spec)
     raise ValueError(f"unknown backend: {backend!r}")

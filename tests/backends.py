@@ -131,6 +131,9 @@ BACKENDS: dict[str, Backend] = {b.name: b for b in (
     Backend("stk", "stk", "stk_gym", (_C + "stk/levels/hacienda.json",),
             ci="the game renders through a real GL display, which a hosted runner lacks",
             needs_display=True),
+    Backend("zork", "zork", "zork_gym", (_C + "zork/zork1-keyboard.json",),
+        gym_dirs=("zork",),  external="zork1", marker="COMPILED/zork1.z3",
+    ),
 )}
 
 #: The backends whose headless runs stand for the run loop when only core files changed:

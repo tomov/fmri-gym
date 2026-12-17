@@ -73,6 +73,8 @@ triggers = ["pylsl", "pyserial", "pyparallel", "hidapi"]
 # The neuroimagym rig window. Essentials is the widgets half of PySide6 (LGPL),
 # without the WebEngine/3D add-ons, which would triple the download.
 gui = ["PySide6-Essentials>=6.6"]
+# Zork through dfrotz, requires Frotz installed separately and a compiled Zork story file.
+zork = ["zork_gym"]
 
 # The DBP picks (configs/BC/DBP_FINAL_LIST.md). Not installable from an index and
 # therefore not listed: craftium (prebuilt wheel on its GitHub releases) and
@@ -142,6 +144,7 @@ vgdl-gym = { path = "gym/vgdl", editable = true }
 arc3-gym = { path = "gym/arc3", editable = true }
 replay-state-gym = { path = "gym/replay_state", editable = true }
 vizdoom-gym = { path = "gym/vizdoom", editable = true }
+zork-gym = { path = "gym/zork", editable = true }
 
 # Who may import whom (docs/contributing/architecture.md), checked by `lint-imports` in CI. The gym/
 # packages are read from their folders, so run it as

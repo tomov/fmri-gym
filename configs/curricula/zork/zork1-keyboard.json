@@ -1,0 +1,83 @@
+{
+  "curriculum": [
+    {
+      "type": "game",
+      "backend": "zork",
+      "game": "Zork-v0",
+      "env_kwargs": {
+        "game": "external/zork1/COMPILED/zork1.z3"
+      },
+      "instructions": {
+        "title": "Zork I Keyboard Input",
+        "align": "left",
+        "controls_to_dismiss": [
+          "SPACE"
+        ],
+        "text": [
+          "Type commands using letters, numbers and spaces.",
+          "TAB submits. BACKSPACE deletes one character.",
+          "DELETE clears the command. CTRL+ESCAPE ends the run.",
+          "UP/DOWN recalls commands; DOWN past the newest restores your draft.",
+          "",
+          "Press SPACE to start."
+        ]
+      },
+      "controls": {
+        "TAB": 1,
+        "BACKSPACE": 2,
+        "DELETE": 3,
+        "A": 4,
+        "B": 5,
+        "C": 6,
+        "D": 7,
+        "E": 8,
+        "F": 9,
+        "G": 10,
+        "H": 11,
+        "I": 12,
+        "J": 13,
+        "K": 14,
+        "L": 15,
+        "M": 16,
+        "N": 17,
+        "O": 18,
+        "P": 19,
+        "Q": 20,
+        "R": 21,
+        "S": 22,
+        "T": 23,
+        "U": 24,
+        "V": 25,
+        "W": 26,
+        "X": 27,
+        "Y": 28,
+        "Z": 29,
+        "0": 30,
+        "1": 31,
+        "2": 32,
+        "3": 33,
+        "4": 34,
+        "5": 35,
+        "6": 36,
+        "7": 37,
+        "8": 38,
+        "9": 39,
+        "SPACE": 40,
+        "COMMA": 42,
+        "PERIOD": 41,
+        "MINUS": 46,
+        "QUOTE": 45,
+        "SEMICOLON": 51,
+        "SLASH": 52,
+        "UP": 53,
+        "DOWN": 54
+      },
+      "mode": "duration",
+      "duration": 36000.0,
+      "fps": 20,
+      "is_turn_based": true,
+      "has_audio": false,
+      "show_outcome_duration": 0.0
+    }
+  ]
+}
