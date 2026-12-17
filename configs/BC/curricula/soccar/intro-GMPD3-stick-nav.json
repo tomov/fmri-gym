@@ -1,0 +1,37 @@
+{
+  "## what": "BC's first run of soccar, on the 932 gamepad, 10 minutes: the tutorial's Controls lessons (up to 5:00), its Rules lessons (up to 2:30), then the basic drills (the rest of the run). A lesson is played again until it is passed; a drill is attempted three times. The blocks of configs/curricula/soccar/levels/practice and drills_basics, with shorter time limits, and stick_reversal_ms 80, as NetHack's.",
+  "curriculum": [
+    {
+      "__include": "../../../curricula/soccar/common/soccar-GMPD3-stick-nav.json",
+      "env_kwargs": {"scenario": "tutorial-controls", "attempt_start": "pages"},
+      "seed": 0,
+      "n_episodes": 10,
+      "advance_on": ["won"],
+      "duration": 300.0,
+      "show_outcome_duration": 1.0,
+      "stick_reversal_ms": 80,
+      "instructions": {"title": "Soccar practice: Controls"}
+    },
+    {
+      "__include": "../../../curricula/soccar/common/soccar-GMPD3-stick-nav.json",
+      "env_kwargs": {"scenario": "tutorial-rules", "attempt_start": "pages"},
+      "seed": 0,
+      "n_episodes": 7,
+      "advance_on": ["won"],
+      "duration": 150.0,
+      "show_outcome_duration": 1.0,
+      "stick_reversal_ms": 80,
+      "instructions": {"title": "Soccar practice: Rules"}
+    },
+    {
+      "__include": "../../../curricula/soccar/common/soccar-GMPD3-stick-nav.json",
+      "env_kwargs": {"scenario": "basics", "attempt_start": "pages"},
+      "seed": 0,
+      "n_episodes": 30,
+      "duration": 900.0,
+      "show_outcome_duration": 1.0,
+      "stick_reversal_ms": 80,
+      "instructions": {"title": "Soccar drills: Basics"}
+    }
+  ]
+}

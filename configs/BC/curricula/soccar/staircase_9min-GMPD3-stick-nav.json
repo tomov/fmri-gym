@@ -1,0 +1,14 @@
+{
+  "## what": "BC's soccar match against an opponent that adapts, on the 932 gamepad: configs/curricula/soccar/levels/staircase (1v1 against Kilobyte, a skill up at each goal scored and a skill down at each goal conceded, from skill 1), with one match of 9:00 a run, to fill a 10-minute run, and stick_reversal_ms 80, as NetHack's. Play it with --duration 600 and --resume: a match the run's end stops carries on in the next run, at the skill it had.",
+  "curriculum": [
+    {
+      "__include": "../../../curricula/soccar/common/soccar-GMPD3-stick-nav.json",
+      "env_kwargs": {"staircase": true, "match_seconds": 540},
+      "instructions": {"title": "Soccar: 1v1"},
+      "mode": "duration",
+      "duration": 360000.0,
+      "episodes_per_run": 1,
+      "stick_reversal_ms": 80
+    }
+  ]
+}
