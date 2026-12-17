@@ -86,10 +86,10 @@ jobs:
           sudo apt-get install -y --no-install-recommends \
             libportaudio2 libopenal1 build-essential cmake libegl1 libxkbcommon0
       - name: Install Frotz
-          if: matrix.backend == 'zork'
-          run: |
-            sudo apt-get install -y --no-install-recommends frotz
-            echo "/usr/games" >> "$GITHUB_PATH"
+        if: matrix.backend == 'zork'
+        run: |
+          sudo apt-get install -y --no-install-recommends frotz
+          echo "/usr/games" >> "$GITHUB_PATH"
       - name: Sync the backend's extra and the gui
         run: uv sync --extra ${{ matrix.backend }} --extra gui
       - name: Browser for the AI GameStore pages
