@@ -1,0 +1,23 @@
+{
+  "## what": "BC's chess against Stockfish at 400 Elo, on the 932 gamepad: 5 min of play (a game not over by then ends there; one that ends sooner is followed by the next), so that a 600 s run played with --loop holds two of them. The stick's push the other way when it is let go of is not a move of the cursor (stick_reversal_ms 80, as NetHack's).",
+  "curriculum": [
+    {
+      "__include": "../../../curricula/boardgames/common/match-GMPD3-stick-nav.json",
+      "game": "Chess-v0",
+      "instructions": {"title": "Chess", "text": [
+        "You play white against the computer.",
+        "A game lasts at most 5 minutes.",
+        "",
+        "Move the cursor to what you play, and select it.",
+        "To move a piece, select the piece, then the square it goes to.",
+        "",
+        "![controls](images/controls/boardgames/play-GMPD3-stick-nav.png)",
+        "",
+        "Press A to start."
+      ]},
+      "env_kwargs": {"opponent": "stockfish?elo=400"},
+      "duration": 300.0,
+      "stick_reversal_ms": 80
+    }
+  ]
+}
