@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "zork-gym"
 version = "0.1.0"
-description = "Wrappers over Zork 1's Gymnasium envs: keyboard-only actions, episodes that all begin alike, and OpenAL Soft for their sound on macOS."
+description = "Wrappers over Zork 1's Gymnasium envs, keyboard-only actions, and episodes that all begin alike."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = ["gymnasium", "numpy", "pygame-ce"]
