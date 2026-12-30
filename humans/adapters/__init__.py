@@ -45,6 +45,9 @@ def get_adapter(backend: str, spec: dict) -> EnvAdapter:
     if backend == "rushhour":
         from .rushhour import RushHourAdapter
         return RushHourAdapter(spec)
+    if backend == "flappy_bird":
+        from .flappy_bird import FlappyBirdAdapter
+        return FlappyBirdAdapter(spec)
     if backend == "baba":
         from .baba import BabaAdapter
         return BabaAdapter(spec)

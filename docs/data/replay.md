@@ -29,7 +29,7 @@ A restore by replay costs one reset and one step per recorded action, and the st
 | Savestates | Backends |
 |---|---|
 | in the `frame` lines, every `state_stride` frames | `ale`, `retro`, `crafter`, `vgdl` |
-| at the end of the block only, by replay | `gym`, `minihack`, `nethack`, `vizdoom`, `coom`, `rushhour`, `aigamestore`, `baba`, `baba_auto`, `arc3` |
+| at the end of the block only, by replay | `gym`, `minihack`, `nethack`, `vizdoom`, `coom`, `rushhour`, `flappy_bird`, `aigamestore`, `baba`, `baba_auto`, `arc3` |
 | none | `stk` |
 
 Every backend except `stk` writes the state the block ended in, in its `block_end` line's `extra.state`, and that is what `--resume` restores. SuperTuxKart (`stk`) keeps no savestate. A race restarted in the same process drifts from a freshly launched one, so the SuperTuxKart backend relaunches the game for every episode after the first. Each episode then replays exactly from its launch, its seed and its actions, but one that a run stopped cannot be carried on.

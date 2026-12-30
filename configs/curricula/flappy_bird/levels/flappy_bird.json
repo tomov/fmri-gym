@@ -1,0 +1,26 @@
+{
+  "curriculum": [
+    {
+      "type": "game", "backend": "flappy_bird", "game": "FlappyBirdGo-v0",
+      "instructions": {
+        "title": "Flappy Bird", "align": "left", "controls_to_dismiss": ["UP"],
+        "text": [
+          "Fly through the gaps between the pipes.",
+          "Each pipe you pass is one point.",
+          "",
+          "Controls:",
+          "   SPACE   flap the wings",
+          "",
+          "The first flap starts the game.",
+          "",
+          "(press UP to start)"
+        ]
+      },
+      "env_kwargs": {"gap": 100, "speed": 120, "easy_start": true, "seconds_after_crash": 1.0},
+      "controls": {"": 0, "SPACE": 1},
+      "## hud": "The game draws its own score.",
+      "hud": {"show_score": false},
+      "mode": "duration", "duration": 300.0, "fps": 60
+    }
+  ]
+}

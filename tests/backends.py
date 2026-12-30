@@ -125,6 +125,8 @@ BACKENDS: dict[str, Backend] = {b.name: b for b in (
             marker="CMakeLists.txt"),
     Backend("rushhour", "rushhour", "rushhour_gym", (_C + "rushhour/levels/easy.json",),
             gym_dirs=("replay_state",)),
+    Backend("flappy_bird", "flappy_bird", "flappy_bird_go_gym",
+            (_C + "flappy_bird/levels/flappy_bird.json",), gym_dirs=("replay_state",)),
     Backend("aigamestore", "aigamestore", "aigamestore_gym", (_C + "aigamestore/game1.json",),
             gym_dirs=("aigamestore", "replay_state")),
     Backend("arc3", "arc3", "arc3_gym", (_C + "arc3/levels/ls20.json",), gym_dirs=("arc3",)),
