@@ -57,6 +57,8 @@ vizdoom = ["vizdoom", "vizdoom-gym", "replay-state-gym"]
 # external/coom checkout too; the COOM package itself is not installed.
 coom = ["coom-gym", "vizdoom-gym", "replay-state-gym"]
 rushhour = ["rushhour-gym>=0.8.0", "replay-state-gym"]
+# From its repository, at a tag (see tool.uv.sources).
+flappy_bird = ["flappy-bird-go-gym>=0.2.0", "replay-state-gym"]
 # SuperTuxKart; the package brings the game itself. It needs a real GL display,
 # because the observation is the game's own rendering.
 stk = ["supertuxkart-gym>=0.1.6"]
@@ -81,7 +83,7 @@ dbp = [
     "neuroimagym[vizdoom,coom,aigamestore,crafter,rushhour,baba_auto,minihack,stk]",
 ]
 all = [
-    "neuroimagym[dbp,ale,retro,nethack,vgdl,arc3,box2d,mujoco,shimmy,tilematch,triggers,gui]",
+    "neuroimagym[dbp,ale,retro,nethack,vgdl,arc3,flappy_bird,box2d,mujoco,shimmy,tilematch,triggers,gui]",
 ]
 
 [project.scripts]
@@ -142,6 +144,7 @@ vgdl-gym = { path = "gym/vgdl", editable = true }
 arc3-gym = { path = "gym/arc3", editable = true }
 replay-state-gym = { path = "gym/replay_state", editable = true }
 vizdoom-gym = { path = "gym/vizdoom", editable = true }
+flappy-bird-go-gym = { git = "https://github.com/chrplr/flappy-bird-go", subdirectory = "python", tag = "v0.2.0" }
 
 # Who may import whom (docs/contributing/architecture.md), checked by `lint-imports` in CI. The gym/
 # packages are read from their folders, so run it as
@@ -173,7 +176,7 @@ source_modules = [
 ]
 forbidden_modules = [
     "ale_py", "stable_retro", "vizdoom", "minihack", "nle", "crafter", "stk_gym",
-    "rushhour_gym", "shimmy", "Box2D", "mujoco",
+    "rushhour_gym", "flappy_bird_go_gym", "shimmy", "Box2D", "mujoco",
     "aigamestore_gym", "arc3_gym", "baba_gym", "baba_auto_gym", "coom_gym", "crafter_gym",
     "minihack_levels", "replay_state_gym", "vgdl_gym", "vizdoom_gym",
 ]

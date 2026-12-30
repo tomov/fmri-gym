@@ -92,6 +92,7 @@ No extra is installed by default: a plain `uv sync` installs the engine-agnostic
 | `vizdoom` | ViZDoom and `vizdoom-gym` (`gym/vizdoom/`) |
 | `coom` | `coom-gym` (`gym/coom/`), over the scenarios in `external/coom` |
 | `rushhour` | `rushhour-gym`, which downloads its engine on first use |
+| `flappy_bird` | `flappy-bird-go-gym`: Flappy Bird, from its own repository |
 | `stk` | `supertuxkart-gym`, which downloads the game on first use |
 | `box2d` | Box2D, for the `gym` backend's Box2D games |
 | `mujoco` | MuJoCo, for the `gym` backend (`MUJOCO_GL=egl` without a screen) |
