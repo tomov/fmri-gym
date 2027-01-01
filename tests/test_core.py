@@ -899,7 +899,7 @@ def test_bids_from_logs_writes_a_dataset_and_a_timeline_of_each_started_run(tmp_
 
 @pytest.mark.parametrize("log_format, problem", [
     (2, "2 attempts reached the trigger"),
-    (None, "log format 1, recorded before runs kept a log of their own"),
+    (None, "recorded before runs kept a log of their own"),
 ])
 def test_bids_from_logs_writes_nothing_when_it_would_have_to_choose(tmp_path, log_format,
                                                                       problem):
@@ -911,6 +911,66 @@ def test_bids_from_logs_writes_nothing_when_it_would_have_to_choose(tmp_path, lo
     with pytest.raises(SystemExit, match=problem):
         main(["--rig", _rig_of_team(tmp_path, data)])
     assert not (data / "bids").exists()
+
+
+def test_a_runs_logs_are_read_under_the_names_they_had_at_first(tmp_path):
+    from humans.save.logging import EVENTS_FILENAME
+    from humans.standalone.events_table import event_rows
+    from humans.standalone.run_timeline import RunRecord, build_timeline
+    run = _run_folder(tmp_path)
+    rows = event_rows(build_timeline(RunRecord.read(str(run))))
+    (run / RUN_EVENTS_FILENAME).rename(run / EVENTS_FILENAME)
+    (run / BLOCK / GAME_EVENTS_FILENAME).rename(run / BLOCK / EVENTS_FILENAME)
+    assert event_rows(build_timeline(RunRecord.read(str(run)))) == rows
+
+
+def _block_logs_run_folder(data_root: Path) -> Path:
+    """A run's folder with no log of its own: its manifest's phases and a block's log. LEFT is
+    pressed in the episode and again after its last frame; the scanner's = once."""
+    run = data_root / "sub-01" / "ses-001" / "beh" / LABEL
+    (run / BLOCK).mkdir(parents=True)
+    manifest = {"run": {"label": LABEL, "attempt": 1}, "start_epoch": 1.7e9, "trigger_perf": 100.0,
+                "rig": {"triggers": {"sync": {"mode": "wait", "key": "EQUALS"}}},
+                "phases": [{"type": "fixation", "onset": 0.01, "offset": 1.0},
+                           {"type": "game", "backend": "gym", "game": "x", "onset": 1.0,
+                            "offset": 3.0, "data_dir": BLOCK}]}
+    (run / "manifest.json").write_text(json.dumps(manifest))
+
+    def press(name, run_time, down=True):
+        return {"type": "input_event", "name": name, "down": down, "run_time": run_time}
+    block_lines = [
+        {"type": "block_start", "backend": "gym", "game": "x"}, press("EQUALS", 1.2),
+        {"type": "episode_start", "episode_id": 0, "flip_time": 1.5}, press("LEFT", 1.62),
+        press("LEFT", 1.9, down=False),
+        {"type": "frame", "frame": 0, "episode_id": 0, "run_time": 2.0, "flip_time": 2.01},
+        press("LEFT", 2.2), {"type": "episode_end", "episode_id": 0, "outcome": "won", "score": 1.0},
+        {"type": "block_end"}]
+    (run / BLOCK / "events.jsonl").write_text("".join(json.dumps(line) + "\n" for line in block_lines))
+    return run
+
+
+def test_a_run_read_from_its_blocks_logs_gives_only_the_values_they_hold(tmp_path):
+    from humans.standalone.bids_from_block_logs import block_logs_timeline
+    from humans.standalone.events_table import event_rows
+    rows = event_rows(block_logs_timeline(str(_block_logs_run_folder(tmp_path))))
+    assert [(row.trial_type, row.onset, row.duration, row.episode) for row in rows] == [
+        ("fixation", 0.01, None, None), ("block", 1.0, 2.0, None), ("episode", 1.5, None, 0),
+        ("press", 1.62, pytest.approx(0.28), 0), ("press", 2.2, None, None)], \
+        "no scanner pulse; a press after the episode's last frame has no certain episode"
+    assert rows[2].outcome == "won" and all(row.frame is None for row in rows)
+
+
+def test_bids_from_block_logs_writes_only_the_runs_with_no_log_of_their_own(tmp_path, capsys):
+    from humans.standalone.bids_from_block_logs import main
+    data = tmp_path / "data"
+    _block_logs_run_folder(data)
+    _run_folder(data, f"{LABEL}_02")
+    main(["--rig", _rig_of_team(tmp_path, data)])
+    assert "skipped, has a log of its own" in capsys.readouterr().err
+    beh = data / "bids" / "sub-01" / "ses-001" / "beh"
+    assert (beh / f"{LABEL}_events.tsv").read_text().count("\tpress\t") == 2
+    sidecar = json.loads((beh / f"{LABEL}_events.json").read_text())
+    assert sidecar["frame"]["Description"].endswith("which controls they were given.")
 
 
 def _session_recording(data_root: Path, clock_shift: float = 0.0,

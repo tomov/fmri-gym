@@ -106,6 +106,9 @@ gamepad-calibration = "humans.standalone.gamepad_calibration:main"
 # A behavioural BIDS dataset made from the runs' logs, by hand: one events table per run, and
 # each run's timeline in words.
 bids-from-logs = "humans.standalone.bids_from_logs:main"
+# The events table of each run that kept no log of its own, from its manifest and its blocks'
+# logs: fewer rows than bids-from-logs gives a run that has one, and no timeline in words.
+bids-from-block-logs = "humans.standalone.bids_from_block_logs:main"
 # A session's own recording, beside whatever it runs: the rig's input devices read from the OS
 # with the OS's own time, its marks and the clock. start, mark, stop.
 session-logger = "humans.standalone.session_logger:main"

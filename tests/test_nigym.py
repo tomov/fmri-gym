@@ -16,7 +16,7 @@ REPO = Path(__file__).resolve().parent.parent
 #: The subcommands of 0.2.0, and the command of this version each one is.
 SUBCOMMANDS = {"play": "fmri-play", "rig": "rig-setup", "gamepad": "gamepad-calibration",
                "next-session": "fmri-ses", "record": "session-logger",
-               "parse-logs": "bids-from-logs"}
+               "parse-logs": "bids-from-logs", "parse-block-logs": "bids-from-block-logs"}
 
 
 def _rig(tmp_path) -> str:
