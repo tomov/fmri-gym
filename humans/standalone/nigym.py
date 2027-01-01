@@ -49,6 +49,9 @@ SUBCOMMANDS: dict[str, Subcommand] = {
     "parse-logs": Subcommand("bids-from-logs", "humans.standalone.bids_from_logs", "main",
                              "write a behavioural BIDS dataset, and each run's timeline, from "
                              "the runs' logs"),
+    "parse-block-logs": Subcommand("bids-from-block-logs", "humans.standalone.bids_from_block_logs",
+                                   "main", "write the events table of each run that kept no log "
+                                   "of its own, from its blocks' logs"),
 }
 
 

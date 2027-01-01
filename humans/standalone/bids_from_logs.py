@@ -99,9 +99,8 @@ def run_problems(runs: list[RunAttempt]) -> list[str]:
     problems = [f"{label}: {len(folders)} attempts reached the trigger, and BIDS keeps one "
                 f"run: move the others out of the data root ({', '.join(folders)})"
                 for label, folders in attempts_of_run.items() if len(folders) > 1]
-    problems += [f"{run.folder}: log format {run.log_format}, recorded before runs kept a log "
-                 f"of their own; these tools read {OLDEST_LOG_FORMAT} on" for run in runs
-                 if run.log_format < OLDEST_LOG_FORMAT]
+    problems += [f"{run.folder}: recorded before runs kept a log of their own, so it has none "
+                 f"to read" for run in runs if run.log_format < OLDEST_LOG_FORMAT]
     return problems
 
 

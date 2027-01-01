@@ -26,7 +26,7 @@ from pathlib import Path
 from typing import Any
 
 from ..inputs.keyboard import NAMES
-from ..save.logging import GAME_EVENTS_FILENAME, RUN_EVENTS_FILENAME, read_lines
+from ..save.logging import EVENTS_FILENAME, GAME_EVENTS_FILENAME, RUN_EVENTS_FILENAME, read_lines
 from .session_logger import recordings_of_run
 from .key_codes import (
     EV_KEY, EV_SYN, EVDEV_AXES, EVDEV_BUTTONS, EVDEV_KEYS, HID_BUTTON_PAGE, HID_KEYBOARD_PAGE,
@@ -104,9 +104,10 @@ class RunRecord:
     #: the run's folder
     folder: str
     manifest: dict[str, Any]
-    #: the run's ``pygame_events.jsonl``
+    #: the run's ``pygame_events.jsonl`` (``events.jsonl``, the name it had at first)
     run_lines: list[dict[str, Any]]
-    #: each block's ``game_events.jsonl``, by its folder's name
+    #: each block's ``game_events.jsonl`` (``events.jsonl``, the name it had at first), by its
+    #: folder's name
     block_lines: dict[str, list[dict[str, Any]]]
     #: the session's recording on the run's clock; ``None`` when none covers the run
     session_recording: SessionRecording | None
@@ -125,8 +126,12 @@ class RunRecord:
             raise LogFormatError(f"{folder}: log format {version}, recorded before runs kept a "
                                  f"log of their own; these tools read {OLDEST_LOG_FORMAT} on")
         blocks = {Path(path).parent.name: read_lines(path) for path in
-                  sorted(glob.glob(os.path.join(folder, "block-*", GAME_EVENTS_FILENAME)))}
-        run_lines = read_lines(os.path.join(folder, RUN_EVENTS_FILENAME))
+                  sorted(glob.glob(os.path.join(folder, "block-*", GAME_EVENTS_FILENAME)))
+                  or sorted(glob.glob(os.path.join(folder, "block-*", EVENTS_FILENAME)))}
+        run_log = os.path.join(folder, RUN_EVENTS_FILENAME)
+        if not os.path.exists(run_log):     # the name a run's log had at first, a block's
+            run_log = os.path.join(folder, EVENTS_FILENAME)
+        run_lines = read_lines(run_log)
         return cls(folder, manifest, run_lines, blocks,
                    SessionRecording.covering(folder, manifest, run_lines))
 
@@ -145,7 +150,8 @@ class Screen:
     """A text or fixation screen, from the flip that showed it to the next new picture."""
 
     onset: float
-    duration: float
+    #: ``None`` when its end was not logged
+    duration: float | None
     #: ``text`` or ``fixation``
     kind: str
     text: str | None
@@ -159,7 +165,8 @@ class Block:
 
     name: str
     onset: float
-    duration: float
+    #: ``None`` when its end is not known
+    duration: float | None
     backend: str
     game: str
     n_frames: int
